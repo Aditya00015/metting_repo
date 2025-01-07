@@ -1,0 +1,46 @@
+{
+ "actions": [],
+ "creation": "2022-09-27 17:30:34.784730",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "actionable",
+  "responsible",
+  "expected_completion_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "actionable",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Actionable"
+  },
+  {
+   "fieldname": "responsible",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Responsible",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "expected_completion_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expected Completion Date"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2023-03-17 05:06:38.328064",
+ "modified_by": "Administrator",
+ "module": "Meeting Management",
+ "name": "Meeting Actionable",
+ "owner": "Administrator",
+ "permissions": [],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
