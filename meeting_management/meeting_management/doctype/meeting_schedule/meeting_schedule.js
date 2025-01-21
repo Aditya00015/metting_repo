@@ -154,7 +154,7 @@ frappe.ui.form.on('Meeting Schedule', {
                 args: {
                     doctype: 'Email Account',
                     filters: {
-                        service: 'Gmail'  // Only fetch Gmail accounts
+                        enable_outgoing: 1  // Only fetch Gmail accounts
                     },
                     fields: ['name', 'email_id']
                 },
@@ -177,7 +177,7 @@ frappe.ui.form.on('Meeting Schedule', {
                                 options: 'Email Account',
                                 default: emailAccounts[0].name,  // Default to first available Gmail account
                                 filters: {
-                                    service: 'Gmail'
+                                    enable_outgoing: 1
                                 },
                                 read_only: 0
                             }
