@@ -20,7 +20,8 @@
   "contact_person_name",
   "mobile_no",
   "email_id",
-  "meeting_agenda",
+  "meeting_agenda_list_section",
+  "meeting_agendas",
   "description",
   "cc_to",
   "invitation_message",
@@ -41,7 +42,7 @@
    "fieldname": "party_type",
    "fieldtype": "Select",
    "label": "Party Type",
-   "options": "\nLead\nCustomer\nSupplier\nSales Partner"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nContact"
   },
   {
    "fieldname": "party",
@@ -97,6 +98,7 @@
    "options": "User"
   },
   {
+   "depends_on": "eval:doc.party_type != \"Contact\";",
    "fieldname": "contact",
    "fieldtype": "Link",
    "label": "Contact",
@@ -115,15 +117,11 @@
    "label": "Mobile No"
   },
   {
+   "fetch_from": "contact.email_id",
    "fieldname": "email_id",
    "fieldtype": "Data",
    "label": "Email Id",
    "options": "Email"
-  },
-  {
-   "fieldname": "meeting_agenda",
-   "fieldtype": "Small Text",
-   "label": "Meeting Agenda"
   },
   {
    "fieldname": "description",
@@ -175,11 +173,22 @@
    "hidden": 1,
    "label": "Opportunity",
    "options": "Opportunity"
+  },
+  {
+   "fieldname": "meeting_agendas",
+   "fieldtype": "Table",
+   "label": "Meeting Agendas",
+   "options": "Meeting Agenda"
+  },
+  {
+   "fieldname": "meeting_agenda_list_section",
+   "fieldtype": "Section Break",
+   "label": "Meeting Agenda List"
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2023-03-16 07:26:07.858131",
+ "modified": "2025-01-21 17:02:20.744850",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

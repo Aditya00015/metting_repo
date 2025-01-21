@@ -162,3 +162,38 @@ frappe.ui.form.on('Meeting', {
         }
     }
 });
+
+
+
+frappe.ui.form.on('Meeting Actionable', {
+    create_task: function (frm, cdt, cdn) {
+        const row = locals[cdt][cdn];
+
+        if (row.actionable && row.responsible && row.expected_completion_date) {
+            frappe.call({
+                method: "meeting_management.meeting_management.doctype.meeting.meeting.create_task",
+                args: {
+                    actionable: row.actionable,               // Use the meeting agenda as the task subject
+                    responsible: row.responsible,             // Employee ID as responsible user
+                    exp_start_date: frappe.datetime.now_date(), // Today as the start date
+                    exp_end_date: row.expected_completion_date, // Use exp_end_date from the row
+                    actionable_row_id: row.name,              // Unique row ID
+                    meeting_name: frm.doc.name                // Parent Meeting document name
+                },
+                callback: function (response) {
+                    if (response.message === "exists") {
+                        frappe.msgprint(__('A task for this row already exists.'));
+                    } else if (response.message === "created") {
+                        frappe.msgprint(__('Task created successfully!'));
+
+                        // Refresh the child table to show the updated task ID
+                        frm.refresh_field('actionables');
+                    }
+                }
+            });
+
+        } else {
+            frappe.msgprint(__('Please fill Actionable, Responsible Employee and Expected End Date for creating task.'));
+        }
+    }
+});

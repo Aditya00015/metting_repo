@@ -81,7 +81,7 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Party Type",
-   "options": "\nLead\nCustomer\nSupplier"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nContact"
   },
   {
    "fieldname": "party",
@@ -142,6 +142,7 @@
    "options": "Salutation"
   },
   {
+   "depends_on": "eval:doc.party_type != \"Contact\"",
    "fieldname": "contact_person",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -204,8 +205,7 @@
    "fieldname": "industry",
    "fieldtype": "Link",
    "label": "Industry",
-   "options": "Industry Type",
-   "reqd": 1
+   "options": "Industry Type"
   },
   {
    "fieldname": "business_specifics",
@@ -243,8 +243,7 @@
    "allow_on_submit": 1,
    "fieldname": "discussion",
    "fieldtype": "Text Editor",
-   "label": "Discussion",
-   "reqd": 1
+   "label": "Discussion"
   },
   {
    "fieldname": "actionable",
@@ -353,7 +352,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2023-03-17 05:16:57.196272",
+ "modified": "2025-01-21 16:39:50.302629",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

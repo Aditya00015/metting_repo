@@ -1,69 +1,104 @@
 // Copyright (c) 2023, FinByz Tech Pvt. Ltd. and contributors
 // For license information, please see license.txt
-this.frm.add_fetch('contact', 'email_id', 'email_id');
+// this.frm.add_fetch('contact', 'email_id', 'email_id');
 
-cur_frm.set_query("contact", function() {
+cur_frm.set_query("contact", function () {
 	return {
 		query: "frappe.contacts.doctype.contact.contact.contact_query",
-		filters: { link_doctype: cur_frm.doc.party_type, link_name: cur_frm.doc.party } 
+		filters: { link_doctype: cur_frm.doc.party_type, link_name: cur_frm.doc.party }
 	};
 });
 
 frappe.ui.form.on('Meeting Schedule', {
-	refresh: function(frm) {
-		frm.add_custom_button(__("Create Meeting"), function() {
+	refresh: function (frm) {
+		frm.add_custom_button(__("Create Meeting"), function () {
 			frappe.model.open_mapped_doc({
-				method : "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
-				frm : frm
+				method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
+				frm: frm
 			})
 		})
-	
+
+
+			
+		
+
 	},
 
-	email_template:function(frm){
+	email_template: function (frm) {
 		frm.call({
-			method:"frappe.email.doctype.email_template.email_template.get_email_template",
-			args:{
-				template_name:frm.doc.email_template,
-				doc:frm.doc
+			method: "frappe.email.doctype.email_template.email_template.get_email_template",
+			args: {
+				template_name: frm.doc.email_template,
+				doc: frm.doc
 			},
-			callback: function(r){
-				
+			callback: function (r) {
+
 				frm.set_value("invitation_message", r.message.message)
 
 			}
 		})
 	},
 
-	
+
 	scheduled_from(frm) {
-		if (frm.doc.scheduled_from && !frm.doc.scheduled_to){
-		    // frm.set_value('scheduled_to',frm.doc.scheduled_from)
-			frm.set_value('scheduled_to',frappe.datetime.get_datetime_as_string(frappe.datetime.str_to_obj(frm.doc.scheduled_from).setHours(frappe.datetime.str_to_obj(frm.doc.scheduled_from).getHours() + 1)))
+		if (frm.doc.scheduled_from && !frm.doc.scheduled_to) {
+			// frm.set_value('scheduled_to',frm.doc.scheduled_from)
+			frm.set_value('scheduled_to', frappe.datetime.get_datetime_as_string(frappe.datetime.str_to_obj(frm.doc.scheduled_from).setHours(frappe.datetime.str_to_obj(frm.doc.scheduled_from).getHours() + 1)))
 		}
 	},
-	validate: function(frm){
+	validate: function (frm) {
 		frm.trigger("set_link_documents");
 		// frm.trigger("contact_person_name")
-	},
+		let datetime = frappe.datetime.global_date_format(frm.doc.scheduled_from).split(", ");
+		let date = datetime[0] || '';
+		let time = datetime[1] + "." || '';
+		let sign = frappe.boot.user.email_signature || '';
+		let is_online = "";
 
-	contact_person_name: function(frm) {
-		if(frm.doc.contact || frm.doc.contact_person_name){
-			let datetime = frappe.datetime.global_date_format(frm.doc.scheduled_from).split(", ");
-			let date = datetime[0] || '';
-			let time = datetime[1]+"." || '';
-			let sign = frappe.boot.user.email_signature || '';
-			let is_online = "";
-			if(frm.doc.is_online){
-				is_online = " Online ";
-			}
-			let message = "<p>Dear " + frm.doc.contact_person_name + ",</p><p>Greeting from "+ frm.doc.company + "</p><p> This is regarding the telephonic conversation that we had" + ". The" + is_online + " Meeting has been scheduled on " + date + " at " + time + "</p><p>In case of Any Changes in your Schedule request you to inform us timely.</p><p></p>Thanks & Regards,<p>" + sign + "</p>";
-			frm.set_value("invitation_message", message);
+		if (frm.doc.is_online) {
+			is_online = " Online ";
+		}
+
+		// Base message
+		let message = `<p>Dear ${frm.doc.contact_person_name},</p>
+			<p>Greetings from ${frm.doc.company}</p>
+			<p>This is regarding the telephonic conversation that we had. The${is_online} Meeting has been scheduled on ${date} at ${time}.</p>
+			<p>In case of any changes in your schedule, we request you to inform us timely.</p>`;
+
+		// Adding meeting agendas as points
+		if (frm.doc.meeting_agendas && frm.doc.meeting_agendas.length > 0) {
+			message += "<p>The meeting will cover the following agenda points:</p><ul>";
+			frm.doc.meeting_agendas.forEach((agenda) => {
+				message += `<li>${agenda.meeting_agenda}</li>`;
+			});
+			message += "</ul>";
+		}
+
+		// Adding the "Thanks & Regards" section with the full name of meeting_arranged_by
+		if (frm.doc.meeting_arranged_by) {
+			frappe.db.get_value('User', frm.doc.meeting_arranged_by, 'full_name', (r) => {
+				if (r && r.full_name) {
+					message += `<p>Thanks & Regards,</p><p>${r.full_name}</p>`;
+					frm.set_value("invitation_message", message); // Set the final message
+				} else {
+					message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
+					frm.set_value("invitation_message", message); // Fallback to the user's signature
+				}
+			});
+		} else {
+			message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
+			frm.set_value("invitation_message", message); // Default case
 		}
 	},
 
-	party_type: function(frm){
-		frm.set_value('party','');
+	// contact_person_name: function (frm) {
+	// 	if (frm.doc.contact || frm.doc.contact_person_name) {
+           
+    //     }
+	// },
+
+	party_type: function (frm) {
+		frm.set_value('party', '');
 		frm.set_value('contact', '');
 		frm.set_value('organisation', '');
 		frm.set_value('contact_person_name', '');
@@ -71,34 +106,35 @@ frappe.ui.form.on('Meeting Schedule', {
 		frm.set_value('email_id', '');
 		frm.set_value('invitation_message', '');
 	},
-	party: function(frm) {
-		if(frm.doc.party){
+	party: function (frm) {
+		if (frm.doc.party) {
 			frm.trigger("get_party_details");
 			frm.trigger("set_link_documents");
 		}
 	},
-	set_link_documents: function(frm){
-		if(frm.doc.party){
-			if(frm.doc.party_type=="Lead"){
-				frm.set_value("lead",frm.doc.party)
+	set_link_documents: function (frm) {
+		if (frm.doc.party) {
+			if (frm.doc.party_type == "Lead") {
+				frm.set_value("lead", frm.doc.party)
 			}
-			else if(frm.doc.party_type=="Customer"){
-				frm.set_value("customer",frm.doc.party)
+			else if (frm.doc.party_type == "Customer") {
+				frm.set_value("customer", frm.doc.party)
 			}
-			else if(frm.doc.party_type=="Opportunity"){
-				frm.set_value("opportunity",frm.doc.party)
+			else if (frm.doc.party_type == "Opportunity") {
+				frm.set_value("opportunity", frm.doc.party)
 			}
-		}		
+		}
 	},
-	get_party_details: function(frm){
+	get_party_details: function (frm) {
 		frappe.call({
-			method:"meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.get_party_details",
-			args:{
+			method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.get_party_details",
+			args: {
 				party: frm.doc.party,
 				party_type: frm.doc.party_type
 			},
-			callback: function(r){
-				if(r.message){
+			callback: function (r) {
+				if (r.message) {
+					console.log(r);
 					frm.set_value('contact', r.message.contact_person);
 					frm.set_value('contact_person_name', r.message.contact_display);
 					frm.set_value('mobile_no', r.message.contact_mobile);
@@ -108,12 +144,69 @@ frappe.ui.form.on('Meeting Schedule', {
 			}
 		})
 	},
-	send_invitation: function(frm){
-		if (frm.is_dirty()){
-			frappe.throw("Please Save the Current Document and Then Proceed again")
-		}
-		else{
-			frm.call('send_invitation');
-		}
-	}
+	send_invitation: function(frm) {
+        if (frm.is_dirty()) {
+            frappe.throw("Please save the current document before proceeding.");
+        } else {
+            // Show the email account selection dialog
+            frappe.call({
+                method: 'frappe.client.get_list',
+                args: {
+                    doctype: 'Email Account',
+                    filters: {
+                        service: 'Gmail'  // Only fetch Gmail accounts
+                    },
+                    fields: ['name', 'email_id']
+                },
+                callback: function(response) {
+                    const emailAccounts = response.message;
+
+                    if (emailAccounts.length === 0) {
+                        frappe.msgprint('No Gmail email accounts found.');
+                        return;
+                    }
+
+                    // Show dialog to select an email account
+                    let dialog = new frappe.ui.Dialog({
+                        title: 'Select Email Account',
+                        fields: [
+                            {
+                                label: 'Email Account',
+                                fieldname: 'email_account',
+                                fieldtype: 'Link',
+                                options: 'Email Account',
+                                default: emailAccounts[0].name,  // Default to first available Gmail account
+                                filters: {
+                                    service: 'Gmail'
+                                },
+                                read_only: 0
+                            }
+                        ],
+                        primary_action_label: 'Send Invitation',
+                        primary_action: function() {
+                            const selectedAccount = dialog.get_values().email_account;
+                            if (!selectedAccount) {
+                                frappe.msgprint('Please select an email account.');
+                                return;
+                            }
+                            // Call backend method to send the invitation
+                            frm.call('send_invitation', { email_account: selectedAccount })
+                                .then(() => {
+                                    frappe.msgprint('Invitation sent successfully!');
+                                    dialog.hide();
+                                })
+                                .catch(err => {
+                                    frappe.msgprint('Error: ' + err.message);
+                                    dialog.hide();
+                                });
+                        }
+                    });
+
+                    dialog.show();
+                }
+            });
+        }
+    }
 });
+
+
