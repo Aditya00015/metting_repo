@@ -27,12 +27,63 @@ frappe.ui.form.on('Meeting', {
 			frappe.throw("Please Save the Current Document and Then Proceed again")
 		}
 		else{
+			
 			frappe.call({
-				method:"meeting_management.meeting_management.doctype.meeting.meeting.send_mail",
-				args:{
-					self : frm.doc
-				},
-			})
+                method: 'frappe.client.get_list',
+                args: {
+                    doctype: 'Email Account',
+                    filters: {
+                        enable_outgoing: 1  // Only fetch Gmail accounts
+                    },
+                    fields: ['name', 'email_id']
+                },
+                callback: function(response) {
+                    const emailAccounts = response.message;
+
+                    if (emailAccounts.length === 0) {
+                        frappe.msgprint('No Gmail email accounts found.');
+                        return;
+                    }
+
+                    // Show dialog to select an email account
+                    let dialog = new frappe.ui.Dialog({
+                        title: 'Select Email Account',
+                        fields: [
+                            {
+                                label: 'Email Account',
+                                fieldname: 'email_account',
+                                fieldtype: 'Link',
+                                options: 'Email Account',
+                                default: emailAccounts[0].name,  // Default to first available Gmail account
+                                filters: {
+                                    enable_outgoing: 1
+                                },
+                                read_only: 0
+                            }
+                        ],
+                        primary_action_label: 'Send Mail',
+                        primary_action: function() {
+                            const selectedAccount = dialog.get_values().email_account;
+                            if (!selectedAccount) {
+                                frappe.msgprint('Please select an email account.');
+                                return;
+                            }
+                            // Call backend method to send the invitation
+                            frm.call('send_mail', { email_account: selectedAccount })
+                                .then(() => {
+                                    frappe.msgprint('Mail sent successfully!');
+                                    dialog.hide();
+                                })
+                                .catch(err => {
+                                    frappe.msgprint('Error: ' + err.message);
+                                    dialog.hide();
+                                });
+                        }
+                    });
+
+                    dialog.show();
+                }
+            });
 		}
 	},
 	refresh: function(frm) {
@@ -80,24 +131,24 @@ frappe.ui.form.on('Meeting', {
 
 	party: function(frm){
 		// if(frm.doc.party_type == "Customer" && frm.doc.party)
-		frappe.call({
-			method:"meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.get_party_details",
-			args:{
-				party: frm.doc.party,
-				party_type: frm.doc.party_type
-			},
-			callback: function(r){
-				if(r.message){
-					frm.set_value('contact_person', r.message.contact_person)
-					frm.set_value('email_id', r.message.contact_email)
-					frm.set_value('mobile_no', r.message.contact_mobile)
-					frm.set_value('contact', r.message.contact_dispaly)
-					frm.set_value('address', r.message.customer_address)
-					frm.set_value('address_display', r.message.address_display)
-					frm.set_value('organization', r.message.organisation);
-				}
-			}
-		})
+		// frappe.call({
+		// 	method:"meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.get_party_details",
+		// 	args:{
+		// 		party: frm.doc.party,
+		// 		party_type: frm.doc.party_type
+		// 	},
+		// 	callback: function(r){
+		// 		if(r.message){
+		// 			frm.set_value('contact_person', r.message.contact_person)
+		// 			frm.set_value('email_id', r.message.contact_email)
+		// 			frm.set_value('mobile_no', r.message.contact_mobile)
+		// 			frm.set_value('contact', r.message.contact_dispaly)
+		// 			frm.set_value('address', r.message.customer_address)
+		// 			frm.set_value('address_display', r.message.address_display)
+		// 			frm.set_value('organization', r.message.organisation);
+		// 		}
+		// 	}
+		// })
 	},
 	set_link_documents: function(frm){
 		if(frm.doc.party){

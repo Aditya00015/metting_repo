@@ -13,8 +13,7 @@ from frappe.utils import cint, getdate, get_fullname, get_url_to_form, now_datet
 from meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule import (
     get_party_details,
 )
-from email.mime.base import MIMEBase
-from email.mime.text import MIMEText
+
 from email.utils import COMMASPACE, formatdate
 from email import encoders
 from frappe.email.smtp import SMTPServer
@@ -22,27 +21,31 @@ import smtplib
 from frappe.utils.user import get_user_fullname
 import re
 from email.mime.multipart import MIMEMultipart
+from email.mime.base import MIMEBase
+from email.mime.text import MIMEText
 from email import encoders
 from frappe.email.smtp import SMTPServer
 import smtplib
 from datetime import datetime
 import datetime
 from frappe.utils import get_datetime, nowdate
+from frappe.utils.password import get_decrypted_password
+from frappe.email.doctype.email_account.email_account import EmailAccount
 
 
 class Meeting(Document):
 
     def validate(self):
-        if self.party_type and self.party:
-            data = get_party_details(party_type=self.party_type, party=self.party)
-            if data:
-                self.contact_person = data.contact_person
-                self.email_id = data.contact_email
-                self.mobile_no = data.contact_mobile
-                self.contact = data.contact_dispaly
-                self.address = data.customer_address
-                self.address_display = data.address_display
-                self.organization = data.organisation
+        # if self.party_type and self.party:
+        #     data = get_party_details(party_type=self.party_type, party=self.party)
+        #     if data:
+        #         self.contact_person = data.contact_person
+        #         self.email_id = data.contact_email
+        #         self.mobile_no = data.contact_mobile
+        #         self.contact = data.contact_dispaly
+        #         self.address = data.customer_address
+        #         self.address_display = data.address_display
+        #         self.organization = data.organisation
 
         if self.meeting_from and self.meeting_to:
             if self.meeting_from > self.meeting_to:
@@ -108,6 +111,171 @@ class Meeting(Document):
                 target_lead.mobile_no = self.mobile_no
             target_lead.save(ignore_permissions=True)
 
+    @frappe.whitelist()
+    def send_mail(self, email_account=None):
+        if not self.meeting_party_representative:
+            frappe.msgprint(_("Please enter Contact in Meeting Party Representative"))
+            return
+
+        if not email_account:
+            frappe.throw(_("Please select an Email Account"))
+
+        CRLF = "\r\n"
+
+        email_account_doc = frappe.get_doc("Email Account", email_account)
+
+        default_sender = email_account_doc.email_id
+        default_sender_name = email_account_doc.name
+
+        organizer = "ORGANIZER;CN=" + default_sender + ":mailto:" + default_sender
+        dtstamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
+        dtstart = get_datetime(self.meeting_from).strftime("%Y%m%dT%H%M%S")
+        dtend = get_datetime(self.meeting_to).strftime("%Y%m%dT%H%M%S")
+        attendees = []
+        cc = []
+
+        if self.cc_to:
+            cc = self.cc_to.replace(" ", "").split(",")
+
+        for row in self.meeting_party_representative:
+            attendees.append(row.email_id)
+        attendees.append(self.email_id)
+
+
+        subject = "Completed Meeting on %s " % get_datetime(
+            self.meeting_from
+        ).strftime("%A %d-%b-%Y")
+        attendee = ""
+        for att in attendees:
+            attendee += (
+                "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE"
+                + CRLF
+                + " ;CN="
+                + att
+                + ";X-NUM-GUESTS=0:mailto:"
+                + att
+                + CRLF
+            )
+        ical = (
+            "BEGIN:VCALENDAR"
+            + CRLF
+            + """PRODID:-//Google Inc//Google Calendar 70.9054//EN"""
+            + CRLF
+            + "VERSION:2.0"
+            + CRLF
+            + "CALSCALE:GREGORIAN"
+            + CRLF
+        )
+        ical += (
+            "METHOD:REQUEST"
+            + CRLF
+            + "BEGIN:VEVENT"
+            + CRLF
+            + "DTSTART:"
+            + dtstart
+            + CRLF
+            + "DTEND:"
+            + dtend
+            + CRLF
+            + "DTSTAMP:"
+            + dtstamp
+            + CRLF
+            + organizer
+            + CRLF
+        )
+        ical += "UID:FIXMEUID" + dtstamp + CRLF
+        ical += attendee + "CREATED:" + dtstamp + CRLF
+        ical += (
+            "LAST-MODIFIED:"
+            + dtstamp
+            + CRLF
+            + "LOCATION:"
+            + CRLF
+            + "SEQUENCE:0"
+            + CRLF
+            + "STATUS:CONFIRMED"
+            + CRLF
+        )
+        ical += "SUMMARY:" + subject + CRLF
+        ical += "TRANSP:OPAQUE" + CRLF + "END:VEVENT" + CRLF + "END:VCALENDAR" + CRLF
+
+        msg = MIMEMultipart("alternative")
+        msg["Reply-To"] = default_sender
+        msg["Date"] = formatdate(localtime=True)
+        msg["Subject"] = subject
+        msg["From"] = default_sender
+        msg["To"] = ",".join(attendees)
+        msg["Cc"] = ",".join(cc)
+
+        msg.add_header("Content-class", "urn:content-classes:calendarmessage")
+
+        email_body = ""
+        if self.discussion:
+            body = ""
+            main_body = "{}".format(self.discussion)
+            for idx, row in enumerate(self.actionables):
+                Date = frappe.format(
+                    self.actionables[idx].expected_completion_date,
+                    {"fieldtype": "Date"},
+                )
+                body += "<br><br><strong>Actionable:</strong> {}<br> <strong>Responsible:</strong> {}<br><strong>Expected Completion Date:</strong>{}".format(
+                    self.actionables[idx].actionable,
+                    self.actionables[idx].responsible,
+                    Date,
+                )
+            main_body = main_body + body
+            email_body = MIMEText(main_body, "html")
+
+        msg.attach(email_body)
+        msgAlternative = MIMEMultipart("alternative")
+
+        ical_atch = MIMEBase(
+            "text", "calendar", **{"method": "REQUEST", "name": "invite.ics"}
+        )
+        ical_atch.set_payload(ical)
+        encoders.encode_base64(ical_atch)
+        ical_atch.add_header("Content-class", "urn:content-classes:calendarmessage")
+        ical_atch.add_header(
+            "Content-Disposition", 'attachment; filename="%s"' % ("invite.ics")
+        )
+
+        msgAlternative.attach(ical_atch)
+        msg.attach(msgAlternative)
+
+        password = get_decrypted_password(email_account_doc.doctype, email_account_doc.name, "password")
+
+        smtpserver = SMTPServer(
+            server=email_account_doc.smtp_server,
+            login=email_account_doc.email_id,
+            password=password,
+            port=email_account_doc.smtp_port,
+            use_ssl=email_account_doc.use_ssl_for_outgoing,
+            use_tls=email_account_doc.use_tls,
+        )
+        smtpserver.session.sendmail(default_sender, [self.email_id] + cc, msg.as_string())
+
+        doc = frappe.new_doc("Communication")
+        doc.subject = subject
+        doc.communication_medium = "Email"
+        doc.sender = default_sender
+        doc.recipients = self.email_id
+        doc.cc = self.cc_to
+        doc.content = self.discussion
+        doc.communication_type = "Communication"
+        doc.status = "Linked"
+        doc.sent_or_received = "Sent"
+        doc.sender_full_name = get_user_fullname(frappe.session.user)
+        doc.reference_doctype = self.doctype
+        doc.reference_name = self.name
+        doc.reference_owner = frappe.session.user
+        doc.user = frappe.session.user
+        doc.email_account = default_sender_name
+        doc.save(ignore_permissions=True)
+        frappe.db.commit()
+
+
+
+
 
 @frappe.whitelist()
 def get_events(start, end, filters=None):
@@ -149,177 +317,24 @@ def get_events(start, end, filters=None):
     )
 
 
-@frappe.whitelist()
-def send_mail(self):
-    res = json.loads(self)
-    if not res.get("meeting_party_representative"):
-        msgprint(_("Please enter Contact in Meeting Party Representative"))
-        return
-
-    CRLF = "\r\n"
-    default_sender_name, default_sender = frappe.db.get_value(
-        "Email Account", {"default_outgoing": 1}, ["name", "email_id"]
-    )
-    if not default_sender:
-        frappe.throw("Please Setup Default Outgoing Email Account.")
-    organizer = "ORGANIZER;CN=" + default_sender + ":mailto:" + default_sender
-    dtstamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
-    dtstart = get_datetime(res.get("meeting_from")).strftime("%Y%m%dT%H%M%S")
-    dtend = get_datetime(res.get("meeting_to")).strftime("%Y%m%dT%H%M%S")
-    attendees = []
-    if res.get("cc_to"):
-        cc = res.get("cc_to").replace(" ", "")
-        attendees = cc.split(",")
-    for row in res.get("meeting_party_representative"):
-        attendees.append(row.get("email_id"))
-
-    subject = "Completed Meeting on %s " % get_datetime(
-        res.get("meeting_from")
-    ).strftime("%A %d-%b-%Y")
-    cleanr = re.compile("<.*?>")
-    attendee = ""
-    for att in attendees:
-        attendee += (
-            "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE"
-            + CRLF
-            + " ;CN="
-            + att
-            + ";X-NUM-GUESTS=0:mailto:"
-            + att
-            + CRLF
-        )
-    ical = (
-        "BEGIN:VCALENDAR"
-        + CRLF
-        + """PRODID:-//Google Inc//Google Calendar 70.9054//EN"""
-        + CRLF
-        + "VERSION:2.0"
-        + CRLF
-        + "CALSCALE:GREGORIAN"
-        + CRLF
-    )
-    ical += (
-        "METHOD:REQUEST"
-        + CRLF
-        + "BEGIN:VEVENT"
-        + CRLF
-        + "DTSTART:"
-        + dtstart
-        + CRLF
-        + "DTEND:"
-        + dtend
-        + CRLF
-        + "DTSTAMP:"
-        + dtstamp
-        + CRLF
-        + organizer
-        + CRLF
-    )
-    ical += "UID:FIXMEUID" + dtstamp + CRLF
-    ical += attendee + "CREATED:" + dtstamp + CRLF
-    # if self.invitation_message:
-    # 	ical+= "DESCRIPTION:"+re.sub(cleanr, '', self.invitation_message) +CRLF
-    ical += (
-        "LAST-MODIFIED:"
-        + dtstamp
-        + CRLF
-        + "LOCATION:"
-        + CRLF
-        + "SEQUENCE:0"
-        + CRLF
-        + "STATUS:CONFIRMED"
-        + CRLF
-    )
-    ical += "SUMMARY:" + subject + CRLF
-    ical += "TRANSP:OPAQUE" + CRLF + "END:VEVENT" + CRLF + "END:VCALENDAR" + CRLF
-
-    msg = MIMEMultipart("alternative")
-    msg["Reply-To"] = res.get("email_id")
-    msg["Date"] = formatdate(localtime=True)
-    msg["Subject"] = subject
-    msg["From"] = res.get("email_id")
-    msg["To"] = ",".join(attendees)
-    msg.add_header("Content-class", "urn:content-classes:calendarmessage")
-
-    email_body = ""
-    # part_email = MIMEText(ical,'calendar;method=REQUEST')
-    if res.get("discussion"):
-        body = ""
-        main_body = "{}".format(res.get("discussion"))
-        for idx, row in enumerate(res.get("actionables")):
-            Date = frappe.format(
-                res.get("actionables")[idx].get("expected_completion_date"),
-                {"fieldtype": "Date"},
-            )
-            body += "<br><br><strong>Actionable:</strong> {}<br> <strong>Responsible:</strong> {}<br><strong>Expected Completion Date:</strong>{}".format(
-                res.get("actionables")[idx].get("actionable"),
-                res.get("actionables")[idx].get("responsible"),
-                Date,
-            )
-        main_body = main_body + body
-        email_body = MIMEText(main_body, "html")
-
-    msg.attach(email_body)
-    msgAlternative = MIMEMultipart("alternative")
-
-    # ical_atch = MIMEBase('text/calendar',' ;name="%s"'%"invite.ics")
-    ical_atch = MIMEBase(
-        "text", "calendar", **{"method": "REQUEST", "name": "invite.ics"}
-    )
-    ical_atch.set_payload(ical)
-    encoders.encode_base64(ical_atch)
-    ical_atch.add_header("Content-class", "urn:content-classes:calendarmessage")
-    ical_atch.add_header(
-        "Content-Disposition", 'attachment; filename="%s"' % ("invite.ics")
-    )
-
-    # msgAlternative.attach(part_email)
-    msgAlternative.attach(ical_atch)
-    msg.attach(msgAlternative)
-
-    # Added to get Parameters which are used in SMTPserver Class
-    from frappe.email.doctype.email_account.email_account import EmailAccount
-    from frappe.utils.password import get_decrypted_password
-
-    email_account = EmailAccount.find_outgoing(match_by_doctype=None)
-    password = get_decrypted_password(
-        email_account.doctype, email_account.name, "password"
-    )
-
-    smtpserver = SMTPServer(
-        server=email_account.smtp_server,
-        login=email_account.email_id,
-        password=password,
-        # service=email_account.service,
-        port=email_account.smtp_port,
-        use_ssl=email_account.use_ssl_for_outgoing,
-        use_tls=email_account.use_tls,
-    )
-    smtpserver.session.sendmail(default_sender, attendees, msg.as_string())
-    frappe.msgprint(_("Mail sent successfully"))
-
-    doc = frappe.new_doc("Communication")
-    doc.subject = subject
-    doc.communication_medium = "Email"
-    doc.sender = default_sender
-    doc.recipients = res.get("email_id")
-    doc.cc = res.get("cc_to")
-    doc.content = res.get("discussion")
-    doc.communication_type = "Communication"
-    doc.status = "Linked"
-    doc.sent_or_received = "Sent"
-    doc.sender_full_name = get_user_fullname(frappe.session.user)
-    doc.reference_doctype = res.get("doctype")
-    doc.reference_name = res.get("name")
-    doc.reference_owner = frappe.session.user
-    doc.user = frappe.session.user
-    doc.email_account = default_sender_name
-    doc.save(ignore_permissions=True)
 
 
 @frappe.whitelist()
-def create_task(actionable, responsible, exp_start_date, exp_end_date, actionable_row_id=None, meeting_name=None):
-    if not actionable or not responsible or not exp_end_date or not actionable_row_id or not meeting_name:
+def create_task(
+    actionable,
+    responsible,
+    exp_start_date,
+    exp_end_date,
+    actionable_row_id=None,
+    meeting_name=None,
+):
+    if (
+        not actionable
+        or not responsible
+        or not exp_end_date
+        or not actionable_row_id
+        or not meeting_name
+    ):
         frappe.throw("All fields are required to create a task.")
 
     # Check if a Task already exists for the given actionable
@@ -356,4 +371,3 @@ def create_task(actionable, responsible, exp_start_date, exp_end_date, actionabl
     frappe.db.commit()
 
     return "created"
-

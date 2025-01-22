@@ -51,10 +51,6 @@ class MeetingSchedule(Document):
 		# Get the email account details based on the selected account
 		email_account_doc = frappe.get_doc('Email Account', email_account)
 
-		# Ensure the selected email account has the Gmail service
-		# if email_account_doc.service != 'Gmail':
-			# frappe.throw(_("Selected Email Account must have service = Gmail"))
-
 		default_sender = email_account_doc.email_id
 		default_sender_name = email_account_doc.name
 
@@ -88,10 +84,10 @@ class MeetingSchedule(Document):
 		ical += "TRANSP:OPAQUE" + CRLF + "END:VEVENT" + CRLF + "END:VCALENDAR" + CRLF
 
 		msg = MIMEMultipart('alternative')
-		msg['Reply-To'] = self.email_id
+		msg['Reply-To'] = default_sender
 		msg['Date'] = formatdate(localtime=True)
 		msg['Subject'] = subject
-		msg['From'] = self.email_id
+		msg['From'] = default_sender
 		msg['To'] = self.email_id  # Set only the main recipient here
 		msg['Cc'] = ",".join(cc)  # Set only the CC recipients here
 		msg.add_header('Content-class', 'urn:content-classes:calendarmessage')
