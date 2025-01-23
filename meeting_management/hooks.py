@@ -198,3 +198,16 @@ override_doctype_dashboards = {
 from erpnext.selling.doctype.customer import customer_dashboard
 from meeting_management.api import customer_get_data
 customer_dashboard.get_data = customer_get_data
+
+
+fixtures = [
+     {
+        "dt": "Workflow",
+    },
+    {
+        "dt": "Workflow Action Master",
+    },
+    {
+        "dt": "Workflow State",
+    },
+]   

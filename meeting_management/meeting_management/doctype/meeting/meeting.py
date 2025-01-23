@@ -218,12 +218,12 @@ class Meeting(Document):
                     self.actionables[idx].expected_completion_date,
                     {"fieldtype": "Date"},
                 )
-                body += "<br><br><strong>Actionable:</strong> {}<br> <strong>Responsible:</strong> {}<br><strong>Expected Completion Date:</strong>{}".format(
-                    self.actionables[idx].actionable,
-                    self.actionables[idx].responsible,
-                    Date,
-                )
-            main_body = main_body + body
+                # body += "<br><br><strong>Actionable:</strong> {}<br> <strong>Responsible:</strong> {}<br><strong>Expected Completion Date:</strong>{}".format(
+                #     self.actionables[idx].actionable,
+                #     self.actionables[idx].responsible,
+                #     Date,
+                # )
+            # main_body = main_body + body
             email_body = MIMEText(main_body, "html")
 
         msg.attach(email_body)

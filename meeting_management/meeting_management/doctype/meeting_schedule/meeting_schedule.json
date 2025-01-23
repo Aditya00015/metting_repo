@@ -13,6 +13,7 @@
   "scheduled_to",
   "company",
   "organisation",
+  "meeting_location",
   "is_online",
   "column_break_7",
   "meeting_arranged_by",
@@ -184,11 +185,17 @@
    "fieldname": "meeting_agenda_list_section",
    "fieldtype": "Section Break",
    "label": "Meeting Agenda List"
+  },
+  {
+   "fieldname": "meeting_location",
+   "fieldtype": "Select",
+   "label": "Meeting Location",
+   "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country"
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-01-21 17:02:20.744850",
+ "modified": "2025-01-23 11:22:26.117111",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

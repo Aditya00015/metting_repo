@@ -16,6 +16,7 @@
   "organization",
   "meeting_from",
   "meeting_to",
+  "meeting_location",
   "column_break",
   "posting_date",
   "meeting_arranged_by",
@@ -35,16 +36,8 @@
   "participants",
   "meeting_company_representative",
   "meeting_party_representative",
-  "meeting_discussion",
-  "cc_to",
-  "discussion",
   "actionable",
   "actionables",
-  "sec_brk1",
-  "contact_by",
-  "send_mail",
-  "col_brk1",
-  "contact_date",
   "expenses",
   "expense_done_by",
   "local_travel_expense",
@@ -56,7 +49,16 @@
   "total_expense",
   "customer",
   "opportunity",
-  "amended_from"
+  "amended_from",
+  "meeting_discussion_tab",
+  "meeting_discussion",
+  "cc_to",
+  "discussion",
+  "send_mail",
+  "sec_brk1",
+  "contact_by",
+  "col_brk1",
+  "contact_date"
  ],
  "fields": [
   {
@@ -99,8 +101,7 @@
    "fieldname": "organization",
    "fieldtype": "Data",
    "in_standard_filter": 1,
-   "label": "Organization",
-   "read_only": 1
+   "label": "Organization"
   },
   {
    "fieldname": "meeting_from",
@@ -237,6 +238,7 @@
   {
    "fieldname": "cc_to",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "CC To"
   },
   {
@@ -258,11 +260,13 @@
   },
   {
    "fieldname": "sec_brk1",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Next Meeting"
   },
   {
    "fieldname": "contact_by",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Next Contact By",
    "options": "User"
   },
@@ -278,6 +282,7 @@
   {
    "fieldname": "contact_date",
    "fieldtype": "Date",
+   "hidden": 1,
    "label": "Next Contact Date"
   },
   {
@@ -347,12 +352,23 @@
    "options": "Meeting",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "meeting_location",
+   "fieldtype": "Select",
+   "label": "Meeting Location",
+   "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country"
+  },
+  {
+   "fieldname": "meeting_discussion_tab",
+   "fieldtype": "Tab Break",
+   "label": "Meeting Discussion"
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-01-21 16:39:50.302629",
+ "modified": "2025-01-23 18:38:25.646143",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
@@ -403,6 +419,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "organization",
+ "title_field": "contact_person",
  "track_changes": 1
 }

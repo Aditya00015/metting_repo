@@ -47,6 +47,8 @@ frappe.ui.form.on('Meeting Schedule', {
 		}
 	},
 	validate: function (frm) {
+
+		
 		frm.trigger("set_link_documents");
 		// frm.trigger("contact_person_name")
 		let datetime = frappe.datetime.global_date_format(frm.doc.scheduled_from).split(", ");

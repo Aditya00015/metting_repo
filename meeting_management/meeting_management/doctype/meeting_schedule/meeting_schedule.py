@@ -158,6 +158,8 @@ def make_meeting(source_name, target_doc=None):
                     "scheduled_to": "meeting_to",
                     "contact": "contact_person",
                     "email_id": "email_id",
+                    "meeting_location":"meeting_location",
+                    "organisation":"organization"
                 },
                 "field_no_map": [
                     "naming_series",
@@ -167,10 +169,10 @@ def make_meeting(source_name, target_doc=None):
                     "email_id",
                 ],
             },
-            "Meeting Agenda": {  # Map child table data
+            "Meeting Agenda": {  
                 "doctype": "Meeting Actionable",
                 "field_map": {
-                    "meeting_agenda": "meeting_agenda",  # Map agenda fields
+                    "meeting_agenda": "meeting_agenda",  
                 },
             },
         },

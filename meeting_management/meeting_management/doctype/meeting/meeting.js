@@ -86,6 +86,19 @@ frappe.ui.form.on('Meeting', {
             });
 		}
 	},
+    contact_by:function(frm){
+        if (frm.doc.contact_by && frm.doc.contact_date) {
+            // Show a message prompting the user to create a meeting schedule
+            frappe.msgprint(`You must create a meeting schedule for Contact By: <b>${frm.doc.contact_by}</b> and Contact Date: <b>${frm.doc.contact_date}</b>.`);
+        }
+    },
+    contact_date:function(frm){
+        if (frm.doc.contact_by && frm.doc.contact_date) {
+            // Show a message prompting the user to create a meeting schedule
+            frappe.msgprint(`You must create a meeting schedule for Contact By: <b>${frm.doc.contact_by}</b> and Contact Date: <b>${frm.doc.contact_date}</b>.`);
+        }
+    },
+    
 	refresh: function(frm) {
 		frm.fields_dict.contact_person.get_query = function(doc) {
 			return {
@@ -114,6 +127,15 @@ frappe.ui.form.on('Meeting', {
 				}
 			}
 		};
+        if (frm.doc.workflow_state === "Approved") {
+            // Set current time in custom_visitor_checkin field
+            frm.set_df_property("cc_to", 'hidden', 0);
+            frm.set_df_property("contact_by", 'hidden', 0);
+            frm.set_df_property("contact_date", 'hidden', 0);
+
+
+            
+        }
 	},
 	meeting_from(frm) {
 		if (frm.doc.meeting_from && !frm.doc.meeting_to){
@@ -127,6 +149,37 @@ frappe.ui.form.on('Meeting', {
 		}
 		frm.trigger('set_link_documents');
 		// frm.trigger('calculate_km_wise_expense');
+
+        let message = "<p>The meeting will cover the following agenda points and discussions:</p>";
+        message += "<table border='1' style='width:100%; border-collapse:collapse;'>";
+        message += "<thead>";
+        message += "<tr>";
+        message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>";
+        message += "<td style='text-align:left; padding:8px;'>discussion</td>";
+        message += "</tr>";
+        message += "</thead>";
+        message += "<tbody>";
+
+        // Check if there are rows in the actionables child table
+        if (frm.doc.actionables && frm.doc.actionables.length > 0) {
+            // Loop through each row in the actionables child table
+            frm.doc.actionables.forEach((row) => {
+                // Append a table row for each meeting agenda and actionable
+                message += "<tr>";
+                message += `<td style='padding:8px;'>${row.meeting_agenda || ''}</td>`;
+                message += `<td style='padding:8px;'>${row.actionable || ''}</td>`;
+                message += "</tr>";
+            });
+        }
+
+        message += "</tbody>";
+        message += "</table>";
+
+        // Set the message in the discussion field
+        frm.set_value('discussion', message);
+
+
+       
 	},
 
 	party: function(frm){
