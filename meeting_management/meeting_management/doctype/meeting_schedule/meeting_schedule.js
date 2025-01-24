@@ -11,7 +11,7 @@ cur_frm.set_query("contact", function () {
 
 frappe.ui.form.on('Meeting Schedule', {
 	refresh: function (frm) {
-		frm.add_custom_button(__("Create Meeting"), function () {
+		frm.add_custom_button(__("Start Meeting"), function () {
 			frappe.model.open_mapped_doc({
 				method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
 				frm: frm
@@ -23,6 +23,23 @@ frappe.ui.form.on('Meeting Schedule', {
 		
 
 	},
+	onload: function(frm) {
+        frm.set_query('state', function () {
+            return {
+                filters: {
+                    'country': frm.doc.country    
+                }
+            };
+        });
+
+		frm.set_query('district', function () {
+            return {
+                filters: {
+                    'state': frm.doc.state  
+                }
+            };
+        });
+    },
 
 	email_template: function (frm) {
 		frm.call({

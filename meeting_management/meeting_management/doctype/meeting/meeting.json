@@ -16,7 +16,6 @@
   "organization",
   "meeting_from",
   "meeting_to",
-  "meeting_location",
   "column_break",
   "posting_date",
   "meeting_arranged_by",
@@ -27,6 +26,12 @@
   "email_id",
   "address",
   "address_display",
+  "meeting_location_section",
+  "meeting_location",
+  "state",
+  "column_break_cqfx",
+  "country",
+  "district",
   "company_details",
   "turnover",
   "employees",
@@ -53,6 +58,7 @@
   "meeting_discussion_tab",
   "meeting_discussion",
   "cc_to",
+  "content_writer",
   "discussion",
   "send_mail",
   "sec_brk1",
@@ -174,12 +180,14 @@
   {
    "fieldname": "address",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Address",
    "options": "Address"
   },
   {
    "fieldname": "address_display",
    "fieldtype": "Small Text",
+   "hidden": 1,
    "label": "Address Display",
    "read_only": 1
   },
@@ -237,9 +245,10 @@
   },
   {
    "fieldname": "cc_to",
-   "fieldtype": "Data",
+   "fieldtype": "Table",
    "hidden": 1,
-   "label": "CC To"
+   "label": "Email CC List",
+   "options": "Email list"
   },
   {
    "allow_on_submit": 1,
@@ -363,12 +372,46 @@
    "fieldname": "meeting_discussion_tab",
    "fieldtype": "Tab Break",
    "label": "Meeting Discussion"
+  },
+  {
+   "fieldname": "meeting_location_section",
+   "fieldtype": "Section Break",
+   "label": "Meeting Location"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Link",
+   "label": "State",
+   "options": "States"
+  },
+  {
+   "fieldname": "column_break_cqfx",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Link",
+   "label": "District",
+   "options": "Districts"
+  },
+  {
+   "fieldname": "content_writer",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Content Writer",
+   "options": "User"
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-01-23 18:38:25.646143",
+ "modified": "2025-01-24 17:08:17.847438",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

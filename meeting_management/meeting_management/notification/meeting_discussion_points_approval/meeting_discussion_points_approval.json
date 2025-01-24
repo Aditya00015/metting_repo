@@ -1,0 +1,30 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.workflow_state==\"Approval Pending\"",
+ "creation": "2025-01-24 17:07:22.417058",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Meeting",
+ "enabled": 1,
+ "event": "Value Change",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Add your message here",
+ "message_type": "Markdown",
+ "modified": "2025-01-24 17:07:22.417058",
+ "modified_by": "Administrator",
+ "module": "Meeting Management",
+ "name": "Meeting Discussion Points Approval",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_document_field": "meeting_arranged_by"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "Verify and Approve MOM Of Meeting: {{ doc.name }}",
+ "value_changed": "workflow_state"
+}

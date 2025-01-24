@@ -33,115 +33,167 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 
 
 class MeetingSchedule(Document):
-    
-	
-	@frappe.whitelist()
-	def send_invitation(self, email_account=None):    
-		if not self.email_id:
-			frappe.throw(_("Please enter email id"))
-			return
 
-		# Check if an email account is selected
-		if not email_account:
-			frappe.throw(_("Please select an Email Account"))
-		
-		# Define CRLF for newlines
-		CRLF = "\r\n"
-		
-		# Get the email account details based on the selected account
-		email_account_doc = frappe.get_doc('Email Account', email_account)
+    @frappe.whitelist()
+    def send_invitation(self, email_account=None):
+        if not self.email_id:
+            frappe.throw(_("Please enter email id"))
+            return
 
-		default_sender = email_account_doc.email_id
-		default_sender_name = email_account_doc.name
+        # Check if an email account is selected
+        if not email_account:
+            frappe.throw(_("Please select an Email Account"))
 
-		organizer = "ORGANIZER;CN=" + default_sender + ":mailto:" + default_sender
-		dtstamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
-		dtstart = get_datetime(self.scheduled_from).strftime("%Y%m%dT%H%M%S")
-		dtend = get_datetime(self.scheduled_to).strftime("%Y%m%dT%H%M%S")
+        # Define CRLF for newlines
+        CRLF = "\r\n"
 
-		attendees = []
-		cc = []
+        # Get the email account details based on the selected account
+        email_account_doc = frappe.get_doc("Email Account", email_account)
 
-		# Add CC recipients if any
-		if self.cc_to:
-			cc = self.cc_to.replace(' ', '').split(',')
+        default_sender = email_account_doc.email_id
+        default_sender_name = email_account_doc.name
 
-		attendees.append(self.email_id)
+        organizer = "ORGANIZER;CN=" + default_sender + ":mailto:" + default_sender
+        dtstamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
+        dtstart = get_datetime(self.scheduled_from).strftime("%Y%m%dT%H%M%S")
+        dtend = get_datetime(self.scheduled_to).strftime("%Y%m%dT%H%M%S")
 
-		subject = "Scheduled Meeting on %s " % get_datetime(self.scheduled_from).strftime("%A %d-%b-%Y")
-		cleanr = re.compile('<.*?>')
-		attendee = ""
+        attendees = []
+        cc = []
 
-		for att in cc:
-			attendee += "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE" + CRLF + " ;CN=" + att + ";X-NUM-GUESTS=0:mailto:" + att + CRLF
+        # Add CC recipients if any
+        if self.cc_to:
+            cc = self.cc_to.replace(" ", "").split(",")
 
-		ical = "BEGIN:VCALENDAR" + CRLF + """PRODID:-//Google Inc//Google Calendar 70.9054//EN""" + CRLF + "VERSION:2.0" + CRLF + "CALSCALE:GREGORIAN" + CRLF
-		ical += "METHOD:REQUEST" + CRLF + "BEGIN:VEVENT" + CRLF + "DTSTART:" + dtstart + CRLF + "DTEND:" + dtend + CRLF + "DTSTAMP:" + dtstamp + CRLF + organizer + CRLF
-		ical += "UID:FIXMEUID" + dtstamp + CRLF
-		ical += attendee + "CREATED:" + dtstamp + CRLF
-		ical += "LAST-MODIFIED:" + dtstamp + CRLF + "LOCATION:" + CRLF + "SEQUENCE:0" + CRLF + "STATUS:CONFIRMED" + CRLF
-		ical += "SUMMARY:" + subject + CRLF
-		ical += "TRANSP:OPAQUE" + CRLF + "END:VEVENT" + CRLF + "END:VCALENDAR" + CRLF
+        attendees.append(self.email_id)
 
-		msg = MIMEMultipart('alternative')
-		msg['Reply-To'] = default_sender
-		msg['Date'] = formatdate(localtime=True)
-		msg['Subject'] = subject
-		msg['From'] = default_sender
-		msg['To'] = self.email_id  # Set only the main recipient here
-		msg['Cc'] = ",".join(cc)  # Set only the CC recipients here
-		msg.add_header('Content-class', 'urn:content-classes:calendarmessage')
+        subject = "Scheduled Meeting on %s " % get_datetime(
+            self.scheduled_from
+        ).strftime("%A %d-%b-%Y")
+        cleanr = re.compile("<.*?>")
+        attendee = ""
 
-		email_body = ""
-		if self.invitation_message:
-			email_body = MIMEText(self.invitation_message, 'html')
+        for att in cc:
+            attendee += (
+                "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE"
+                + CRLF
+                + " ;CN="
+                + att
+                + ";X-NUM-GUESTS=0:mailto:"
+                + att
+                + CRLF
+            )
 
-		msg.attach(email_body)
-		msgAlternative = MIMEMultipart('alternative')
+        ical = (
+            "BEGIN:VCALENDAR"
+            + CRLF
+            + """PRODID:-//Google Inc//Google Calendar 70.9054//EN"""
+            + CRLF
+            + "VERSION:2.0"
+            + CRLF
+            + "CALSCALE:GREGORIAN"
+            + CRLF
+        )
+        ical += (
+            "METHOD:REQUEST"
+            + CRLF
+            + "BEGIN:VEVENT"
+            + CRLF
+            + "DTSTART:"
+            + dtstart
+            + CRLF
+            + "DTEND:"
+            + dtend
+            + CRLF
+            + "DTSTAMP:"
+            + dtstamp
+            + CRLF
+            + organizer
+            + CRLF
+        )
+        ical += "UID:FIXMEUID" + dtstamp + CRLF
+        ical += attendee + "CREATED:" + dtstamp + CRLF
+        ical += (
+            "LAST-MODIFIED:"
+            + dtstamp
+            + CRLF
+            + "LOCATION:"
+            + CRLF
+            + "SEQUENCE:0"
+            + CRLF
+            + "STATUS:CONFIRMED"
+            + CRLF
+        )
+        ical += "SUMMARY:" + subject + CRLF
+        ical += "TRANSP:OPAQUE" + CRLF + "END:VEVENT" + CRLF + "END:VCALENDAR" + CRLF
 
-		ical_atch = MIMEBase('text', 'calendar', **{'method': 'REQUEST', 'name': 'invite.ics'})
-		ical_atch.set_payload(ical)
-		encoders.encode_base64(ical_atch)
-		ical_atch.add_header('Content-class', 'urn:content-classes:calendarmessage')
-		ical_atch.add_header('Content-Disposition', 'attachment; filename="%s"' % ("invite.ics"))
+        msg = MIMEMultipart("alternative")
+        msg["Reply-To"] = default_sender
+        msg["Date"] = formatdate(localtime=True)
+        msg["Subject"] = subject
+        msg["From"] = default_sender
+        msg["To"] = self.email_id  # Set only the main recipient here
+        msg["Cc"] = ",".join(cc)  # Set only the CC recipients here
+        msg.add_header("Content-class", "urn:content-classes:calendarmessage")
 
-		msgAlternative.attach(ical_atch)
-		msg.attach(msgAlternative)
+        email_body = ""
+        if self.invitation_message:
+            email_body = MIMEText(self.invitation_message, "html")
 
-		# Use the selected email account to send the email
-		password = get_decrypted_password(email_account_doc.doctype, email_account_doc.name, "password")
+        msg.attach(email_body)
+        msgAlternative = MIMEMultipart("alternative")
 
-		smtpserver = SMTPServer(
-			server=email_account_doc.smtp_server,
-			login=email_account_doc.email_id,
-			password=password,
-			port=email_account_doc.smtp_port,
-			use_ssl=email_account_doc.use_ssl_for_outgoing,
-			use_tls=email_account_doc.use_tls
-		)
-		
-		# Send email only to the main recipient and CC recipients
-		smtpserver.session.sendmail(default_sender, [self.email_id] + cc, msg.as_string())  # Send to both To and CC recipients
+        ical_atch = MIMEBase(
+            "text", "calendar", **{"method": "REQUEST", "name": "invite.ics"}
+        )
+        ical_atch.set_payload(ical)
+        encoders.encode_base64(ical_atch)
+        ical_atch.add_header("Content-class", "urn:content-classes:calendarmessage")
+        ical_atch.add_header(
+            "Content-Disposition", 'attachment; filename="%s"' % ("invite.ics")
+        )
 
-		doc = frappe.new_doc("Communication")
-		doc.subject = subject
-		doc.communication_medium = "Email"
-		doc.sender = default_sender
-		doc.recipients = self.email_id
-		doc.cc = self.cc_to
-		doc.content = self.invitation_message
-		doc.communication_type = "Communication"
-		doc.status = "Linked"
-		doc.sent_or_received = "Sent"
-		doc.sender_full_name = get_user_fullname(frappe.session.user)
-		doc.reference_doctype = self.doctype
-		doc.reference_name = self.name
-		doc.reference_owner = frappe.session.user
-		doc.user = frappe.session.user
-		doc.email_account = default_sender_name
-		doc.save(ignore_permissions=True)
-		frappe.db.commit()
-		# frappe.msgprint("Mail Sent Successfully")
+        msgAlternative.attach(ical_atch)
+        msg.attach(msgAlternative)
+
+        # Use the selected email account to send the email
+        password = get_decrypted_password(
+            email_account_doc.doctype, email_account_doc.name, "password"
+        )
+
+        smtpserver = SMTPServer(
+            server=email_account_doc.smtp_server,
+            login=email_account_doc.email_id,
+            password=password,
+            port=email_account_doc.smtp_port,
+            use_ssl=email_account_doc.use_ssl_for_outgoing,
+            use_tls=email_account_doc.use_tls,
+        )
+
+        # Send email only to the main recipient and CC recipients
+        smtpserver.session.sendmail(
+            default_sender, [self.email_id] + cc, msg.as_string()
+        )  # Send to both To and CC recipients
+
+        doc = frappe.new_doc("Communication")
+        doc.subject = subject
+        doc.communication_medium = "Email"
+        doc.sender = default_sender
+        doc.recipients = self.email_id
+        doc.cc = self.cc_to
+        doc.content = self.invitation_message
+        doc.communication_type = "Communication"
+        doc.status = "Linked"
+        doc.sent_or_received = "Sent"
+        doc.sender_full_name = get_user_fullname(frappe.session.user)
+        doc.reference_doctype = self.doctype
+        doc.reference_name = self.name
+        doc.reference_owner = frappe.session.user
+        doc.user = frappe.session.user
+        doc.email_account = default_sender_name
+        doc.save(ignore_permissions=True)
+        frappe.db.commit()
+        # frappe.msgprint("Mail Sent Successfully")
 
 
 @frappe.whitelist()
@@ -157,10 +209,14 @@ def make_meeting(source_name, target_doc=None):
                     "scheduled_from": "meeting_from",
                     "scheduled_to": "meeting_to",
                     "contact": "contact_person",
+                    "contact_person_name": "contact",
                     "email_id": "email_id",
-                    "meeting_location":"meeting_location",
-                    "organisation":"organization"
-                },
+                    "meeting_location": "meeting_location",
+                    "organisation": "organization",
+                    "country":"country",
+                    "state":"state",
+                    "district":"district",
+                },  
                 "field_no_map": [
                     "naming_series",
                     "lead",
@@ -169,10 +225,10 @@ def make_meeting(source_name, target_doc=None):
                     "email_id",
                 ],
             },
-            "Meeting Agenda": {  
+            "Meeting Agenda": {
                 "doctype": "Meeting Actionable",
                 "field_map": {
-                    "meeting_agenda": "meeting_agenda",  
+                    "meeting_agenda": "meeting_agenda",
                 },
             },
         },

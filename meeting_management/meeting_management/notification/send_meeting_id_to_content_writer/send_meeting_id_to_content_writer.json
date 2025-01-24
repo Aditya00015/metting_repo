@@ -1,0 +1,30 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.workflow_state==\"Meeting Done\"",
+ "creation": "2025-01-24 16:45:35.599317",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Meeting",
+ "enabled": 1,
+ "event": "Value Change",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<p>Add your message here</p>\n",
+ "message_type": "Markdown",
+ "modified": "2025-01-24 17:23:09.410186",
+ "modified_by": "Administrator",
+ "module": "Meeting Management",
+ "name": "Send Meeting Id To Content Writer",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_document_field": "content_writer"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "Write down MOM from Meeting Agenda and Discussion Points Of Meeting {{ doc.name }}",
+ "value_changed": "content_writer"
+}

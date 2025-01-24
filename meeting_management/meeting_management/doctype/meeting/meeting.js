@@ -129,13 +129,22 @@ frappe.ui.form.on('Meeting', {
 		};
         if (frm.doc.workflow_state === "Approved") {
             // Set current time in custom_visitor_checkin field
-            frm.set_df_property("cc_to", 'hidden', 0);
+            // frm.set_df_property("cc_to", 'hidden', 0);
             frm.set_df_property("contact_by", 'hidden', 0);
             frm.set_df_property("contact_date", 'hidden', 0);
 
 
             
         }
+        if (frm.doc.workflow_state !== "Meeting Started" ) {
+            // Set current time in custom_visitor_checkin field
+            // frm.set_df_property("cc_to", 'hidden', 0);
+            frm.set_df_property("content_writer", 'hidden', 0);
+
+
+            
+        }
+
 	},
 	meeting_from(frm) {
 		if (frm.doc.meeting_from && !frm.doc.meeting_to){

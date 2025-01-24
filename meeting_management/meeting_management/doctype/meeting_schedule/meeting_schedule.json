@@ -13,7 +13,6 @@
   "scheduled_to",
   "company",
   "organisation",
-  "meeting_location",
   "is_online",
   "column_break_7",
   "meeting_arranged_by",
@@ -21,10 +20,16 @@
   "contact_person_name",
   "mobile_no",
   "email_id",
+  "meeting_location_section",
+  "meeting_location",
+  "state",
+  "column_break_fpsi",
+  "country",
+  "district",
   "meeting_agenda_list_section",
   "meeting_agendas",
   "description",
-  "cc_to",
+  "email_cc_list",
   "invitation_message",
   "send_invitation",
   "amended_from",
@@ -130,11 +135,6 @@
    "label": "Description"
   },
   {
-   "fieldname": "cc_to",
-   "fieldtype": "Data",
-   "label": "CC To"
-  },
-  {
    "fieldname": "invitation_message",
    "fieldtype": "Text Editor",
    "label": "Invitation Message"
@@ -191,11 +191,44 @@
    "fieldtype": "Select",
    "label": "Meeting Location",
    "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country"
+  },
+  {
+   "fieldname": "meeting_location_section",
+   "fieldtype": "Section Break",
+   "label": "Meeting Location"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Link",
+   "label": "State",
+   "options": "States"
+  },
+  {
+   "fieldname": "column_break_fpsi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Link",
+   "label": "District",
+   "options": "Districts"
+  },
+  {
+   "fieldname": "email_cc_list",
+   "fieldtype": "Table",
+   "label": "Email CC List",
+   "options": "Email list"
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-01-23 11:22:26.117111",
+ "modified": "2025-01-24 16:03:33.447213",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

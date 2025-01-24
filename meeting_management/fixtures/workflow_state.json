@@ -75,6 +75,15 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2025-01-24 16:20:07.834020",
+  "name": "Meeting Started",
+  "style": "",
+  "workflow_state_name": "Meeting Started"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2025-01-23 16:13:30.847142",
   "name": "Meeting Start",
   "style": "",
@@ -84,19 +93,19 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-23 16:18:43.523836",
-  "name": "Meeting Schedule",
+  "modified": "2025-01-23 16:13:53.274575",
+  "name": "Meeting Done",
   "style": "",
-  "workflow_state_name": "Meeting Schedule"
+  "workflow_state_name": "Meeting Done"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-23 16:13:53.274575",
-  "name": "Meeting Done",
+  "modified": "2025-01-23 16:18:43.523836",
+  "name": "Meeting Schedule",
   "style": "",
-  "workflow_state_name": "Meeting Done"
+  "workflow_state_name": "Meeting Schedule"
  },
  {
   "docstatus": 0,
