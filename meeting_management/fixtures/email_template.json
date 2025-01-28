@@ -1,0 +1,12 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Email Template",
+  "modified": "2025-01-28 18:04:35.924387",
+  "name": "MoM of Meeting",
+  "response": "<div class=\"ql-editor read-mode\"><p>Hello <strong>{{ contact_person }}</strong>,</p><p><br></p><p>I hope this email finds you well.</p><p><br></p><p>Below are the minutes of the meeting held on <strong>{{ meeting_from }}</strong>.</p><p><br></p><p>Participants from SilverBlue side:</p><p>{% for representative in meeting_company_representative %}</p><ol><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>{{ representative.employee_name }}</li></ol><p>{% endfor %}</p><p>Participants from {{ organization }} side:</p><p>{% for representative in meeting_party_representative %}</p><ol><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>{{ representative.contact }}</li></ol><p>{% endfor %}</p><p><strong>Location</strong>:</p><p>{{ address_display }}</p><p><br></p><p>Key Points Discussed:</p><p>{{ discussion }}</p><p><br></p><p>The next meeting is scheduled for {{ contact_date }}.</p><p><br></p><p>Please review and let me know if any additions or corrections are needed.</p><p><br></p><p>Thank you for your participation and valuable contributions.</p></div>",
+  "response_html": "",
+  "subject": "MoM of Meeting",
+  "use_html": 0
+ }
+]

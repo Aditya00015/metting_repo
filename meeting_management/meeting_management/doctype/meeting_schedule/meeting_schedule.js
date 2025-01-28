@@ -17,11 +17,6 @@ frappe.ui.form.on('Meeting Schedule', {
 				frm: frm
 			})
 		})
-
-
-			
-		
-
 	},
 	onload: function(frm) {
         frm.set_query('state', function () {
@@ -131,6 +126,21 @@ frappe.ui.form.on('Meeting Schedule', {
 			frm.trigger("set_link_documents");
 		}
 	},
+	meeting_address: function(frm) {
+
+        if (frm.doc.meeting_address) {
+            frappe.call({
+                method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
+                args: {
+                    meeting_address: frm.doc.meeting_address
+                },
+                callback: function(r) {
+                    // Set the fetched address message in the address_display field
+                    frm.set_value('meeting_details', r.message);
+                }
+            });
+        }
+    },
 	set_link_documents: function (frm) {
 		if (frm.doc.party) {
 			if (frm.doc.party_type == "Lead") {

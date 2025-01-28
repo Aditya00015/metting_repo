@@ -14,6 +14,11 @@ from meeting_management.meeting_management.doctype.meeting_schedule.meeting_sche
     get_party_details,
 )
 
+from frappe.contacts.doctype.address.address import (
+    get_address_display,
+    get_default_address,
+)
+
 from email.utils import COMMASPACE, formatdate
 from email import encoders
 from frappe.email.smtp import SMTPServer
@@ -50,6 +55,9 @@ class Meeting(Document):
         if self.meeting_from and self.meeting_to:
             if self.meeting_from > self.meeting_to:
                 frappe.throw(_("Meeting To Date must be after Meeting From Date"))
+    
+
+
 
     def on_submit(self):
         user_name = frappe.db.get_value(
@@ -112,10 +120,10 @@ class Meeting(Document):
             target_lead.save(ignore_permissions=True)
 
     @frappe.whitelist()
-    def send_mail(self, email_account=None):
-        if not self.meeting_party_representative:
-            frappe.msgprint(_("Please enter Contact in Meeting Party Representative"))
-            return
+    def send_mail(self, email_account=None ,email_template  = None):
+        # if not self.meeting_party_representative:
+        #     frappe.msgprint(_("Please enter Contact in Meeting Party Representative"))
+        #     return
 
         if not email_account:
             frappe.throw(_("Please select an Email Account"))
@@ -123,6 +131,10 @@ class Meeting(Document):
         CRLF = "\r\n"
 
         email_account_doc = frappe.get_doc("Email Account", email_account)
+        email_template_doc = frappe.get_doc("Email Template", email_template)
+
+        print("email_template_doc.response_html \n\n\n\n\n\n\n",email_template_doc.response)
+
 
         default_sender = email_account_doc.email_id
         default_sender_name = email_account_doc.name
@@ -134,11 +146,13 @@ class Meeting(Document):
         attendees = []
         cc = []
 
-        if self.cc_to:
-            cc = self.cc_to.replace(" ", "").split(",")
+        for cc_entry in self.cc_to:
+            if cc_entry.cc:
+                cc.append(cc_entry.cc)
 
-        for row in self.meeting_party_representative:
-            attendees.append(row.email_id)
+
+        # for row in self.meeting_party_representative:
+        #     attendees.append(row.email_id)
         attendees.append(self.email_id)
 
 
@@ -209,23 +223,9 @@ class Meeting(Document):
 
         msg.add_header("Content-class", "urn:content-classes:calendarmessage")
 
-        email_body = ""
-        if self.discussion:
-            body = ""
-            main_body = "{}".format(self.discussion)
-            for idx, row in enumerate(self.actionables):
-                Date = frappe.format(
-                    self.actionables[idx].expected_completion_date,
-                    {"fieldtype": "Date"},
-                )
-                # body += "<br><br><strong>Actionable:</strong> {}<br> <strong>Responsible:</strong> {}<br><strong>Expected Completion Date:</strong>{}".format(
-                #     self.actionables[idx].actionable,
-                #     self.actionables[idx].responsible,
-                #     Date,
-                # )
-            # main_body = main_body + body
-            email_body = MIMEText(main_body, "html")
+        email_body = MIMEText(self.email_content, "html")
 
+        print("email_body \n\n\n\n\n",email_body)
         msg.attach(email_body)
         msgAlternative = MIMEMultipart("alternative")
 
@@ -259,7 +259,7 @@ class Meeting(Document):
         doc.communication_medium = "Email"
         doc.sender = default_sender
         doc.recipients = self.email_id
-        doc.cc = self.cc_to
+        doc.cc = ",".join(cc)
         doc.content = self.discussion
         doc.communication_type = "Communication"
         doc.status = "Linked"
@@ -338,9 +338,9 @@ def create_task(
         frappe.throw("All fields are required to create a task.")
 
     # Check if a Task already exists for the given actionable
-    existing_task = frappe.db.exists("Task", {"subject": actionable})
-    if existing_task:
-        return "exists"
+    # existing_task = frappe.db.exists("Task", {"subject": actionable})
+    # if existing_task:
+    #     return "exists"
 
     # Create a new Task document
     task = frappe.get_doc(
@@ -371,3 +371,79 @@ def create_task(
     frappe.db.commit()
 
     return "created"
+
+
+@frappe.whitelist()
+def get_address_message(meeting_address):
+    # Fetch the address details using the get_address_display function
+    address_message = get_address_display(meeting_address)
+
+    if not address_message:
+        # If no address found, return a default message
+        address_message = "No address details available."
+
+    return address_message
+
+# import frappe
+# from frappe.utils import get_url_to_form
+import re
+
+@frappe.whitelist()
+def send_mail(docname, email_template):
+    # Get the current document
+    doc = frappe.get_doc('Meeting', docname)
+
+    # Fetch the email template based on the provided template name
+    template = frappe.get_doc('Email Template', email_template)
+    
+    # Get the email template content
+    email_content = template.response  # Assuming the response field has the email template content
+
+    # Replace placeholders in the email template with actual data from the Meeting doc
+    email_content = email_content.replace(
+        "{{ meeting_from }}", 
+        doc.meeting_from.strftime('%Y-%m-%d %H:%M:%S') if doc.meeting_from else ""
+    )
+
+    email_content = email_content.replace(
+        "{{ meeting_to }}", 
+        doc.meeting_to.strftime('%Y-%m-%d %H:%M:%S') if doc.meeting_to else ""
+    )
+
+    email_content = email_content.replace(
+        "{{ contact_date }}", 
+        doc.contact_date.strftime('%Y-%m-%d') if doc.contact_date else ""
+    )
+
+    # Replace other fields (non-datetime fields)
+    email_content = email_content.replace("{{ contact_person }}", doc.contact_person or "")
+    email_content = email_content.replace("{{ address_display }}", doc.address_display or "")
+    email_content = email_content.replace("{{ discussion }}", doc.discussion or "")
+    email_content = email_content.replace("{{ organization }}", doc.organization or doc.contact or "")
+
+
+    # Dynamically replace participants (adjust as needed based on your setup)
+    email_content = email_content.replace("{{ representative.employee_name }}", 
+        get_representative_names(doc.meeting_company_representative, 'employee_name'))
+
+    email_content = email_content.replace("{{ representative.contact }}", 
+        get_representative_names(doc.meeting_party_representative, 'contact'))
+    
+    # Remove any remaining placeholders ({{}})
+    email_content = re.sub(r'{{.*?}}', '', email_content)  # This will remove all remaining {{}} placeholders
+
+    # Remove the loop markers {% for %} and {% endfor %}
+    email_content = re.sub(r'{%.*?for.*?%}', '', email_content)  
+    email_content = re.sub(r'{%.*?endfor.*?%}', '', email_content) 
+
+    # Return the processed email content
+    return email_content
+
+
+def get_representative_names(representatives, field):
+    """Helper function to get names/contacts of representatives, comma separated and new line"""
+    if representatives:
+        # Join the representative names/contacts with commas, then replace commas with new lines
+        return ',\n'.join([getattr(rep, field) for rep in representatives if getattr(rep, field)])
+    return ""
+

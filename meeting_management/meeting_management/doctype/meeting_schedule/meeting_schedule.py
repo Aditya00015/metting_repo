@@ -58,21 +58,19 @@ class MeetingSchedule(Document):
         dtstart = get_datetime(self.scheduled_from).strftime("%Y%m%dT%H%M%S")
         dtend = get_datetime(self.scheduled_to).strftime("%Y%m%dT%H%M%S")
 
-        attendees = []
+        attendees = [self.email_id]
         cc = []
 
-        # Add CC recipients if any
-        if self.cc_to:
-            cc = self.cc_to.replace(" ", "").split(",")
+        # Loop through the child table to get CC email addresses
+        for cc_entry in self.email_cc_list:
+            if cc_entry.cc:
+                cc.append(cc_entry.cc)
 
-        attendees.append(self.email_id)
-
-        subject = "Scheduled Meeting on %s " % get_datetime(
-            self.scheduled_from
-        ).strftime("%A %d-%b-%Y")
+        subject = "Scheduled Meeting on %s " % get_datetime(self.scheduled_from).strftime("%A %d-%b-%Y")
         cleanr = re.compile("<.*?>")
         attendee = ""
 
+        # Create iCalendar attendee information for each CC recipient
         for att in cc:
             attendee += (
                 "ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE"
@@ -180,7 +178,7 @@ class MeetingSchedule(Document):
         doc.communication_medium = "Email"
         doc.sender = default_sender
         doc.recipients = self.email_id
-        doc.cc = self.cc_to
+        doc.cc = ",".join(cc)  # Store CC recipients in Communication record
         doc.content = self.invitation_message
         doc.communication_type = "Communication"
         doc.status = "Linked"
@@ -193,6 +191,7 @@ class MeetingSchedule(Document):
         doc.email_account = default_sender_name
         doc.save(ignore_permissions=True)
         frappe.db.commit()
+
         # frappe.msgprint("Mail Sent Successfully")
 
 
@@ -216,6 +215,8 @@ def make_meeting(source_name, target_doc=None):
                     "country":"country",
                     "state":"state",
                     "district":"district",
+                    "meeting_address":"meeting_address",
+                    "meeting_details":"address_display"
                 },  
                 "field_no_map": [
                     "naming_series",
@@ -387,3 +388,5 @@ def set_other_values(out, party, party_type):
         to_copy = ["supplier_name", "supplier_type", "language"]
     for f in to_copy:
         out[f] = party.get(f)
+
+

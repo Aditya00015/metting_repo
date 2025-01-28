@@ -23,9 +23,11 @@
   "meeting_location_section",
   "meeting_location",
   "state",
+  "meeting_address",
   "column_break_fpsi",
   "country",
   "district",
+  "meeting_details",
   "meeting_agenda_list_section",
   "meeting_agendas",
   "description",
@@ -224,11 +226,23 @@
    "fieldtype": "Table",
    "label": "Email CC List",
    "options": "Email list"
+  },
+  {
+   "fieldname": "meeting_address",
+   "fieldtype": "Link",
+   "label": "Meeting Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "meeting_details",
+   "fieldtype": "Small Text",
+   "label": "Meeting Details",
+   "read_only": 1
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-01-24 16:03:33.447213",
+ "modified": "2025-01-28 12:30:22.350483",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

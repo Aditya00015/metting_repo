@@ -210,4 +210,8 @@ fixtures = [
     {
         "dt": "Workflow State",
     },
+     {
+        "dt": "Email Template",
+        "filters": [["subject", "in", ["MoM of Meeting"]]]
+    },
 ]   

@@ -24,14 +24,15 @@
   "contact",
   "mobile_no",
   "email_id",
-  "address",
-  "address_display",
   "meeting_location_section",
   "meeting_location",
   "state",
+  "meeting_address",
+  "address",
   "column_break_cqfx",
   "country",
   "district",
+  "address_display",
   "company_details",
   "turnover",
   "employees",
@@ -57,9 +58,14 @@
   "amended_from",
   "meeting_discussion_tab",
   "meeting_discussion",
-  "cc_to",
   "content_writer",
   "discussion",
+  "mom_tab",
+  "mom_details_section",
+  "email_template",
+  "add_template",
+  "email_content",
+  "cc_to",
   "send_mail",
   "sec_brk1",
   "contact_by",
@@ -187,8 +193,7 @@
   {
    "fieldname": "address_display",
    "fieldtype": "Small Text",
-   "hidden": 1,
-   "label": "Address Display",
+   "label": "Address Details",
    "read_only": 1
   },
   {
@@ -246,7 +251,6 @@
   {
    "fieldname": "cc_to",
    "fieldtype": "Table",
-   "hidden": 1,
    "label": "Email CC List",
    "options": "Email list"
   },
@@ -270,12 +274,12 @@
   {
    "fieldname": "sec_brk1",
    "fieldtype": "Section Break",
+   "hidden": 1,
    "label": "Next Meeting"
   },
   {
    "fieldname": "contact_by",
    "fieldtype": "Link",
-   "hidden": 1,
    "label": "Next Contact By",
    "options": "User"
   },
@@ -291,7 +295,6 @@
   {
    "fieldname": "contact_date",
    "fieldtype": "Date",
-   "hidden": 1,
    "label": "Next Contact Date"
   },
   {
@@ -406,12 +409,45 @@
    "hidden": 1,
    "label": "Content Writer",
    "options": "User"
+  },
+  {
+   "fieldname": "mom_tab",
+   "fieldtype": "Tab Break",
+   "label": "MOM"
+  },
+  {
+   "fieldname": "email_template",
+   "fieldtype": "Link",
+   "label": "Email Template",
+   "options": "Email Template"
+  },
+  {
+   "fieldname": "email_content",
+   "fieldtype": "Text Editor",
+   "label": "Email Content"
+  },
+  {
+   "fieldname": "meeting_address",
+   "fieldtype": "Link",
+   "label": "Meeting Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "add_template",
+   "fieldtype": "Button",
+   "label": "Add Template"
+  },
+  {
+   "fieldname": "mom_details_section",
+   "fieldtype": "Section Break",
+   "hidden": 1,
+   "label": "MOM Details"
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-01-24 17:08:17.847438",
+ "modified": "2025-01-28 18:34:28.085909",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
