@@ -214,4 +214,8 @@ fixtures = [
         "dt": "Email Template",
         "filters": [["subject", "in", ["MoM of Meeting"]]]
     },
+      {
+        "dt": "Role",
+        "filters": [["role_name", "in", ["Pre Meeting User","Meeting User","Meeting Manager"]]]
+    },
 ]   

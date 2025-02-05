@@ -39,21 +39,21 @@ frappe.ui.form.on('Meeting', {
             };
         });
     },
-    meeting_address: function(frm) {
+    // meeting_address: function(frm) {
 
-        if (frm.doc.meeting_address) {
-            frappe.call({
-                method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
-                args: {
-                    meeting_address: frm.doc.meeting_address
-                },
-                callback: function(r) {
-                    // Set the fetched address message in the address_display field
-                    frm.set_value('address_display', r.message);
-                }
-            });
-        }
-    },
+    //     if (frm.doc.meeting_address) {
+    //         frappe.call({
+    //             method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
+    //             args: {
+    //                 meeting_address: frm.doc.meeting_address
+    //             },
+    //             callback: function(r) {
+    //                 // Set the fetched address message in the address_display field
+    //                 frm.set_value('address_display', r.message);
+    //             }
+    //         });
+    //     }
+    // },
     send_mail: function (frm) {
      
         if (frm.is_dirty()) {
@@ -177,16 +177,17 @@ frappe.ui.form.on('Meeting', {
                 }
             }
         }
-        
+
         // frm.fields_dict.address.get_query = function (doc) {
-        //     return {
-        //         query: 'frappe.contacts.doctype.address.address.address_query',
-        //         filters: {
-        //             link_doctype: frm.doc.party_type,
-        //             link_name: frm.doc.party
-        //         }
-        //     }
-        // };
+        //                 return {
+        //                     query: 'frappe.contacts.doctype.address.address.address_query',
+        //                     filters: {
+        //                         link_doctype: frm.doc.party_type,
+        //                         link_name: frm.doc.party
+        //                     }
+        //                 }
+        //             };
+    
         if (frm.doc.workflow_state === "Approved") {
             // Set current time in custom_visitor_checkin field
             // frm.set_df_property("cc_to", 'hidden', 0);
@@ -212,6 +213,9 @@ frappe.ui.form.on('Meeting', {
         }
 
     },
+    // party_type: function(frm){
+    
+    // },
     meeting_from(frm) {
         if (frm.doc.meeting_from && !frm.doc.meeting_to) {
             // frm.set_value('scheduled_to',frm.doc.scheduled_from)
@@ -261,6 +265,47 @@ frappe.ui.form.on('Meeting', {
 
     party: function (frm) {
         frm.trigger("get_party_details");
+      
+        if (frm.doc.party_type != 'Contact'){
+            frm.fields_dict.meeting_address.get_query = function (doc) {
+                return {
+                    query: 'frappe.contacts.doctype.address.address.address_query',
+                    filters: {
+                        link_doctype: frm.doc.party_type,
+                        link_name: frm.doc.party
+                    }
+                }
+            };
+        }else{
+
+            // Fetch 'Links' child table data from Contact doctype
+            frappe.call({
+                method: 'frappe.client.get',
+                args: {
+                    doctype: 'Contact',
+                    name: frm.doc.party
+                },
+                callback: function(response) {
+                    const contact = response.message;
+                    if (contact && contact.links.length > 0) {
+                        const dynamicLinks = contact.links.map(link => ({
+                            link_doctype: link.link_doctype,
+                            link_name: link.link_name
+                        }));
+                        // Apply dynamic links as filters for Address
+                        frm.fields_dict.meeting_address.get_query = function(doc) {
+                            return {
+                                query: 'frappe.contacts.doctype.address.address.address_query',
+                                filters: dynamicLinks[0]
+                            };
+                        };
+                    } else {
+                        console.log("No links found in the Contact's child table.");
+                    }
+                }
+            });
+        
+    }
     },
     get_party_details: function (frm) {
         frappe.call({
@@ -276,8 +321,8 @@ frappe.ui.form.on('Meeting', {
         			frm.set_value('email_id', r.message.contact_email)
         			frm.set_value('mobile_no', r.message.contact_mobile)
         			frm.set_value('organization', r.message.organisation);
-        			// frm.set_value('address', r.message.customer_address)
-        			// frm.set_value('address_display', r.message.address_display)
+        			frm.set_value('meeting_address', r.message.customer_address)
+        			frm.set_value('meeting_details', r.message.address_display)
         		}
         	}
         })

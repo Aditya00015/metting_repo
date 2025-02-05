@@ -9,11 +9,12 @@
   "naming_series",
   "party_type",
   "party",
+  "meeting_type",
+  "meeting_source",
   "scheduled_from",
   "scheduled_to",
   "company",
   "organisation",
-  "is_online",
   "column_break_7",
   "meeting_arranged_by",
   "contact",
@@ -28,8 +29,10 @@
   "country",
   "district",
   "meeting_details",
+  "meeting_agenda_tab",
   "meeting_agenda_list_section",
   "meeting_agendas",
+  "email_tab",
   "description",
   "email_cc_list",
   "invitation_message",
@@ -49,13 +52,13 @@
   {
    "fieldname": "party_type",
    "fieldtype": "Select",
-   "label": "Party Type",
+   "label": "Participate Type",
    "options": "\nLead\nCustomer\nSupplier\nSales Partner\nContact"
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
-   "label": "Party",
+   "label": "Participate",
    "options": "party_type"
   },
   {
@@ -86,12 +89,6 @@
    "in_standard_filter": 1,
    "label": "Organisation",
    "reqd": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "is_online",
-   "fieldtype": "Check",
-   "label": "Is Online"
   },
   {
    "fieldname": "column_break_7",
@@ -133,8 +130,7 @@
   },
   {
    "fieldname": "description",
-   "fieldtype": "Section Break",
-   "label": "Description"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "invitation_message",
@@ -238,11 +234,33 @@
    "fieldtype": "Small Text",
    "label": "Meeting Details",
    "read_only": 1
+  },
+  {
+   "fieldname": "meeting_type",
+   "fieldtype": "Select",
+   "label": "Meeting Type",
+   "options": "\nPhysical\nOnline\nTelephonic"
+  },
+  {
+   "fieldname": "meeting_source",
+   "fieldtype": "Select",
+   "label": "Meeting Source",
+   "options": "\nCall Center\nLead\nReference"
+  },
+  {
+   "fieldname": "meeting_agenda_tab",
+   "fieldtype": "Tab Break",
+   "label": "Meeting Agenda"
+  },
+  {
+   "fieldname": "email_tab",
+   "fieldtype": "Tab Break",
+   "label": "Email"
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-01-28 12:30:22.350483",
+ "modified": "2025-02-05 12:42:31.220060",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",
