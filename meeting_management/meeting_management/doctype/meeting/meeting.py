@@ -133,7 +133,7 @@ class Meeting(Document):
         email_account_doc = frappe.get_doc("Email Account", email_account)
         email_template_doc = frappe.get_doc("Email Template", email_template)
 
-        print("email_template_doc.response_html \n\n\n\n\n\n\n",email_template_doc.response)
+        # print("email_template_doc.response_html \n\n\n\n\n\n\n",email_template_doc.response)
 
 
         default_sender = email_account_doc.email_id
@@ -146,7 +146,7 @@ class Meeting(Document):
         attendees = []
         cc = []
 
-        for cc_entry in self.cc_to:
+        for cc_entry in self.email_cc_list:
             if cc_entry.cc:
                 cc.append(cc_entry.cc)
 

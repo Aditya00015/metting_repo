@@ -87,8 +87,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Organisation",
-   "reqd": 1
+   "label": "Organisation"
   },
   {
    "fieldname": "column_break_7",
@@ -260,7 +259,7 @@
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-05 12:42:31.220060",
+ "modified": "2025-02-06 13:21:47.450549",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",
@@ -296,6 +295,5 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "organisation",
  "track_changes": 1
 }

@@ -11,8 +11,8 @@
   "party",
   "meeting_type",
   "meeting_source",
-  "scheduled_from",
-  "scheduled_to",
+  "meeting_from",
+  "meeting_to",
   "company",
   "organisation",
   "column_break_7",
@@ -21,7 +21,6 @@
   "contact_person_name",
   "mobile_no",
   "email_id",
-  "meeting_sc",
   "meeting_location_section",
   "meeting_location",
   "state",
@@ -39,7 +38,7 @@
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Naming Series",
-   "options": "PREME-"
+   "options": "PRE-ME-"
   },
   {
    "fieldname": "party_type",
@@ -54,20 +53,6 @@
    "options": "party_type"
   },
   {
-   "fieldname": "scheduled_from",
-   "fieldtype": "Datetime",
-   "in_list_view": 1,
-   "label": "Scheduled From",
-   "reqd": 1
-  },
-  {
-   "fieldname": "scheduled_to",
-   "fieldtype": "Datetime",
-   "in_list_view": 1,
-   "label": "Scheduled To",
-   "reqd": 1
-  },
-  {
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
@@ -79,8 +64,7 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Organisation",
-   "reqd": 1
+   "label": "Organisation"
   },
   {
    "fieldname": "column_break_7",
@@ -194,14 +178,23 @@
    "label": "Meeting Agenda"
   },
   {
-   "fieldname": "meeting_sc",
-   "fieldtype": "Data",
-   "label": "Meeting Sc"
+   "fieldname": "meeting_from",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Meeting From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "meeting_to",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Meeting To",
+   "reqd": 1
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-05 17:00:01.484586",
+ "modified": "2025-02-10 12:12:01.927679",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",
@@ -237,6 +230,5 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "organisation",
  "track_changes": 1
 }

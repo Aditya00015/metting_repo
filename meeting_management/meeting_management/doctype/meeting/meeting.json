@@ -12,6 +12,8 @@
   "lead",
   "party_type",
   "party",
+  "meeting_type",
+  "meeting_source",
   "scheduled_time",
   "organization",
   "meeting_from",
@@ -54,7 +56,7 @@
   "email_template",
   "add_template",
   "email_content",
-  "cc_to",
+  "email_cc_list",
   "send_mail",
   "sec_brk1",
   "contact_by",
@@ -96,13 +98,13 @@
    "fieldname": "party_type",
    "fieldtype": "Select",
    "in_standard_filter": 1,
-   "label": "Party Type",
+   "label": "Participate Type",
    "options": "\nLead\nCustomer\nSupplier\nSales Partner\nContact"
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
-   "label": "Party",
+   "label": "Participate",
    "options": "party_type"
   },
   {
@@ -182,8 +184,7 @@
    "fetch_if_empty": 1,
    "fieldname": "email_id",
    "fieldtype": "Data",
-   "label": "Email Id",
-   "reqd": 1
+   "label": "Email Id"
   },
   {
    "fieldname": "company_details",
@@ -229,19 +230,13 @@
   {
    "fieldname": "meeting_party_representative",
    "fieldtype": "Table",
-   "label": "Meeting Party Representative",
+   "label": "Meeting Participate Representative",
    "options": "Meeting Party Representative"
   },
   {
    "fieldname": "meeting_discussion",
    "fieldtype": "Section Break",
    "label": "Meeting Discussion"
-  },
-  {
-   "fieldname": "cc_to",
-   "fieldtype": "Table",
-   "label": "Email CC List",
-   "options": "Email list"
   },
   {
    "allow_on_submit": 1,
@@ -451,12 +446,30 @@
    "fieldname": "summary_tab",
    "fieldtype": "Tab Break",
    "label": "Summary"
+  },
+  {
+   "fieldname": "meeting_type",
+   "fieldtype": "Select",
+   "label": "Meeting Type",
+   "options": "\nPhysical\nOnline\nTelephonic"
+  },
+  {
+   "fieldname": "meeting_source",
+   "fieldtype": "Select",
+   "label": "Meeting Source",
+   "options": "\nCall Center\nLead\nReference"
+  },
+  {
+   "fieldname": "email_cc_list",
+   "fieldtype": "Table",
+   "label": "Email CC List",
+   "options": "Email list"
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-05 17:06:42.099550",
+ "modified": "2025-02-10 17:53:03.960405",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

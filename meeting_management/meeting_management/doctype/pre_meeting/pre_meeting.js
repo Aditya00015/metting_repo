@@ -108,6 +108,50 @@ frappe.ui.form.on("Pre Meeting", {
                 }
             }
         };
+
+        if (frm.doc.party_type != 'Contact') {
+            frm.fields_dict.meeting_address.get_query = function (doc) {
+                return {
+                    query: 'frappe.contacts.doctype.address.address.address_query',
+                    filters: {
+                        link_doctype: frm.doc.party_type,
+                        link_name: frm.doc.party
+                    }
+                }
+            };
+        } else {
+            // Fetch 'Links' child table data from Contact doctype
+            frappe.call({
+                method: 'frappe.client.get',
+                args: {
+                    doctype: 'Contact',
+                    name: frm.doc.party
+                },
+                callback: function (response) {
+                    const contact = response.message;
+                    if (contact && contact.links.length > 0) {
+                        const dynamicLinks = contact.links.map(link => ({
+                            link_doctype: link.link_doctype,
+                            link_name: link.link_name
+                        }));
+                        // Apply dynamic links as filters for Address
+                        frm.fields_dict.meeting_address.get_query = function (doc) {
+                            return {
+                                query: 'frappe.contacts.doctype.address.address.address_query',
+                                filters: dynamicLinks[0]
+                            };
+                        };
+                    } else {
+                        console.log("No links found in the Contact's child table.");
+                    }
+                }
+            });
+
+        }
+
+
+
+
     },
 
 });
