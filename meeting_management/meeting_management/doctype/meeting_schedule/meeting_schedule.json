@@ -53,12 +53,12 @@
    "fieldname": "party_type",
    "fieldtype": "Select",
    "label": "Participate Type",
-   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nContact"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant"
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
-   "label": "Participate",
+   "label": "Participate Name",
    "options": "party_type"
   },
   {
@@ -102,7 +102,6 @@
    "options": "User"
   },
   {
-   "depends_on": "eval:doc.party_type != \"Contact\";",
    "fieldname": "contact",
    "fieldtype": "Link",
    "label": "Contact",
@@ -230,7 +229,7 @@
   },
   {
    "fieldname": "meeting_details",
-   "fieldtype": "Small Text",
+   "fieldtype": "HTML",
    "label": "Meeting Details",
    "read_only": 1
   },
@@ -259,7 +258,7 @@
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-06 13:21:47.450549",
+ "modified": "2025-02-11 16:01:26.397867",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

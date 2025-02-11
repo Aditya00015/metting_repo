@@ -44,12 +44,12 @@
    "fieldname": "party_type",
    "fieldtype": "Select",
    "label": "Participate Type",
-   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nContact"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant"
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
-   "label": "Participate",
+   "label": "Participate Name",
    "options": "party_type"
   },
   {
@@ -79,7 +79,6 @@
    "options": "User"
   },
   {
-   "depends_on": "eval:doc.party_type != \"Contact\";",
    "fieldname": "contact",
    "fieldtype": "Link",
    "label": "Contact",
@@ -145,7 +144,7 @@
   },
   {
    "fieldname": "meeting_details",
-   "fieldtype": "Small Text",
+   "fieldtype": "HTML",
    "label": "Meeting Details",
    "read_only": 1
   },
@@ -194,7 +193,7 @@
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-10 12:12:01.927679",
+ "modified": "2025-02-11 15:41:44.273887",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",

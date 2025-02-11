@@ -99,12 +99,12 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Participate Type",
-   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nContact"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant"
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
-   "label": "Participate",
+   "label": "Participate Name",
    "options": "party_type"
   },
   {
@@ -159,7 +159,6 @@
    "options": "Salutation"
   },
   {
-   "depends_on": "eval:doc.party_type != \"Contact\"",
    "fieldname": "contact_person",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -428,7 +427,7 @@
   },
   {
    "fieldname": "meeting_details",
-   "fieldtype": "Small Text",
+   "fieldtype": "HTML",
    "label": "Meeting Details",
    "read_only": 1
   },
@@ -469,7 +468,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-10 17:53:03.960405",
+ "modified": "2025-02-11 16:00:40.399019",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

@@ -378,7 +378,7 @@ def set_address_details(out, party, party_type):
     # Determine billing_address_field based on party_type
     billing_address_field = (
         "customer_address" 
-        if party_type in ["Lead", "Supplier", "Sales Partner", "Customer", "Contact"] 
+        if party_type in ["Lead", "Supplier", "Sales Partner", "Customer", "Meeting Participant"] 
         else f"{party_type.lower()}_address"
     )
     

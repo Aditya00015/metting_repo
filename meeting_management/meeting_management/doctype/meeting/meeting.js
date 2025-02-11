@@ -38,20 +38,28 @@ frappe.ui.form.on('Meeting', {
                 }
             };
         });
+        
+
     },
     meeting_address: function (frm) {
 
         if (frm.doc.meeting_address) {
+            // Fetch the address details when the user selects a meeting address
             frappe.call({
                 method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
                 args: {
                     meeting_address: frm.doc.meeting_address
                 },
                 callback: function (r) {
-                    // Set the fetched address message in the address_display field
-                    frm.set_value('meeting_details', r.message);
+                    if (r.message) {
+                        frm.set_df_property('meeting_details', 'options', r.message);
+                        frm.set_df_property("meeting_details", "hidden", 0)
+                    }
                 }
             });
+        } else {
+            frm.set_df_property('meeting_details', 'options', "");
+            frm.set_df_property("meeting_details", "hidden", 1)
         }
     },
     send_mail: function (frm) {
@@ -159,6 +167,8 @@ frappe.ui.form.on('Meeting', {
 
 
     refresh: function (frm) {
+        frm.trigger("meeting_address");
+
         frm.fields_dict.contact_person.get_query = function (doc) {
             return {
                 query: 'frappe.contacts.doctype.contact.contact.contact_query',
@@ -178,25 +188,25 @@ frappe.ui.form.on('Meeting', {
 
 
 
+        frm.fields_dict.meeting_address.get_query = function (doc) {
+            return {
+                query: 'frappe.contacts.doctype.address.address.address_query',
+                filters: {
+                    link_doctype: frm.doc.party_type,
+                    link_name: frm.doc.party
+                }
+            }
+        };
+        frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
+            return {
+                query: 'frappe.contacts.doctype.contact.contact.contact_query',
+                filters: {
+                    link_doctype: frm.doc.party_type,
+                    link_name: frm.doc.party
+                }
+            }
+        }
         //     if (frm.doc.party_type != 'Contact'){
-        //         frm.fields_dict.meeting_address.get_query = function (doc) {
-        //             return {
-        //                 query: 'frappe.contacts.doctype.address.address.address_query',
-        //                 filters: {
-        //                     link_doctype: frm.doc.party_type,
-        //                     link_name: frm.doc.party
-        //                 }
-        //             }
-        //         };
-        //         frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
-        //             return {
-        //                 query: 'frappe.contacts.doctype.contact.contact.contact_query',
-        //                 filters: {
-        //                     link_doctype: frm.doc.party_type,
-        //                     link_name: frm.doc.party
-        //                 }
-        //             }
-        //         }
         //     }else{
         //         // Fetch 'Links' child table data from Contact doctype
         //         frappe.call({
@@ -319,86 +329,87 @@ frappe.ui.form.on('Meeting', {
 
     party: function (frm) {
         frm.trigger("get_party_details");
+        
 
-        if (frm.doc.party_type !== 'Contact') {
-            // Default filters for non-Contact party types
-            frm.fields_dict.meeting_address.get_query = function (doc) {
-                return {
-                    query: 'frappe.contacts.doctype.address.address.address_query',
-                    filters: {
-                        link_doctype: frm.doc.party_type,
-                        link_name: frm.doc.party
-                    }
-                };
-            };
-            frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
-                return {
-                    query: 'frappe.contacts.doctype.contact.contact.contact_query',
-                    filters: {
-                        link_doctype: frm.doc.party_type,
-                        link_name: frm.doc.party
-                    }
-                };
-            };
-        } else {
-            frappe.call({
-                method: 'frappe.client.get',
-                args: {
-                    doctype: 'Contact',
-                    name: frm.doc.party
-                },
-                callback: function (response) {
-                    const contact = response.message;
-                    console.log(response.message.address);
+        // if (frm.doc.party_type !== 'Contact') {
+        //     // Default filters for non-Contact party types
+        //     frm.fields_dict.meeting_address.get_query = function (doc) {
+        //         return {
+        //             query: 'frappe.contacts.doctype.address.address.address_query',
+        //             filters: {
+        //                 link_doctype: frm.doc.party_type,
+        //                 link_name: frm.doc.party
+        //             }
+        //         };
+        //     };
+        //     frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
+        //         return {
+        //             query: 'frappe.contacts.doctype.contact.contact.contact_query',
+        //             filters: {
+        //                 link_doctype: frm.doc.party_type,
+        //                 link_name: frm.doc.party
+        //             }
+        //         };
+        //     };
+        // } else {
+        //     frappe.call({
+        //         method: 'frappe.client.get',
+        //         args: {
+        //             doctype: 'Contact',
+        //             name: frm.doc.party
+        //         },
+        //         callback: function (response) {
+        //             const contact = response.message;
+        //             console.log(response.message.address);
 
-                    if (contact) {
-                        let dynamicLinks = contact.links.map(link => ({
-                            link_doctype: link.link_doctype,
-                            link_name: link.link_name
-                        }));
+        //             if (contact) {
+        //                 let dynamicLinks = contact.links.map(link => ({
+        //                     link_doctype: link.link_doctype,
+        //                     link_name: link.link_name
+        //                 }));
 
-                        if (dynamicLinks.length > 0) {
-                            console.log("if case");
-                            // Use the first link from Contact
-                            frm.fields_dict.meeting_address.get_query = function (doc) {
-                                return {
-                                    query: 'frappe.contacts.doctype.address.address.address_query',
-                                    filters: dynamicLinks[0]
-                                };
-                            };
-                            frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
-                                return {
-                                    query: 'frappe.contacts.doctype.contact.contact.contact_query',
-                                    filters: dynamicLinks[0]
-                                };
-                            };
-                        } else {
-                            console.log("else dynamic links")
-                            // If no links exist, fallback to filtering by Contact's Address
-                            frm.fields_dict.meeting_address.get_query = function (doc) {
-                                return {
-                                    // query: 'frappe.contacts.doctype.address.address.address_query',
-                                    filters: {
-                                        name: response.message.address
-                                    }
+        //                 if (dynamicLinks.length > 0) {
+        //                     console.log("if case");
+        //                     // Use the first link from Contact
+        //                     frm.fields_dict.meeting_address.get_query = function (doc) {
+        //                         return {
+        //                             query: 'frappe.contacts.doctype.address.address.address_query',
+        //                             filters: dynamicLinks[0]
+        //                         };
+        //                     };
+        //                     frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
+        //                         return {
+        //                             query: 'frappe.contacts.doctype.contact.contact.contact_query',
+        //                             filters: dynamicLinks[0]
+        //                         };
+        //                     };
+        //                 } else {
+        //                     console.log("else dynamic links")
+        //                     // If no links exist, fallback to filtering by Contact's Address
+        //                     frm.fields_dict.meeting_address.get_query = function (doc) {
+        //                         return {
+        //                             // query: 'frappe.contacts.doctype.address.address.address_query',
+        //                             filters: {
+        //                                 name: response.message.address
+        //                             }
 
-                                };
-                            };
-                            frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
-                                return {
-                                    // query: 'frappe.contacts.doctype.contact.contact.contact_query',
-                                    filters: {
-                                        name: response.message.address
-                                    }
-                                };
-                            };
-                        }
-                    } else {
-                        console.log("Contact not found or has no linked entities.");
-                    }
-                }
-            });
-        }
+        //                         };
+        //                     };
+        //                     frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
+        //                         return {
+        //                             // query: 'frappe.contacts.doctype.contact.contact.contact_query',
+        //                             filters: {
+        //                                 name: response.message.address
+        //                             }
+        //                         };
+        //                     };
+        //                 }
+        //             } else {
+        //                 console.log("Contact not found or has no linked entities.");
+        //             }
+        //         }
+        //     });
+        // }
     },
     get_party_details: function (frm) {
         frappe.call({
