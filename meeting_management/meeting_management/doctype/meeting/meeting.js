@@ -167,6 +167,7 @@ frappe.ui.form.on('Meeting', {
 
 
     refresh: function (frm) {
+
         frm.trigger("meeting_address");
 
         frm.fields_dict.contact_person.get_query = function (doc) {
@@ -185,7 +186,16 @@ frappe.ui.form.on('Meeting', {
                 }
             };
         };
+        
+        if (frm.doc.workflow_state == "Meeting Rescheduled"){
 
+            frm.add_custom_button(__("Reschedule Meeting"), function () {
+                frappe.model.open_mapped_doc({
+                    method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_reschedule_meeting",
+                    frm: frm
+                })
+            })
+        }
 
 
         frm.fields_dict.meeting_address.get_query = function (doc) {
@@ -424,7 +434,7 @@ frappe.ui.form.on('Meeting', {
                     frm.set_value('contact', r.message.contact_display)
                     frm.set_value('email_id', r.message.contact_email)
                     frm.set_value('mobile_no', r.message.contact_mobile)
-                    frm.set_value('organization', r.message.organisation);
+                    frm.set_value('organisation', r.message.organisation);
                     frm.set_value('meeting_address', r.message.customer_address)
                     frm.set_value('meeting_details', r.message.address_display)
                 }

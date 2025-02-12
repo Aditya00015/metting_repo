@@ -211,7 +211,7 @@ def make_meeting(source_name, target_doc=None):
                     "contact_person_name": "contact",
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
-                    "organisation": "organization",
+                    "organisation": "organisation",
                     "meeting_type":"meeting_type",
                     "meeting_source":"meeting_source",
                     "country":"country",
@@ -256,7 +256,7 @@ def make_pre_meeting(source_name, target_doc=None):
                     "contact_person_name": "contact",
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
-                    "organisation": "organization",
+                    "organisation": "organisation",
                     "country":"country",
                     "state":"state",
                     "district":"district",
@@ -282,6 +282,50 @@ def make_pre_meeting(source_name, target_doc=None):
     )
     return doclist
 
+
+
+
+@frappe.whitelist()
+def make_reschedule_meeting(source_name, target_doc=None):
+    doclist = get_mapped_doc(
+        "Meeting",
+        source_name,
+        {
+            "Meeting": {
+                "doctype": "Meeting Schedule",
+                "field_map": {
+                    "name": "schedule_ref",
+                    "scheduled_from": "meeting_from",
+                    "scheduled_to": "meeting_to",
+                    "contact": "contact_person",
+                    "contact_person_name": "contact",
+                    "email_id": "email_id",
+                    "meeting_location": "meeting_location",
+                    "organisation": "organisation",
+                    "country":"country",
+                    "state":"state",
+                    "district":"district",
+                    "meeting_address":"meeting_address",
+                    "meeting_details":"meeting_details"
+                },  
+                "field_no_map": [
+                    "naming_series",
+                    "lead",
+                    "customer",
+                    "opportunity",
+                    "email_id",
+                ],
+            },
+            "Meeting Agenda": {
+                "doctype": "Pre Meeting Agenda",
+                "field_map": {
+                    "meeting_agenda": "meeting_agenda",
+                },
+            },
+        },
+        target_doc,
+    )
+    return doclist
 
 @frappe.whitelist()
 def get_events(start, end, filters=None):
@@ -319,7 +363,7 @@ def get_events(start, end, filters=None):
     return frappe.db.get_list(
         "Meeting Schedule",
         {"name": ("in", data), "docstatus": 1},
-        ["name", "scheduled_from", "scheduled_to", "organization"],
+        ["name", "scheduled_from", "scheduled_to", "organisation"],
     )
 
 

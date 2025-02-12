@@ -50,7 +50,7 @@ class Meeting(Document):
         #         self.contact = data.contact_dispaly
         #         self.address = data.customer_address
         #         self.address_display = data.address_display
-        #         self.organization = data.organisation
+        #         self.organisation = data.organisation
 
         if self.meeting_from and self.meeting_to:
             if self.meeting_from > self.meeting_to:
@@ -292,7 +292,7 @@ def get_events(start, end, filters=None):
     data = frappe.db.sql(
         """
 			select 
-				name, meeting_from, meeting_to, organization, party
+				name, meeting_from, meeting_to, organisation, party
 			from 
 				`tabMeeting`
 			where
@@ -313,7 +313,7 @@ def get_events(start, end, filters=None):
     return frappe.db.get_list(
         "Meeting",
         {"name": ("in", data), "docstatus": 1},
-        ["name", "meeting_from", "meeting_to", "organization", "party"],
+        ["name", "meeting_from", "meeting_to", "organisation", "party"],
     )
 
 
@@ -419,7 +419,7 @@ def send_mail(docname, email_template):
     email_content = email_content.replace("{{ contact_person }}", doc.contact_person or "")
     email_content = email_content.replace("{{ address_display }}", doc.address_display or "")
     email_content = email_content.replace("{{ discussion }}", doc.discussion or "")
-    email_content = email_content.replace("{{ organization }}", doc.organization or doc.contact or "")
+    email_content = email_content.replace("{{ organisation }}", doc.organisation or doc.contact or "")
 
 
     # Dynamically replace participants (adjust as needed based on your setup)

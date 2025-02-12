@@ -15,7 +15,8 @@
   "meeting_type",
   "meeting_source",
   "scheduled_time",
-  "organization",
+  "company",
+  "organisation",
   "meeting_from",
   "meeting_to",
   "column_break",
@@ -112,12 +113,6 @@
    "fieldtype": "Datetime",
    "hidden": 1,
    "label": "Scheduled Time"
-  },
-  {
-   "fieldname": "organization",
-   "fieldtype": "Data",
-   "in_standard_filter": 1,
-   "label": "Organization"
   },
   {
    "fieldname": "meeting_from",
@@ -463,12 +458,23 @@
    "fieldtype": "Table",
    "label": "Email CC List",
    "options": "Email list"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "organisation",
+   "fieldtype": "Data",
+   "label": "Organisation"
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-11 16:00:40.399019",
+ "modified": "2025-02-12 17:31:16.558113",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
@@ -515,7 +521,7 @@
    "write": 1
   }
  ],
- "search_fields": "organization,contact_person",
+ "search_fields": "organisation,contact_person",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

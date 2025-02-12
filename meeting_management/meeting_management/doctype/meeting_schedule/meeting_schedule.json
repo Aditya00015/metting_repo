@@ -21,6 +21,7 @@
   "contact_person_name",
   "mobile_no",
   "email_id",
+  "meeting_id",
   "meeting_location_section",
   "meeting_location",
   "state",
@@ -254,11 +255,18 @@
    "fieldname": "email_tab",
    "fieldtype": "Tab Break",
    "label": "Email"
+  },
+  {
+   "fieldname": "meeting_id",
+   "fieldtype": "Link",
+   "label": "Meeting ID",
+   "options": "Meeting",
+   "read_only": 1
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-11 16:01:26.397867",
+ "modified": "2025-02-12 10:35:32.312086",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",
