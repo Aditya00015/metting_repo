@@ -19,12 +19,31 @@ frappe.ui.form.on('Meeting Schedule', {
 				frm: frm
 			})
 		})
-		frm.add_custom_button(__("Start Meeting"), function () {
-			frappe.model.open_mapped_doc({
-				method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
-				frm: frm
-			})
-		})
+		if (frm.doc.meeting_id) {
+			frm.add_custom_button(__("Start Meeting"), function () {
+				frappe.call({
+					method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.add_meeting_agendas",
+					args: {
+						meeting_id: frm.doc.meeting_id,
+						source_name: frm.doc.name
+					},
+					callback: function (r) {
+						if (!r.exc) {
+							frappe.set_route("Form", "Meeting", frm.doc.meeting_id);
+						}
+					}
+				});
+			});
+
+		} else {
+			frm.add_custom_button(__("Start Meeting"), function () {
+				frappe.model.open_mapped_doc({
+					method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
+					frm: frm
+				});
+			});
+		}
+
 
 		frm.fields_dict.meeting_address.get_query = function (doc) {
 			return {
@@ -88,6 +107,11 @@ frappe.ui.form.on('Meeting Schedule', {
 
 	},
 	onload: function (frm) {
+		if (frm.is_new()) {
+			if (frm.doc.scheduled_from && frm.doc.scheduled_to) {
+				frappe.msgprint("Please add a scheduled From & To Time ")
+			}
+		}
 		frm.set_query('state', function () {
 			return {
 				filters: {
@@ -244,23 +268,23 @@ frappe.ui.form.on('Meeting Schedule', {
 	meeting_address: function (frm) {
 
 		if (frm.doc.meeting_address) {
-            // Fetch the address details when the user selects a meeting address
-            frappe.call({
-                method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
-                args: {
-                    meeting_address: frm.doc.meeting_address
-                },
-                callback: function (r) {
-                    if (r.message) {
-                        frm.set_df_property('meeting_details', 'options', r.message);
-                        frm.set_df_property("meeting_details", "hidden", 0)
-                    }
-                }
-            });
-        } else {
-            frm.set_df_property('meeting_details', 'options', "");
-            frm.set_df_property("meeting_details", "hidden", 1)
-        }
+			// Fetch the address details when the user selects a meeting address
+			frappe.call({
+				method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
+				args: {
+					meeting_address: frm.doc.meeting_address
+				},
+				callback: function (r) {
+					if (r.message) {
+						frm.set_df_property('meeting_details', 'options', r.message);
+						frm.set_df_property("meeting_details", "hidden", 0)
+					}
+				}
+			});
+		} else {
+			frm.set_df_property('meeting_details', 'options', "");
+			frm.set_df_property("meeting_details", "hidden", 1)
+		}
 	},
 	set_link_documents: function (frm) {
 		if (frm.doc.party) {

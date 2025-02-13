@@ -23,6 +23,7 @@ frappe.ui.form.on("Meeting", "lodging_cost", function (frm) {
 
 frappe.ui.form.on('Meeting', {
     onload: function (frm) {
+        
         frm.set_query('state', function () {
             return {
                 filters: {
@@ -127,18 +128,18 @@ frappe.ui.form.on('Meeting', {
             });
         }
     },
-    contact_by: function (frm) {
-        if (frm.doc.contact_by && frm.doc.contact_date) {
-            // Show a message prompting the user to create a meeting schedule
-            frappe.msgprint(`You must create a meeting schedule for Contact By: <b>${frm.doc.contact_by}</b> and Contact Date: <b>${frm.doc.contact_date}</b>.`);
-        }
-    },
-    contact_date: function (frm) {
-        if (frm.doc.contact_by && frm.doc.contact_date) {
-            // Show a message prompting the user to create a meeting schedule
-            frappe.msgprint(`You must create a meeting schedule for Contact By: <b>${frm.doc.contact_by}</b> and Contact Date: <b>${frm.doc.contact_date}</b>.`);
-        }
-    },
+    // contact_by: function (frm) {
+    //     if (frm.doc.contact_by && frm.doc.contact_date) {
+    //         // Show a message prompting the user to create a meeting schedule
+    //         frappe.msgprint(`You must create a meeting schedule for Contact By: <b>${frm.doc.contact_by}</b> and Contact Date: <b>${frm.doc.contact_date}</b>.`);
+    //     }
+    // },
+    // contact_date: function (frm) {
+    //     if (frm.doc.contact_by && frm.doc.contact_date) {
+    //         // Show a message prompting the user to create a meeting schedule
+    //         frappe.msgprint(`You must create a meeting schedule for Contact By: <b>${frm.doc.contact_by}</b> and Contact Date: <b>${frm.doc.contact_date}</b>.`);
+    //     }
+    // },
     add_template: function (frm) {
         const email_template = frm.doc.email_template;  // Assuming email_template is a field in the form
 
@@ -262,7 +263,7 @@ frappe.ui.form.on('Meeting', {
         //                 }
         //             };
 
-        if (frm.doc.workflow_state === "Approved") {
+        if (frm.doc.workflow_state === "Approved" || frm.doc.workflow_state === "Meeting Rescheduled") {
             // Set current time in custom_visitor_checkin field
             // frm.set_df_property("email_cc_list", 'hidden', 0);
             frm.set_df_property("contact_by", 'hidden', 0);
@@ -286,7 +287,7 @@ frappe.ui.form.on('Meeting', {
 
         }
 
-    },
+    },  
     // party_type: function(frm){
 
     // },
@@ -310,6 +311,7 @@ frappe.ui.form.on('Meeting', {
         message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>";
         message += "<td style='text-align:left; padding:8px;'>discussion</td>";
         message += "<td style='text-align:left; padding:8px;'>Conclusion</td>";
+        message += "<td style='text-align:left; padding:8px;'>Date</td>";
         message += "</tr>";
         message += "</thead>";
         message += "<tbody>";
@@ -323,6 +325,8 @@ frappe.ui.form.on('Meeting', {
                 message += `<td style='padding:8px;'>${row.meeting_agenda || ''}</td>`;
                 message += `<td style='padding:8px;'>${row.actionable || ''}</td>`;
                 message += `<td style='padding:8px;'>${row.conclusion || ''}</td>`;
+                message += `<td style='padding:8px;'>${row.date || ''}</td>`;
+
                 message += "</tr>";
             });
         }
@@ -602,5 +606,11 @@ frappe.ui.form.on('Meeting Actionable', {
 
 
         // dialog.show(); // Show the dialog
+    },
+    create_meeting: function (frm, cdt, cdn) {
+        let child = locals[cdt][cdn];  
+        frappe.new_doc("Meeting", {
+            meeting_agenda: child.meeting_agenda  
+        });
     }
 });

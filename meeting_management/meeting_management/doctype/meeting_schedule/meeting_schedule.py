@@ -30,9 +30,23 @@ import re
 
 from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
+from datetime import datetime
 
 
 class MeetingSchedule(Document):
+
+    def validate(self):
+        """Automatically update Meeting Agendas with the extracted date from scheduled_from."""
+        if self.scheduled_from:
+            meeting_date = get_datetime(self.scheduled_from).date()
+
+            existing_agendas = {
+                agenda.meeting_agenda for agenda in self.meeting_agendas if agenda.date
+            }
+
+            for agenda in self.meeting_agendas:
+                if not agenda.date and agenda.meeting_agenda not in existing_agendas:
+                    agenda.date = meeting_date
 
     @frappe.whitelist()
     def send_invitation(self, email_account=None):
@@ -66,7 +80,9 @@ class MeetingSchedule(Document):
             if cc_entry.cc:
                 cc.append(cc_entry.cc)
 
-        subject = "Scheduled Meeting on %s " % get_datetime(self.scheduled_from).strftime("%A %d-%b-%Y")
+        subject = "Scheduled Meeting on %s " % get_datetime(
+            self.scheduled_from
+        ).strftime("%A %d-%b-%Y")
         cleanr = re.compile("<.*?>")
         attendee = ""
 
@@ -206,20 +222,21 @@ def make_meeting(source_name, target_doc=None):
                 "field_map": {
                     "name": "schedule_ref",
                     "scheduled_from": "meeting_from",
+                    "meeting_schedule_agenda": "meeting_agenda",
                     "scheduled_to": "meeting_to",
                     "contact": "contact_person",
                     "contact_person_name": "contact",
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "meeting_type":"meeting_type",
-                    "meeting_source":"meeting_source",
-                    "country":"country",
-                    "state":"state",
-                    "district":"district",
-                    "meeting_address":"meeting_address",
-                    "meeting_details":"meeting_details"
-                },  
+                    "meeting_type": "meeting_type",
+                    "meeting_source": "meeting_source",
+                    "country": "country",
+                    "state": "state",
+                    "district": "district",
+                    "meeting_address": "meeting_address",
+                    "meeting_details": "meeting_details",
+                },
                 "field_no_map": [
                     "naming_series",
                     "lead",
@@ -230,14 +247,35 @@ def make_meeting(source_name, target_doc=None):
             },
             "Meeting Agenda": {
                 "doctype": "Meeting Actionable",
-                "field_map": {
-                    "meeting_agenda": "meeting_agenda",
-                },
+                "field_map": {"meeting_agenda": "meeting_agenda", "date": "date"},
             },
         },
         target_doc,
     )
     return doclist
+
+
+@frappe.whitelist()
+def add_meeting_agendas(meeting_id, source_name):
+    """Add only new meeting agendas from Meeting Schedule, avoiding duplicates."""
+    meeting = frappe.get_doc("Meeting", meeting_id)
+    meeting_schedule = frappe.get_doc("Meeting Schedule", source_name)
+
+    existing_agendas = {agenda.meeting_agenda for agenda in meeting.actionables}
+
+    for agenda in meeting_schedule.meeting_agendas:
+        if agenda.meeting_agenda not in existing_agendas:
+            meeting.append(
+                "actionables",
+                {"meeting_agenda": agenda.meeting_agenda, "date": agenda.date},
+            )
+    meeting.meeting_from = meeting_schedule.scheduled_from
+    meeting.meeting_to = meeting_schedule.scheduled_to
+    meeting.workflow_state = "Meeting Started"
+    meeting.meeting_agenda = meeting_schedule.meeting_schedule_agenda
+
+    meeting.save()
+    meeting.reload()
 
 
 @frappe.whitelist()
@@ -251,18 +289,19 @@ def make_pre_meeting(source_name, target_doc=None):
                 "field_map": {
                     "name": "schedule_ref",
                     "scheduled_from": "meeting_from",
+                    "meeting_schedule_agenda": "pre_meeting_agenda",
                     "scheduled_to": "meeting_to",
                     "contact": "contact_person",
                     "contact_person_name": "contact",
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country":"country",
-                    "state":"state",
-                    "district":"district",
-                    "meeting_address":"meeting_address",
-                    "meeting_details":"meeting_details"
-                },  
+                    "country": "country",
+                    "state": "state",
+                    "district": "district",
+                    "meeting_address": "meeting_address",
+                    "meeting_details": "meeting_details",
+                },
                 "field_no_map": [
                     "naming_series",
                     "lead",
@@ -273,9 +312,7 @@ def make_pre_meeting(source_name, target_doc=None):
             },
             "Meeting Agenda": {
                 "doctype": "Pre Meeting Agenda",
-                "field_map": {
-                    "meeting_agenda": "meeting_agenda",
-                },
+                "field_map": {"meeting_agenda": "meeting_agenda", "date": "date"},
             },
         },
         target_doc,
@@ -283,10 +320,12 @@ def make_pre_meeting(source_name, target_doc=None):
     return doclist
 
 
-
-
 @frappe.whitelist()
 def make_reschedule_meeting(source_name, target_doc=None):
+    def postprocess(source, target):
+        target.scheduled_from = source.contact_date
+        target.scheduled_to = source.contact_date
+
     doclist = get_mapped_doc(
         "Meeting",
         source_name,
@@ -295,19 +334,19 @@ def make_reschedule_meeting(source_name, target_doc=None):
                 "doctype": "Meeting Schedule",
                 "field_map": {
                     "name": "schedule_ref",
-                    "scheduled_from": "meeting_from",
-                    "scheduled_to": "meeting_to",
-                    "contact": "contact_person",
-                    "contact_person_name": "contact",
+                    "meeting_agenda": "meeting_schedule_agenda",
+                    "contact": "contact_person_name",
+                    "contact_person": "contact",
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country":"country",
-                    "state":"state",
-                    "district":"district",
-                    "meeting_address":"meeting_address",
-                    "meeting_details":"meeting_details"
-                },  
+                    "country": "country",
+                    "state": "state",
+                    "district": "district",
+                    "meeting_address": "meeting_address",
+                    "meeting_details": "meeting_details",
+                    "contact_by": "meeting_arranged_by",
+                },
                 "field_no_map": [
                     "naming_series",
                     "lead",
@@ -316,16 +355,21 @@ def make_reschedule_meeting(source_name, target_doc=None):
                     "email_id",
                 ],
             },
-            "Meeting Agenda": {
-                "doctype": "Pre Meeting Agenda",
+            "Meeting Actionable": {
+                "doctype": "Meeting Agenda",
                 "field_map": {
                     "meeting_agenda": "meeting_agenda",
+                                        "date":"date"
+
                 },
             },
         },
         target_doc,
+        postprocess=postprocess,
     )
+
     return doclist
+
 
 @frappe.whitelist()
 def get_events(start, end, filters=None):
@@ -418,14 +462,16 @@ def set_organisation_details(out, party, party_type):
 
     out.update({"organisation": organisation})
 
+
 def set_address_details(out, party, party_type):
     # Determine billing_address_field based on party_type
     billing_address_field = (
-        "customer_address" 
-        if party_type in ["Lead", "Supplier", "Sales Partner", "Customer", "Meeting Participant"] 
+        "customer_address"
+        if party_type
+        in ["Lead", "Supplier", "Sales Partner", "Customer", "Meeting Participant"]
         else f"{party_type.lower()}_address"
     )
-    
+
     print("billing_address_field:", billing_address_field)
 
     # Handling for party_type = 'Contact'
@@ -434,7 +480,7 @@ def set_address_details(out, party, party_type):
         links = frappe.get_all(
             "Dynamic Link",
             filters={"parenttype": "Contact", "parent": party.name},
-            fields=["link_doctype", "link_name"]
+            fields=["link_doctype", "link_name"],
         )
 
         # Loop through each link to get the default address
@@ -444,7 +490,7 @@ def set_address_details(out, party, party_type):
 
             # Get default address based on the linked doctype and name
             default_address = get_default_address(link_doctype, link_name)
-            
+
             if default_address:
                 out[billing_address_field] = default_address
                 out.address_display = get_address_display(default_address)
@@ -454,7 +500,6 @@ def set_address_details(out, party, party_type):
         # For other party types (Lead, Customer, etc.)
         out[billing_address_field] = get_default_address(party_type, party.name)
         out.address_display = get_address_display(out[billing_address_field])
-
 
 
 def set_contact_details(out, party, party_type):
@@ -509,8 +554,5 @@ def set_other_values(out, party, party_type):
 
 @frappe.whitelist()
 def get_linked_doctypes(contact):
-    link = frappe.db.get_value("Address", 
-        {"link_name": contact}, 
-        "link_doctype"
-    )
+    link = frappe.db.get_value("Address", {"link_name": contact}, "link_doctype")
     return link

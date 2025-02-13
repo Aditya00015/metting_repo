@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "meeting_schedule_agenda",
   "party_type",
   "party",
   "meeting_type",
@@ -262,11 +263,16 @@
    "label": "Meeting ID",
    "options": "Meeting",
    "read_only": 1
+  },
+  {
+   "fieldname": "meeting_schedule_agenda",
+   "fieldtype": "Data",
+   "label": "Meeting Schedule Agenda"
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-12 10:35:32.312086",
+ "modified": "2025-02-13 11:18:08.751264",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

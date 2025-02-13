@@ -9,6 +9,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "meeting_agenda",
   "lead",
   "party_type",
   "party",
@@ -469,12 +470,17 @@
    "fieldname": "organisation",
    "fieldtype": "Data",
    "label": "Organisation"
+  },
+  {
+   "fieldname": "meeting_agenda",
+   "fieldtype": "Data",
+   "label": "Meeting Agenda"
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-12 17:31:16.558113",
+ "modified": "2025-02-13 11:20:30.636463",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

@@ -41,23 +41,26 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 class Meeting(Document):
 
     def validate(self):
-        # if self.party_type and self.party:
-        #     data = get_party_details(party_type=self.party_type, party=self.party)
-        #     if data:
-        #         self.contact_person = data.contact_person
-        #         self.email_id = data.contact_email
-        #         self.mobile_no = data.contact_mobile
-        #         self.contact = data.contact_dispaly
-        #         self.address = data.customer_address
-        #         self.address_display = data.address_display
-        #         self.organisation = data.organisation
-
+        self.add_date()
+        self.check_meeting_date()
+    
+    def check_meeting_date(self):
         if self.meeting_from and self.meeting_to:
             if self.meeting_from > self.meeting_to:
                 frappe.throw(_("Meeting To Date must be after Meeting From Date"))
+
+    def add_date(self):
+        """Automatically update Meeting Agendas with the extracted date from meeting_from."""
+        if self.meeting_from:
+            meeting_date = get_datetime(self.meeting_from).date()
     
+            existing_agendas = {
+                agenda.meeting_agenda for agenda in self.actionables if agenda.date
+            }
 
-
+            for agenda in self.actionables:
+                if not agenda.date and agenda.meeting_agenda not in existing_agendas:
+                    agenda.date = meeting_date
 
     def on_submit(self):
         user_name = frappe.db.get_value(
@@ -120,7 +123,7 @@ class Meeting(Document):
             target_lead.save(ignore_permissions=True)
 
     @frappe.whitelist()
-    def send_mail(self, email_account=None ,email_template  = None):
+    def send_mail(self, email_account=None, email_template=None):
         # if not self.meeting_party_representative:
         #     frappe.msgprint(_("Please enter Contact in Meeting Party Representative"))
         #     return
@@ -134,7 +137,6 @@ class Meeting(Document):
         email_template_doc = frappe.get_doc("Email Template", email_template)
 
         # print("email_template_doc.response_html \n\n\n\n\n\n\n",email_template_doc.response)
-
 
         default_sender = email_account_doc.email_id
         default_sender_name = email_account_doc.name
@@ -150,15 +152,13 @@ class Meeting(Document):
             if cc_entry.cc:
                 cc.append(cc_entry.cc)
 
-
         # for row in self.meeting_party_representative:
         #     attendees.append(row.email_id)
         attendees.append(self.email_id)
 
-
-        subject = "Completed Meeting on %s " % get_datetime(
-            self.meeting_from
-        ).strftime("%A %d-%b-%Y")
+        subject = "Completed Meeting on %s " % get_datetime(self.meeting_from).strftime(
+            "%A %d-%b-%Y"
+        )
         attendee = ""
         for att in attendees:
             attendee += (
@@ -225,7 +225,7 @@ class Meeting(Document):
 
         email_body = MIMEText(self.email_content, "html")
 
-        print("email_body \n\n\n\n\n",email_body)
+        print("email_body \n\n\n\n\n", email_body)
         msg.attach(email_body)
         msgAlternative = MIMEMultipart("alternative")
 
@@ -242,7 +242,9 @@ class Meeting(Document):
         msgAlternative.attach(ical_atch)
         msg.attach(msgAlternative)
 
-        password = get_decrypted_password(email_account_doc.doctype, email_account_doc.name, "password")
+        password = get_decrypted_password(
+            email_account_doc.doctype, email_account_doc.name, "password"
+        )
 
         smtpserver = SMTPServer(
             server=email_account_doc.smtp_server,
@@ -252,7 +254,9 @@ class Meeting(Document):
             use_ssl=email_account_doc.use_ssl_for_outgoing,
             use_tls=email_account_doc.use_tls,
         )
-        smtpserver.session.sendmail(default_sender, [self.email_id] + cc, msg.as_string())
+        smtpserver.session.sendmail(
+            default_sender, [self.email_id] + cc, msg.as_string()
+        )
 
         doc = frappe.new_doc("Communication")
         doc.subject = subject
@@ -272,9 +276,6 @@ class Meeting(Document):
         doc.email_account = default_sender_name
         doc.save(ignore_permissions=True)
         frappe.db.commit()
-
-
-
 
 
 @frappe.whitelist()
@@ -315,8 +316,6 @@ def get_events(start, end, filters=None):
         {"name": ("in", data), "docstatus": 1},
         ["name", "meeting_from", "meeting_to", "organisation", "party"],
     )
-
-
 
 
 @frappe.whitelist()
@@ -384,57 +383,72 @@ def get_address_message(meeting_address):
 
     return address_message
 
+
 # import frappe
 # from frappe.utils import get_url_to_form
 import re
 
+
 @frappe.whitelist()
 def send_mail(docname, email_template):
     # Get the current document
-    doc = frappe.get_doc('Meeting', docname)
+    doc = frappe.get_doc("Meeting", docname)
 
     # Fetch the email template based on the provided template name
-    template = frappe.get_doc('Email Template', email_template)
-    
+    template = frappe.get_doc("Email Template", email_template)
+
     # Get the email template content
-    email_content = template.response  # Assuming the response field has the email template content
+    email_content = (
+        template.response
+    )  # Assuming the response field has the email template content
 
     # Replace placeholders in the email template with actual data from the Meeting doc
     email_content = email_content.replace(
-        "{{ meeting_from }}", 
-        doc.meeting_from.strftime('%Y-%m-%d %H:%M:%S') if doc.meeting_from else ""
+        "{{ meeting_from }}",
+        doc.meeting_from.strftime("%Y-%m-%d %H:%M:%S") if doc.meeting_from else "",
     )
 
     email_content = email_content.replace(
-        "{{ meeting_to }}", 
-        doc.meeting_to.strftime('%Y-%m-%d %H:%M:%S') if doc.meeting_to else ""
+        "{{ meeting_to }}",
+        doc.meeting_to.strftime("%Y-%m-%d %H:%M:%S") if doc.meeting_to else "",
     )
 
     email_content = email_content.replace(
-        "{{ contact_date }}", 
-        doc.contact_date.strftime('%Y-%m-%d') if doc.contact_date else ""
+        "{{ contact_date }}",
+        doc.contact_date.strftime("%Y-%m-%d") if doc.contact_date else "",
     )
 
     # Replace other fields (non-datetime fields)
-    email_content = email_content.replace("{{ contact_person }}", doc.contact_person or "")
-    email_content = email_content.replace("{{ address_display }}", doc.address_display or "")
+    email_content = email_content.replace(
+        "{{ contact_person }}", doc.contact_person or ""
+    )
+    email_content = email_content.replace(
+        "{{ address_display }}", doc.address_display or ""
+    )
     email_content = email_content.replace("{{ discussion }}", doc.discussion or "")
-    email_content = email_content.replace("{{ organisation }}", doc.organisation or doc.contact or "")
-
+    email_content = email_content.replace(
+        "{{ organisation }}", doc.organisation or doc.contact or ""
+    )
 
     # Dynamically replace participants (adjust as needed based on your setup)
-    email_content = email_content.replace("{{ representative.employee_name }}", 
-        get_representative_names(doc.meeting_company_representative, 'employee_name'))
+    email_content = email_content.replace(
+        "{{ representative.employee_name }}",
+        get_representative_names(doc.meeting_company_representative, "employee_name"),
+    )
 
-    email_content = email_content.replace("{{ representative.contact }}", 
-        get_representative_names(doc.meeting_party_representative, 'contact'))
-    
+    email_content = email_content.replace(
+        "{{ representative.contact }}",
+        get_representative_names(doc.meeting_party_representative, "contact"),
+    )
+
     # Remove any remaining placeholders ({{}})
-    email_content = re.sub(r'{{.*?}}', '', email_content)  # This will remove all remaining {{}} placeholders
+    email_content = re.sub(
+        r"{{.*?}}", "", email_content
+    )  # This will remove all remaining {{}} placeholders
 
     # Remove the loop markers {% for %} and {% endfor %}
-    email_content = re.sub(r'{%.*?for.*?%}', '', email_content)  
-    email_content = re.sub(r'{%.*?endfor.*?%}', '', email_content) 
+    email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
+    email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
 
     # Return the processed email content
     return email_content
@@ -444,6 +458,7 @@ def get_representative_names(representatives, field):
     """Helper function to get names/contacts of representatives, comma separated and new line"""
     if representatives:
         # Join the representative names/contacts with commas, then replace commas with new lines
-        return ',\n'.join([getattr(rep, field) for rep in representatives if getattr(rep, field)])
+        return ",\n".join(
+            [getattr(rep, field) for rep in representatives if getattr(rep, field)]
+        )
     return ""
-
