@@ -199,6 +199,7 @@ frappe.ui.form.on('Meeting', {
         }
 
 
+      
         frm.fields_dict.meeting_address.get_query = function (doc) {
             return {
                 query: 'frappe.contacts.doctype.address.address.address_query',
@@ -298,6 +299,7 @@ frappe.ui.form.on('Meeting', {
         }
     },
     validate: function (frm) {
+
         // if (frm.doc.party && frm.doc.party_type) {
         //     frm.trigger('party')
         // }
@@ -609,8 +611,21 @@ frappe.ui.form.on('Meeting Actionable', {
     },
     create_meeting: function (frm, cdt, cdn) {
         let child = locals[cdt][cdn];  
-        frappe.new_doc("Meeting", {
-            meeting_agenda: child.meeting_agenda  
+    
+        frappe.call({
+            method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.agenda_to_meeting",
+            args: {
+                source_name: frm.doc.name,  
+                meeting_agenda: child.meeting_agenda  
+            },
+            callback: function (response) {
+                if (response.message) {
+                    frappe.model.sync(response.message);
+                    frappe.set_route("Form", response.message.doctype, response.message.name);
+                }
+            }
         });
     }
+    
+    
 });

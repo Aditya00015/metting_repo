@@ -633,7 +633,7 @@
   "doctype": "Workflow",
   "document_type": "Meeting",
   "is_active": 1,
-  "modified": "2025-02-13 13:14:21.017903",
+  "modified": "2025-02-14 12:33:20.008872",
   "name": "Meeting Approval",
   "override_status": 0,
   "send_email_alert": 0,
@@ -663,7 +663,7 @@
     "parent": "Meeting Approval",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Meeting Done",
+    "state": "Meeting End",
     "update_field": null,
     "update_value": null,
     "workflow_builder_id": null
@@ -731,11 +731,11 @@
   ],
   "transitions": [
    {
-    "action": "Meeting Done",
+    "action": "Meeting End",
     "allow_self_approval": 1,
     "allowed": "Desk User",
     "condition": null,
-    "next_state": "Meeting Done",
+    "next_state": "Meeting End",
     "parent": "Meeting Approval",
     "parentfield": "transitions",
     "parenttype": "Workflow",
@@ -751,7 +751,7 @@
     "parent": "Meeting Approval",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Meeting Done",
+    "state": "Meeting End",
     "workflow_builder_id": null
    },
    {
@@ -824,7 +824,7 @@
   "doctype": "Workflow",
   "document_type": "Meeting Schedule",
   "is_active": 1,
-  "modified": "2025-02-05 18:14:34.853376",
+  "modified": "2025-02-14 15:36:25.934949",
   "name": "Meeting Schedule",
   "override_status": 0,
   "send_email_alert": 0,
@@ -854,7 +854,22 @@
     "parent": "Meeting Schedule",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Meeting Done",
+    "state": "Meeting Started",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "Desk User",
+    "avoid_status_override": 0,
+    "doc_status": "0",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "Meeting Schedule",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Meeting End",
     "update_field": null,
     "update_value": null,
     "workflow_builder_id": null
@@ -870,21 +885,6 @@
     "parentfield": "states",
     "parenttype": "Workflow",
     "state": "Cancelled",
-    "update_field": null,
-    "update_value": null,
-    "workflow_builder_id": null
-   },
-   {
-    "allow_edit": "Desk User",
-    "avoid_status_override": 0,
-    "doc_status": "0",
-    "is_optional_state": 0,
-    "message": null,
-    "next_action_email_template": null,
-    "parent": "Meeting Schedule",
-    "parentfield": "states",
-    "parenttype": "Workflow",
-    "state": "Meeting Rescheduled",
     "update_field": null,
     "update_value": null,
     "workflow_builder_id": null
@@ -904,11 +904,11 @@
     "workflow_builder_id": null
    },
    {
-    "action": "Meeting Rescheduled",
+    "action": "Meeting Started",
     "allow_self_approval": 1,
     "allowed": "Desk User",
     "condition": null,
-    "next_state": "Meeting Rescheduled",
+    "next_state": "Meeting Started",
     "parent": "Meeting Schedule",
     "parentfield": "transitions",
     "parenttype": "Workflow",
@@ -916,15 +916,15 @@
     "workflow_builder_id": null
    },
    {
-    "action": "Meeting Done",
+    "action": "Meeting End",
     "allow_self_approval": 1,
     "allowed": "Desk User",
     "condition": null,
-    "next_state": "Meeting Done",
+    "next_state": "Meeting End",
     "parent": "Meeting Schedule",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Scheduled",
+    "state": "Meeting Started",
     "workflow_builder_id": null
    }
   ],

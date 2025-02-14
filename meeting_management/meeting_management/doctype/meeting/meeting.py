@@ -43,7 +43,9 @@ class Meeting(Document):
     def validate(self):
         self.add_date()
         self.check_meeting_date()
-    
+        self.update_meeting_schedule()
+
+
     def check_meeting_date(self):
         if self.meeting_from and self.meeting_to:
             if self.meeting_from > self.meeting_to:
@@ -53,7 +55,7 @@ class Meeting(Document):
         """Automatically update Meeting Agendas with the extracted date from meeting_from."""
         if self.meeting_from:
             meeting_date = get_datetime(self.meeting_from).date()
-    
+
             existing_agendas = {
                 agenda.meeting_agenda for agenda in self.actionables if agenda.date
             }
@@ -61,6 +63,17 @@ class Meeting(Document):
             for agenda in self.actionables:
                 if not agenda.date and agenda.meeting_agenda not in existing_agendas:
                     agenda.date = meeting_date
+
+    def update_meeting_schedule(self):
+        if (self.meeting_schedule):
+            data = frappe.get_doc("Meeting Schedule", self.meeting_schedule)
+            if self.workflow_state == "Meeting Started":
+                data.workflow_state = "Meeting Started"
+            elif self.workflow_state == "Meeting End":
+                data.workflow_state = "Meeting End"
+
+            data.save(ignore_permissions=True)
+            frappe.db.commit()
 
     def on_submit(self):
         user_name = frappe.db.get_value(

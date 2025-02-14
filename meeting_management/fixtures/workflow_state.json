@@ -83,11 +83,29 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
+  "style": "",
+  "workflow_state_name": "Meeting End"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
   "icon": "remove",
   "modified": "2024-07-31 13:04:17.704049",
   "name": "Rejected",
   "style": "Danger",
   "workflow_state_name": "Rejected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-01-23 16:13:53.274575",
+  "name": "Meeting Done",
+  "style": "",
+  "workflow_state_name": "Meeting Done"
  },
  {
   "docstatus": 0,
@@ -102,10 +120,10 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-23 16:13:53.274575",
-  "name": "Meeting Done",
+  "modified": "2025-01-02 15:35:13.188901",
+  "name": "Scheduled",
   "style": "",
-  "workflow_state_name": "Meeting Done"
+  "workflow_state_name": "Scheduled"
  },
  {
   "docstatus": 0,
@@ -120,10 +138,10 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-02 15:35:13.188901",
-  "name": "Scheduled",
+  "modified": "2025-02-05 17:13:41.984305",
+  "name": "Meeting Rescheduled",
   "style": "",
-  "workflow_state_name": "Scheduled"
+  "workflow_state_name": "Meeting Rescheduled"
  },
  {
   "docstatus": 0,
@@ -133,14 +151,5 @@
   "name": "Meeting Started",
   "style": "",
   "workflow_state_name": "Meeting Started"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-05 17:13:41.984305",
-  "name": "Meeting Rescheduled",
-  "style": "",
-  "workflow_state_name": "Meeting Rescheduled"
  }
 ]

@@ -221,6 +221,7 @@ def make_meeting(source_name, target_doc=None):
                 "doctype": "Meeting",
                 "field_map": {
                     "name": "schedule_ref",
+                    "name":"meeting_schedule",
                     "scheduled_from": "meeting_from",
                     "meeting_schedule_agenda": "meeting_agenda",
                     "scheduled_to": "meeting_to",
@@ -242,7 +243,6 @@ def make_meeting(source_name, target_doc=None):
                     "lead",
                     "customer",
                     "opportunity",
-                    "email_id",
                 ],
             },
             "Meeting Agenda": {
@@ -272,6 +272,7 @@ def add_meeting_agendas(meeting_id, source_name):
     meeting.meeting_from = meeting_schedule.scheduled_from
     meeting.meeting_to = meeting_schedule.scheduled_to
     meeting.workflow_state = "Meeting Started"
+    meeting.meeting_schedule = source_name
     meeting.meeting_agenda = meeting_schedule.meeting_schedule_agenda
 
     meeting.save()
@@ -307,7 +308,6 @@ def make_pre_meeting(source_name, target_doc=None):
                     "lead",
                     "customer",
                     "opportunity",
-                    "email_id",
                 ],
             },
             "Meeting Agenda": {
@@ -352,14 +352,13 @@ def make_reschedule_meeting(source_name, target_doc=None):
                     "lead",
                     "customer",
                     "opportunity",
-                    "email_id",
                 ],
             },
             "Meeting Actionable": {
                 "doctype": "Meeting Agenda",
                 "field_map": {
                     "meeting_agenda": "meeting_agenda",
-                                        "date":"date"
+                    "date":"date"
 
                 },
             },
@@ -369,6 +368,52 @@ def make_reschedule_meeting(source_name, target_doc=None):
     )
 
     return doclist
+
+@frappe.whitelist()
+def agenda_to_meeting(source_name, meeting_agenda, target_doc=None):
+    def postprocess(source, target):
+        target.meeting_agenda = meeting_agenda  
+    
+        target.actionables = []
+        target.meeting_party_representative = []
+        target.meeting_company_representative = []
+
+
+    doclist = get_mapped_doc(
+        "Meeting",
+        source_name,
+        {
+            "Meeting": {
+                "doctype": "Meeting",
+                "field_map": {
+                    "name": "schedule_ref",
+                    "contact_person": "contact_person",
+                    "contact": "contact",
+                    "email_id": "email_id",
+                    "meeting_location": "meeting_location",
+                    "organisation": "organisation",
+                    "country": "country",
+                    "state": "state",
+                    "district": "district",
+                    "meeting_address": "meeting_address",
+                    "meeting_details": "meeting_details",
+                },
+                "field_no_map": [
+                    "naming_series",
+                    "lead",
+                    "customer",
+                    "opportunity",
+                    "discussion",
+                ],
+            }
+        },
+        target_doc,
+        postprocess=postprocess,  
+    )
+
+    return doclist
+
+
 
 
 @frappe.whitelist()

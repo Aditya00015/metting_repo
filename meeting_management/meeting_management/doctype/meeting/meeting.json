@@ -28,6 +28,9 @@
   "contact",
   "mobile_no",
   "email_id",
+  "meeting_status",
+  "meeting_id",
+  "meeting_schedule",
   "meeting_location_section",
   "meeting_location",
   "state",
@@ -475,12 +478,32 @@
    "fieldname": "meeting_agenda",
    "fieldtype": "Data",
    "label": "Meeting Agenda"
+  },
+  {
+   "default": "Open",
+   "fieldname": "meeting_status",
+   "fieldtype": "Select",
+   "label": "Meeting Status ",
+   "options": "Open\nClose"
+  },
+  {
+   "fieldname": "meeting_id",
+   "fieldtype": "Link",
+   "label": "Meeting ID",
+   "options": "Meeting",
+   "read_only": 1
+  },
+  {
+   "fieldname": "meeting_schedule",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Meeting Schedule"
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-13 11:20:30.636463",
+ "modified": "2025-02-14 16:27:09.614675",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
