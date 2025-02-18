@@ -44,7 +44,7 @@ class Meeting(Document):
         self.add_date()
         self.check_meeting_date()
         self.update_meeting_schedule()
-
+        self.update_discussion()
 
     def check_meeting_date(self):
         if self.meeting_from and self.meeting_to:
@@ -64,8 +64,37 @@ class Meeting(Document):
                 if not agenda.date and agenda.meeting_agenda not in existing_agendas:
                     agenda.date = meeting_date
 
+    def update_discussion(self):
+        message = (
+            "<p>The meeting will cover the following agenda points and discussions:</p>"
+        )
+        message += "<table border='1' style='width:100%; border-collapse:collapse;'>"
+        message += "<thead>"
+        message += "<tr>"
+        message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>"
+        message += "<td style='text-align:left; padding:8px;'>Discussion</td>"
+        message += "<td style='text-align:left; padding:8px;'>Conclusion</td>"
+        message += "<td style='text-align:left; padding:8px;'>Date</td>"
+        message += "</tr>"
+        message += "</thead>"
+        message += "<tbody>"
+
+        if self.actionables:
+            for row in self.actionables:
+                message += "<tr>"
+                message += f"<td style='padding:8px;'>{row.meeting_agenda or ''}</td>"
+                message += f"<td style='padding:8px;'>{row.actionable or ''}</td>"
+                message += f"<td style='padding:8px;'>{row.conclusion or ''}</td>"
+                message += f"<td style='padding:8px;'>{row.date or ''}</td>"
+                message += "</tr>"
+
+        message += "</tbody>"
+        message += "</table>"
+
+        self.discussion = message
+
     def update_meeting_schedule(self):
-        if (self.meeting_schedule):
+        if self.meeting_schedule:
             data = frappe.get_doc("Meeting Schedule", self.meeting_schedule)
             if self.workflow_state == "Meeting Started":
                 data.workflow_state = "Meeting Started"

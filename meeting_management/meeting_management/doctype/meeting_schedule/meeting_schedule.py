@@ -9,7 +9,7 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe import msgprint, db, _
 from frappe.core.doctype.communication.email import make
-from frappe.utils import get_datetime
+from frappe.utils import get_datetime ,format_datetime
 from frappe.contacts.doctype.address.address import (
     get_address_display,
     get_default_address,
@@ -36,6 +36,46 @@ from datetime import datetime
 class MeetingSchedule(Document):
 
     def validate(self):
+        self.update_date_on_agenda()
+        self.set_send_invitation_message()
+
+
+    def set_send_invitation_message(self):
+        datetime_str = format_datetime(self.scheduled_from, format_string="MMMM d, yyyy, HH:mm")
+        datetime_parts = datetime_str.split(", ")
+        
+        date = datetime_parts[0] if len(datetime_parts) > 0 else ''
+        time = datetime_parts[1] + "." if len(datetime_parts) > 1 else ''
+        
+        sign = frappe.db.get_single_value("User", "email_signature") or ''
+        
+        message = f"""
+            <p>Dear {self.contact_person_name},</p>
+            <p>Greetings from {self.company}</p>
+            <p>This is regarding the telephonic conversation that we had. 
+            The {self.meeting_type} Meeting has been scheduled on {date} at {time}.</p>
+            <p>In case of any changes in your schedule, we request you to inform us timely.</p>
+        """
+
+        if self.meeting_agendas:
+            message += "<p>The meeting will cover the following agenda points:</p><ul>"
+            for agenda in self.meeting_agendas:
+                message += f"<li>{agenda.meeting_agenda}</li>"
+            message += "</ul>"
+
+        if self.meeting_arranged_by:
+            full_name = frappe.db.get_value("User", self.meeting_arranged_by, "full_name")
+            if full_name:
+                message += f"<p>Thanks & Regards,</p><p>{full_name}</p>"
+            else:
+                message += f"<p>Thanks & Regards,</p><p>{sign}</p>"
+        else:
+            message += f"<p>Thanks & Regards,</p><p>{sign}</p>"
+
+        self.invitation_message = message
+        
+
+    def update_date_on_agenda(self):
         """Automatically update Meeting Agendas with the extracted date from scheduled_from."""
         if self.scheduled_from:
             meeting_date = get_datetime(self.scheduled_from).date()
@@ -47,6 +87,8 @@ class MeetingSchedule(Document):
             for agenda in self.meeting_agendas:
                 if not agenda.date and agenda.meeting_agenda not in existing_agendas:
                     agenda.date = meeting_date
+
+
 
     @frappe.whitelist()
     def send_invitation(self, email_account=None):

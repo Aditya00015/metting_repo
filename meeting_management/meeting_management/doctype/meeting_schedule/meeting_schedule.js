@@ -160,46 +160,45 @@ frappe.ui.form.on('Meeting Schedule', {
 		}
 	},
 	validate: function (frm) {
+		// let datetime = frappe.datetime.global_date_format(frm.doc.scheduled_from).split(", ");
+		// let date = datetime[0] || '';
+		// let time = datetime[1] + "." || '';
+		// let sign = frappe.boot.user.email_signature || '';
 
+
+		// let message = `<p>Dear ${frm.doc.contact_person_name},</p>
+		// 	<p>Greetings from ${frm.doc.company}</p>
+		// 	<p>This is regarding the telephonic conversation that we had. The ${frm.doc.meeting_type} Meeting has been scheduled on ${date} at ${time}.</p>
+		// 	<p>In case of any changes in your schedule, we request you to inform us timely.</p>`;
+
+		
+		// if (frm.doc.meeting_agendas && frm.doc.meeting_agendas.length > 0) {
+		// 	message += "<p>The meeting will cover the following agenda points:</p><ul>";
+		// 	frm.doc.meeting_agendas.forEach((agenda) => {
+		// 		message += `<li>${agenda.meeting_agenda}</li>`;
+		// 	});
+		// 	message += "</ul>";
+		// }
+
+		
+		// if (frm.doc.meeting_arranged_by) {
+		// 	frappe.db.get_value('User', frm.doc.meeting_arranged_by, 'full_name', (r) => {
+		// 		if (r && r.full_name) {
+		// 			message += `<p>Thanks & Regards,</p><p>${r.full_name}</p>`;
+		// 			frm.set_value("invitation_message", message); 
+		// 		} else {
+		// 			message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
+		// 			frm.set_value("invitation_message", message); 
+		// 		}
+		// 	});
+		// } else {
+		// 	message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
+		// 	frm.set_value("invitation_message", message); 
+		// }
 
 		frm.trigger("set_link_documents");
 		// frm.trigger("contact_person_name")
-		let datetime = frappe.datetime.global_date_format(frm.doc.scheduled_from).split(", ");
-		let date = datetime[0] || '';
-		let time = datetime[1] + "." || '';
-		let sign = frappe.boot.user.email_signature || '';
 
-
-		// Base message
-		let message = `<p>Dear ${frm.doc.contact_person_name},</p>
-			<p>Greetings from ${frm.doc.company}</p>
-			<p>This is regarding the telephonic conversation that we had. The ${frm.doc.meeting_type} Meeting has been scheduled on ${date} at ${time}.</p>
-			<p>In case of any changes in your schedule, we request you to inform us timely.</p>`;
-
-		// Adding meeting agendas as points
-		if (frm.doc.meeting_agendas && frm.doc.meeting_agendas.length > 0) {
-			message += "<p>The meeting will cover the following agenda points:</p><ul>";
-			frm.doc.meeting_agendas.forEach((agenda) => {
-				message += `<li>${agenda.meeting_agenda}</li>`;
-			});
-			message += "</ul>";
-		}
-
-		// Adding the "Thanks & Regards" section with the full name of meeting_arranged_by
-		if (frm.doc.meeting_arranged_by) {
-			frappe.db.get_value('User', frm.doc.meeting_arranged_by, 'full_name', (r) => {
-				if (r && r.full_name) {
-					message += `<p>Thanks & Regards,</p><p>${r.full_name}</p>`;
-					frm.set_value("invitation_message", message); // Set the final message
-				} else {
-					message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
-					frm.set_value("invitation_message", message); // Fallback to the user's signature
-				}
-			});
-		} else {
-			message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
-			frm.set_value("invitation_message", message); // Default case
-		}
 	},
 
 	// contact_person_name: function (frm) {

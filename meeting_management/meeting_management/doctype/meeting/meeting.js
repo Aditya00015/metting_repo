@@ -298,50 +298,6 @@ frappe.ui.form.on('Meeting', {
             frm.set_value('meeting_to', frappe.datetime.get_datetime_as_string(frappe.datetime.str_to_obj(frm.doc.meeting_from).setHours(frappe.datetime.str_to_obj(frm.doc.meeting_from).getHours() + 1)))
         }
     },
-    validate: function (frm) {
-
-        // if (frm.doc.party && frm.doc.party_type) {
-        //     frm.trigger('party')
-        // }
-        // frm.trigger('set_link_documents');
-        // frm.trigger('calculate_km_wise_expense');
-
-        let message = "<p>The meeting will cover the following agenda points and discussions:</p>";
-        message += "<table border='1' style='width:100%; border-collapse:collapse;'>";
-        message += "<thead>";
-        message += "<tr>";
-        message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>";
-        message += "<td style='text-align:left; padding:8px;'>discussion</td>";
-        message += "<td style='text-align:left; padding:8px;'>Conclusion</td>";
-        message += "<td style='text-align:left; padding:8px;'>Date</td>";
-        message += "</tr>";
-        message += "</thead>";
-        message += "<tbody>";
-
-        // Check if there are rows in the actionables child table
-        if (frm.doc.actionables && frm.doc.actionables.length > 0) {
-            // Loop through each row in the actionables child table
-            frm.doc.actionables.forEach((row) => {
-                // Append a table row for each meeting agenda and actionable
-                message += "<tr>";
-                message += `<td style='padding:8px;'>${row.meeting_agenda || ''}</td>`;
-                message += `<td style='padding:8px;'>${row.actionable || ''}</td>`;
-                message += `<td style='padding:8px;'>${row.conclusion || ''}</td>`;
-                message += `<td style='padding:8px;'>${row.date || ''}</td>`;
-
-                message += "</tr>";
-            });
-        }
-
-        message += "</tbody>";
-        message += "</table>";
-
-        // Set the message in the discussion field
-        frm.set_value('discussion', message);
-
-
-
-    },
 
     party: function (frm) {
         frm.trigger("get_party_details");
