@@ -44,7 +44,7 @@ class Meeting(Document):
         self.add_date()
         self.check_meeting_date()
         self.update_meeting_schedule()
-        self.update_discussion()
+        # self.update_discussion()
 
     def check_meeting_date(self):
         if self.meeting_from and self.meeting_to:
@@ -64,34 +64,36 @@ class Meeting(Document):
                 if not agenda.date and agenda.meeting_agenda not in existing_agendas:
                     agenda.date = meeting_date
 
-    def update_discussion(self):
-        message = (
-            "<p>The meeting will cover the following agenda points and discussions:</p>"
-        )
-        message += "<table border='1' style='width:100%; border-collapse:collapse;'>"
-        message += "<thead>"
-        message += "<tr>"
-        message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>"
-        message += "<td style='text-align:left; padding:8px;'>Discussion</td>"
-        message += "<td style='text-align:left; padding:8px;'>Conclusion</td>"
-        message += "<td style='text-align:left; padding:8px;'>Date</td>"
-        message += "</tr>"
-        message += "</thead>"
-        message += "<tbody>"
+    # def update_discussion(self):
+    #     message = (
+    #         "<p>The meeting will cover the following agenda points and discussions:</p>"
+    #     )
+    #     message += "<table border='1' style='width:100%; border-collapse:collapse;'>"
+    #     message += "<thead>"
+    #     message += "<tr>"
+    #     message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>"
+    #     message += "<td style='text-align:left; padding:8px;'>Discussion</td>"
+    #     message += "<td style='text-align:left; padding:8px;'>Conclusion</td>"
+    #     message += "<td style='text-align:left; padding:8px;'>Date</td>"
+    #     message += "</tr>"
+    #     message += "</thead>"
+    #     message += "<tbody>"
 
-        if self.actionables:
-            for row in self.actionables:
-                message += "<tr>"
-                message += f"<td style='padding:8px;'>{row.meeting_agenda or ''}</td>"
-                message += f"<td style='padding:8px;'>{row.actionable or ''}</td>"
-                message += f"<td style='padding:8px;'>{row.conclusion or ''}</td>"
-                message += f"<td style='padding:8px;'>{row.date or ''}</td>"
-                message += "</tr>"
+    #     if self.actionables:
+    #         for row in self.actionables:
+    #             message += "<tr>"
+    #             message += f"<td style='padding:8px;'>{row.meeting_agenda or ''}</td>"
+    #             message += f"<td style='padding:8px;'>{row.actionable or ''}</td>"
+    #             message += f"<td style='padding:8px;'>{row.conclusion or ''}</td>"
+    #             message += f"<td style='padding:8px;'>{row.date or ''}</td>"
+    #             message += "</tr>"
 
-        message += "</tbody>"
-        message += "</table>"
+    #     message += "</tbody>"
+    #     message += "</table>"
 
-        self.discussion = message
+    #     self.discussion = message
+
+
 
     def update_meeting_schedule(self):
         if self.meeting_schedule:
@@ -361,6 +363,37 @@ def get_events(start, end, filters=None):
 
 
 @frappe.whitelist()
+def update_discussion(docname):
+    doc = frappe.get_doc("Meeting", docname)
+
+    message = "<p>The meeting will cover the following agenda points and discussions:</p>"
+    message += "<table border='1' style='width:100%; border-collapse:collapse;'>"
+    message += "<thead><tr>"
+    message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>"
+    message += "<td style='text-align:left; padding:8px;'>Discussion</td>"
+    message += "<td style='text-align:left; padding:8px;'>Conclusion</td>"
+    message += "<td style='text-align:left; padding:8px;'>Date</td>"
+    message += "</tr></thead><tbody>"
+
+    if doc.actionables:
+        for row in doc.actionables:
+            message += "<tr>"
+            message += f"<td style='padding:8px;'>{row.meeting_agenda or ''}</td>"
+            message += f"<td style='padding:8px;'>{row.actionable or ''}</td>"
+            message += f"<td style='padding:8px;'>{row.conclusion or ''}</td>"
+            message += f"<td style='padding:8px;'>{row.date or ''}</td>"
+            message += "</tr>"
+
+    message += "</tbody></table>"
+
+    doc.discussion = message
+    doc.save()  
+    frappe.db.commit()  
+
+    return "Discussion updated successfully."
+
+
+@frappe.whitelist()
 def create_task(
     actionable,
     responsible,
@@ -433,18 +466,14 @@ import re
 
 @frappe.whitelist()
 def send_mail(docname, email_template):
-    # Get the current document
     doc = frappe.get_doc("Meeting", docname)
 
-    # Fetch the email template based on the provided template name
     template = frappe.get_doc("Email Template", email_template)
 
-    # Get the email template content
     email_content = (
         template.response
-    )  # Assuming the response field has the email template content
+    )  
 
-    # Replace placeholders in the email template with actual data from the Meeting doc
     email_content = email_content.replace(
         "{{ meeting_from }}",
         doc.meeting_from.strftime("%Y-%m-%d %H:%M:%S") if doc.meeting_from else "",
@@ -460,7 +489,6 @@ def send_mail(docname, email_template):
         doc.contact_date.strftime("%Y-%m-%d") if doc.contact_date else "",
     )
 
-    # Replace other fields (non-datetime fields)
     email_content = email_content.replace(
         "{{ contact_person }}", doc.contact_person or ""
     )
@@ -472,7 +500,6 @@ def send_mail(docname, email_template):
         "{{ organisation }}", doc.organisation or doc.contact or ""
     )
 
-    # Dynamically replace participants (adjust as needed based on your setup)
     email_content = email_content.replace(
         "{{ representative.employee_name }}",
         get_representative_names(doc.meeting_company_representative, "employee_name"),
@@ -483,16 +510,13 @@ def send_mail(docname, email_template):
         get_representative_names(doc.meeting_party_representative, "contact"),
     )
 
-    # Remove any remaining placeholders ({{}})
     email_content = re.sub(
         r"{{.*?}}", "", email_content
-    )  # This will remove all remaining {{}} placeholders
+    )  
 
-    # Remove the loop markers {% for %} and {% endfor %}
     email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
     email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
 
-    # Return the processed email content
     return email_content
 
 

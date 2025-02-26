@@ -496,14 +496,14 @@
   {
    "fieldname": "meeting_schedule",
    "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Meeting Schedule"
+   "label": "Meeting Schedule",
+   "read_only": 1
   }
  ],
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-14 16:27:09.614675",
+ "modified": "2025-02-24 16:36:08.368754",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
