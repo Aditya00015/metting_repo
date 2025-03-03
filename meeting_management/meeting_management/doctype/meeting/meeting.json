@@ -168,8 +168,7 @@
    "fetch_from": "contact_person.first_name",
    "fieldname": "contact",
    "fieldtype": "Data",
-   "label": "Contact",
-   "read_only": 1
+   "label": "Contact"
   },
   {
    "fetch_from": "contact_person.mobile_no",
@@ -503,7 +502,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-24 16:36:08.368754",
+ "modified": "2025-02-26 15:42:54.837643",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

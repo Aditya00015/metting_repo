@@ -18,17 +18,23 @@
   {
    "fieldname": "participate_name",
    "fieldtype": "Data",
-   "label": "Participate Name"
+   "in_list_view": 1,
+   "label": "Participate Name",
+   "reqd": 1
   },
   {
    "fieldname": "mobile_no",
    "fieldtype": "Data",
-   "label": "Mobile No"
+   "in_list_view": 1,
+   "label": "Mobile No",
+   "reqd": 1
   },
   {
    "fieldname": "email_id",
    "fieldtype": "Data",
-   "label": "Email Id"
+   "in_list_view": 1,
+   "label": "Email Id",
+   "reqd": 1
   },
   {
    "fieldname": "address_html",
@@ -49,12 +55,13 @@
   {
    "fieldname": "company_name",
    "fieldtype": "Data",
-   "label": "Organization Name"
+   "label": "Organization Name",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-14 13:47:22.867439",
+ "modified": "2025-02-26 16:51:15.976070",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Participant",

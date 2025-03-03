@@ -110,7 +110,7 @@ class MeetingSchedule(Document):
         default_sender_name = email_account_doc.name
 
         organizer = "ORGANIZER;CN=" + default_sender + ":mailto:" + default_sender
-        dtstamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
+        dtstamp = datetime.now().strftime("%Y%m%dT%H%M%S")
         dtstart = get_datetime(self.scheduled_from).strftime("%Y%m%dT%H%M%S")
         dtend = get_datetime(self.scheduled_to).strftime("%Y%m%dT%H%M%S")
 
