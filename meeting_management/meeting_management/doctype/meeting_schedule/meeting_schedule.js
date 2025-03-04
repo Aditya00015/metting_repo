@@ -63,48 +63,6 @@ frappe.ui.form.on('Meeting Schedule', {
 				}
 			}
 		}
-
-		// 	if (frm.doc.party_type != 'Contact'){
-		//         frm.fields_dict.meeting_address.get_query = function (doc) {
-		//             return {
-		//                 query: 'frappe.contacts.doctype.address.address.address_query',
-		//                 filters: {
-		//                     link_doctype: frm.doc.party_type,
-		//                     link_name: frm.doc.party
-		//                 }
-		//             }
-		//         };
-		//     }else{
-		//         // Fetch 'Links' child table data from Contact doctype
-		//         frappe.call({
-		//             method: 'frappe.client.get',
-		//             args: {
-		//                 doctype: 'Contact',
-		//                 name: frm.doc.party
-		//             },
-		//             callback: function(response) {
-		//                 const contact = response.message;
-		//                 if (contact && contact.links.length > 0) {
-		//                     const dynamicLinks = contact.links.map(link => ({
-		//                         link_doctype: link.link_doctype,
-		//                         link_name: link.link_name
-		//                     }));
-		//                     // Apply dynamic links as filters for Address
-		//                     frm.fields_dict.meeting_address.get_query = function(doc) {
-		//                         return {
-		//                             query: 'frappe.contacts.doctype.address.address.address_query',
-		//                             filters: dynamicLinks[0]
-		//                         };
-		//                     };
-		//                 } else {
-		//                     console.log("No links found in the Contact's child table.");
-		//                 }
-		//             }
-		//         });
-
-		// }
-
-
 	},
 	onload: function (frm) {
 		if (frm.is_new()) {
@@ -155,114 +113,17 @@ frappe.ui.form.on('Meeting Schedule', {
 
 	scheduled_from(frm) {
 		if (frm.doc.scheduled_from && !frm.doc.scheduled_to) {
-			// frm.set_value('scheduled_to',frm.doc.scheduled_from)
 			frm.set_value('scheduled_to', frappe.datetime.get_datetime_as_string(frappe.datetime.str_to_obj(frm.doc.scheduled_from).setHours(frappe.datetime.str_to_obj(frm.doc.scheduled_from).getHours() + 1)))
 		}
 	},
 	validate: function (frm) {
-		// let datetime = frappe.datetime.global_date_format(frm.doc.scheduled_from).split(", ");
-		// let date = datetime[0] || '';
-		// let time = datetime[1] + "." || '';
-		// let sign = frappe.boot.user.email_signature || '';
-
-
-		// let message = `<p>Dear ${frm.doc.contact_person_name},</p>
-		// 	<p>Greetings from ${frm.doc.company}</p>
-		// 	<p>This is regarding the telephonic conversation that we had. The ${frm.doc.meeting_type} Meeting has been scheduled on ${date} at ${time}.</p>
-		// 	<p>In case of any changes in your schedule, we request you to inform us timely.</p>`;
-
-		
-		// if (frm.doc.meeting_agendas && frm.doc.meeting_agendas.length > 0) {
-		// 	message += "<p>The meeting will cover the following agenda points:</p><ul>";
-		// 	frm.doc.meeting_agendas.forEach((agenda) => {
-		// 		message += `<li>${agenda.meeting_agenda}</li>`;
-		// 	});
-		// 	message += "</ul>";
-		// }
-
-		
-		// if (frm.doc.meeting_arranged_by) {
-		// 	frappe.db.get_value('User', frm.doc.meeting_arranged_by, 'full_name', (r) => {
-		// 		if (r && r.full_name) {
-		// 			message += `<p>Thanks & Regards,</p><p>${r.full_name}</p>`;
-		// 			frm.set_value("invitation_message", message); 
-		// 		} else {
-		// 			message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
-		// 			frm.set_value("invitation_message", message); 
-		// 		}
-		// 	});
-		// } else {
-		// 	message += `<p>Thanks & Regards,</p><p>${sign}</p>`;
-		// 	frm.set_value("invitation_message", message); 
-		// }
-
 		frm.trigger("set_link_documents");
-		// frm.trigger("contact_person_name")
-
 	},
 
-	// contact_person_name: function (frm) {
-	// 	if (frm.doc.contact || frm.doc.contact_person_name) {
-
-	//     }
-	// },
-
-	// party_type: function (frm) {
-	// 	frm.set_value('party', '');
-	// 	frm.set_value('contact', '');
-	// 	frm.set_value('organisation', '');
-	// 	frm.set_value('contact_person_name', '');
-	// 	frm.set_value('mobile_no', '');
-	// 	frm.set_value('email_id', '');
-	// 	frm.set_value('invitation_message', '');
-	// },
 	party: function (frm) {
 		if (frm.doc.party) {
 			frm.trigger("get_party_details");
-			// frm.trigger("set_link_documents");
 		}
-
-
-		// if (frm.doc.party_type != 'Contact') {
-		// 	frm.fields_dict.meeting_address.get_query = function (doc) {
-		// 		return {
-		// 			query: 'frappe.contacts.doctype.address.address.address_query',
-		// 			filters: {
-		// 				link_doctype: frm.doc.party_type,
-		// 				link_name: frm.doc.party
-		// 			}
-		// 		}
-		// 	};
-		// } else {
-
-		// 	// Fetch 'Links' child table data from Contact doctype
-		// 	frappe.call({
-		// 		method: 'frappe.client.get',
-		// 		args: {
-		// 			doctype: 'Contact',
-		// 			name: frm.doc.party
-		// 		},
-		// 		callback: function (response) {
-		// 			const contact = response.message;
-		// 			if (contact && contact.links.length > 0) {
-		// 				const dynamicLinks = contact.links.map(link => ({
-		// 					link_doctype: link.link_doctype,
-		// 					link_name: link.link_name
-		// 				}));
-		// 				// Apply dynamic links as filters for Address
-		// 				frm.fields_dict.meeting_address.get_query = function (doc) {
-		// 					return {
-		// 						query: 'frappe.contacts.doctype.address.address.address_query',
-		// 						filters: dynamicLinks[0]
-		// 					};
-		// 				};
-		// 			} else {
-		// 				console.log("No links found in the Contact's child table.");
-		// 			}
-		// 		}
-		// 	});
-
-		// }
 	},
 	meeting_address: function (frm) {
 

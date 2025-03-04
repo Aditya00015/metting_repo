@@ -44,7 +44,7 @@ class Meeting(Document):
         self.add_date()
         self.check_meeting_date()
         self.update_meeting_schedule()
-        # self.update_discussion()
+        self.set_email_content()
 
     def check_meeting_date(self):
         if self.meeting_from and self.meeting_to:
@@ -64,34 +64,64 @@ class Meeting(Document):
                 if not agenda.date and agenda.meeting_agenda not in existing_agendas:
                     agenda.date = meeting_date
 
-    # def update_discussion(self):
-    #     message = (
-    #         "<p>The meeting will cover the following agenda points and discussions:</p>"
-    #     )
-    #     message += "<table border='1' style='width:100%; border-collapse:collapse;'>"
-    #     message += "<thead>"
-    #     message += "<tr>"
-    #     message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>"
-    #     message += "<td style='text-align:left; padding:8px;'>Discussion</td>"
-    #     message += "<td style='text-align:left; padding:8px;'>Conclusion</td>"
-    #     message += "<td style='text-align:left; padding:8px;'>Date</td>"
-    #     message += "</tr>"
-    #     message += "</thead>"
-    #     message += "<tbody>"
+    def set_email_content(self):
+        doc = frappe.get_doc("Meeting", self.name)
 
-    #     if self.actionables:
-    #         for row in self.actionables:
-    #             message += "<tr>"
-    #             message += f"<td style='padding:8px;'>{row.meeting_agenda or ''}</td>"
-    #             message += f"<td style='padding:8px;'>{row.actionable or ''}</td>"
-    #             message += f"<td style='padding:8px;'>{row.conclusion or ''}</td>"
-    #             message += f"<td style='padding:8px;'>{row.date or ''}</td>"
-    #             message += "</tr>"
+        if self.email_template:
+            template = frappe.get_doc("Email Template", self.email_template)
 
-    #     message += "</tbody>"
-    #     message += "</table>"
+            email_content = template.response
 
-    #     self.discussion = message
+            email_content = email_content.replace(
+                "{{ meeting_from }}",
+                (
+                    doc.meeting_from.strftime("%Y-%m-%d %H:%M:%S")
+                    if doc.meeting_from
+                    else ""
+                ),
+            )
+
+            email_content = email_content.replace(
+                "{{ meeting_to }}",
+                doc.meeting_to.strftime("%Y-%m-%d %H:%M:%S") if doc.meeting_to else "",
+            )
+
+            email_content = email_content.replace(
+                "{{ contact_date }}",
+                doc.contact_date.strftime("%Y-%m-%d") if doc.contact_date else "",
+            )
+
+            email_content = email_content.replace(
+                "{{ contact_person }}", doc.contact_person or ""
+            )
+            email_content = email_content.replace(
+                "{{ address_display }}", doc.address_display or ""
+            )
+            email_content = email_content.replace(
+                "{{ discussion }}", doc.discussion or ""
+            )
+            email_content = email_content.replace(
+                "{{ organisation }}", doc.organisation or doc.contact or ""
+            )
+
+            email_content = email_content.replace(
+                "{{ representative.employee_name }}",
+                get_representative_names(
+                    doc.meeting_company_representative, "employee_name"
+                ),
+            )
+
+            email_content = email_content.replace(
+                "{{ representative.contact }}",
+                get_representative_names(doc.meeting_party_representative, "contact"),
+            )
+
+            email_content = re.sub(r"{{.*?}}", "", email_content)
+
+            email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
+            email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
+
+            self.email_content = email_content
 
 
 
@@ -366,7 +396,9 @@ def get_events(start, end, filters=None):
 def update_discussion(docname):
     doc = frappe.get_doc("Meeting", docname)
 
-    message = "<p>The meeting will cover the following agenda points and discussions:</p>"
+    message = (
+        "<p>The meeting will cover the following agenda points and discussions:</p>"
+    )
     message += "<table border='1' style='width:100%; border-collapse:collapse;'>"
     message += "<thead><tr>"
     message += "<td style='text-align:left; padding:8px;'>Meeting Agenda</td>"
@@ -387,8 +419,8 @@ def update_discussion(docname):
     message += "</tbody></table>"
 
     doc.discussion = message
-    doc.save()  
-    frappe.db.commit()  
+    doc.save()
+    frappe.db.commit()
 
     return "Discussion updated successfully."
 
@@ -411,10 +443,6 @@ def create_task(
     ):
         frappe.throw("All fields are required to create a task.")
 
-    # Check if a Task already exists for the given actionable
-    # existing_task = frappe.db.exists("Task", {"subject": actionable})
-    # if existing_task:
-    #     return "exists"
 
     # Create a new Task document
     task = frappe.get_doc(
@@ -459,10 +487,6 @@ def get_address_message(meeting_address):
     return address_message
 
 
-# import frappe
-# from frappe.utils import get_url_to_form
-import re
-
 
 @frappe.whitelist()
 def send_mail(docname, email_template):
@@ -470,9 +494,7 @@ def send_mail(docname, email_template):
 
     template = frappe.get_doc("Email Template", email_template)
 
-    email_content = (
-        template.response
-    )  
+    email_content = template.response
 
     email_content = email_content.replace(
         "{{ meeting_from }}",
@@ -510,9 +532,7 @@ def send_mail(docname, email_template):
         get_representative_names(doc.meeting_party_representative, "contact"),
     )
 
-    email_content = re.sub(
-        r"{{.*?}}", "", email_content
-    )  
+    email_content = re.sub(r"{{.*?}}", "", email_content)
 
     email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
     email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
