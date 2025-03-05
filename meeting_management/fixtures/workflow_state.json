@@ -83,15 +83,6 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-14 12:30:45.106702",
-  "name": "Meeting End",
-  "style": "",
-  "workflow_state_name": "Meeting End"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "remove",
   "modified": "2024-07-31 13:04:17.704049",
   "name": "Rejected",
@@ -151,5 +142,14 @@
   "name": "Meeting Started",
   "style": "",
   "workflow_state_name": "Meeting Started"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
+  "style": "",
+  "workflow_state_name": "Meeting End"
  }
 ]
