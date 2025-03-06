@@ -23,7 +23,7 @@ frappe.ui.form.on("Meeting", "lodging_cost", function (frm) {
 
 frappe.ui.form.on('Meeting', {
     onload: function (frm) {
-        
+
         frm.set_query('state', function () {
             return {
                 filters: {
@@ -39,7 +39,7 @@ frappe.ui.form.on('Meeting', {
                 }
             };
         });
-        
+
 
     },
     meeting_address: function (frm) {
@@ -158,7 +158,7 @@ frappe.ui.form.on('Meeting', {
 
     refresh: function (frm) {
 
-        if(frappe.session.user != frm.doc.content_writer){
+        if (frappe.session.user != frm.doc.content_writer) {
 
             frm.add_custom_button(__("Update Discussion"), function () {
                 frappe.call({
@@ -168,13 +168,13 @@ frappe.ui.form.on('Meeting', {
                     },
                     callback: function (r) {
                         if (!r.exc) {
-                            frm.reload_doc(); 
+                            frm.reload_doc();
                         }
                     }
                 });
             });
         }
-        
+
 
         frm.trigger("meeting_address");
 
@@ -194,8 +194,8 @@ frappe.ui.form.on('Meeting', {
                 }
             };
         };
-        
-        if (frm.doc.workflow_state == "Meeting Rescheduled"){
+
+        if (frm.doc.workflow_state == "Meeting Rescheduled") {
 
             frm.add_custom_button(__("Reschedule Meeting"), function () {
                 frappe.model.open_mapped_doc({
@@ -206,7 +206,7 @@ frappe.ui.form.on('Meeting', {
         }
 
 
-      
+
         frm.fields_dict.meeting_address.get_query = function (doc) {
             return {
                 query: 'frappe.contacts.doctype.address.address.address_query',
@@ -242,8 +242,8 @@ frappe.ui.form.on('Meeting', {
             frm.set_df_property("content_writer", 'reqd', 1);
         }
 
-    },  
-    
+    },
+
     meeting_from(frm) {
         if (frm.doc.meeting_from && !frm.doc.meeting_to) {
             frm.set_value('meeting_to', frappe.datetime.get_datetime_as_string(frappe.datetime.str_to_obj(frm.doc.meeting_from).setHours(frappe.datetime.str_to_obj(frm.doc.meeting_from).getHours() + 1)))
@@ -304,7 +304,7 @@ frappe.ui.form.on('Meeting', {
                     $.each(frm.doc.meeting_company_representative || [], function (i, row) {
                         if (row.employee === value.name) {
                             row_exists = true;
-                            return false; 
+                            return false;
                         }
                     });
 
@@ -364,6 +364,9 @@ frappe.ui.form.on('Meeting Actionable', {
                     if (values.subject_type === 'Discussion') {
                         if (row.actionable && row.actionable.trim()) {
                             task_subject = row.actionable;
+                            frappe.model.set_value(cdt, cdn, 'task_create_type', 'Discussion');
+                            frm.save();
+
                         } else {
                             frappe.msgprint(__('Please add a Discussion before selecting it for task creation.'));
                             return;
@@ -371,6 +374,10 @@ frappe.ui.form.on('Meeting Actionable', {
                     } else if (values.subject_type === 'Conclusion') {
                         if (row.conclusion && row.conclusion.trim()) {
                             task_subject = row.conclusion;
+                            frappe.model.set_value(cdt, cdn, 'task_create_type', 'Conclusion');
+                            frm.save();
+
+
                         } else {
                             frappe.msgprint(__('Please add a Conclusion before selecting it for task creation.'));
                             return;
@@ -382,12 +389,12 @@ frappe.ui.form.on('Meeting Actionable', {
                         frappe.call({
                             method: 'meeting_management.meeting_management.doctype.meeting.meeting.create_task',
                             args: {
-                                actionable: task_subject,                     
-                                responsible: values.employee,                 
-                                exp_start_date: frappe.datetime.now_date(),   
-                                exp_end_date: values.expected_end_date,       
-                                actionable_row_id: row.name,                  
-                                meeting_name: frm.doc.name                    
+                                actionable: task_subject,
+                                responsible: values.employee,
+                                exp_start_date: frappe.datetime.now_date(),
+                                exp_end_date: values.expected_end_date,
+                                actionable_row_id: row.name,
+                                meeting_name: frm.doc.name
                             },
                             callback: function (response) {
                                 // if (response.message === 'exists') {
@@ -416,22 +423,27 @@ frappe.ui.form.on('Meeting Actionable', {
 
     },
     create_meeting: function (frm, cdt, cdn) {
-        let child = locals[cdt][cdn];  
-    
-        frappe.call({
-            method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.agenda_to_meeting",
-            args: {
-                source_name: frm.doc.name,  
-                meeting_agenda: child.meeting_agenda  
-            },
-            callback: function (response) {
-                if (response.message) {
-                    frappe.model.sync(response.message);
-                    frappe.set_route("Form", response.message.doctype, response.message.name);
+
+        let child = locals[cdt][cdn];
+        if (!child.meeting_id) {
+            frappe.call({
+                method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.agenda_to_meeting",
+                args: {
+                    source_name: frm.doc.name,
+                    meeting_agenda: child.meeting_agenda
+                },
+                callback: function (response) {
+                    if (response.message) {
+                        frappe.model.sync(response.message);
+                        frappe.set_route("Form", response.message.doctype, response.message.name);
+                    }
                 }
-            }
-        });
+            });
+        } else {
+            frappe.msgprint(__('A meeting for this row already exists.'));
+            return;
+        }
     }
-    
-    
+
+
 });

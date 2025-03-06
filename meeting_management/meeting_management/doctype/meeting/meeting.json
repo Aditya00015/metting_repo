@@ -426,8 +426,7 @@
   {
    "fieldname": "meeting_details",
    "fieldtype": "HTML",
-   "label": "Meeting Details",
-   "read_only": 1
+   "label": "Meeting Details"
   },
   {
    "fieldname": "expenses_tab",
@@ -502,7 +501,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-26 15:42:54.837643",
+ "modified": "2025-03-06 18:29:08.551543",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

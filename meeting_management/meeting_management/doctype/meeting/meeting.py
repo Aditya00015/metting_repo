@@ -45,6 +45,23 @@ class Meeting(Document):
         self.check_meeting_date()
         self.update_meeting_schedule()
         self.set_email_content()
+        self.update_meetingid_agenda()
+
+    def update_meetingid_agenda(self):
+        if self.meeting_id:
+            data = frappe.get_doc("Meeting", self.meeting_id)
+
+            updated = False 
+
+            for row in data.actionables:
+                if row.meeting_agenda == self.meeting_agenda:
+                    row.meeting_id = self.name
+                    updated = True 
+
+            if updated:
+                data.save()  
+                frappe.db.commit()
+
 
     def check_meeting_date(self):
         if self.meeting_from and self.meeting_to:
@@ -52,7 +69,6 @@ class Meeting(Document):
                 frappe.throw(_("Meeting To Date must be after Meeting From Date"))
 
     def add_date(self):
-        """Automatically update Meeting Agendas with the extracted date from meeting_from."""
         if self.meeting_from:
             meeting_date = get_datetime(self.meeting_from).date()
 
@@ -65,8 +81,6 @@ class Meeting(Document):
                     agenda.date = meeting_date
 
     def set_email_content(self):
-        doc = frappe.get_doc("Meeting", self.name)
-
         if self.email_template:
             template = frappe.get_doc("Email Template", self.email_template)
 
@@ -74,46 +88,43 @@ class Meeting(Document):
 
             email_content = email_content.replace(
                 "{{ meeting_from }}",
-                (
-                    doc.meeting_from.strftime("%Y-%m-%d %H:%M:%S")
-                    if doc.meeting_from
-                    else ""
-                ),
+                (self.meeting_from.strftime("%Y-%m-%d %H:%M:%S") if self.meeting_from else ""),
             )
 
             email_content = email_content.replace(
                 "{{ meeting_to }}",
-                doc.meeting_to.strftime("%Y-%m-%d %H:%M:%S") if doc.meeting_to else "",
+                self.meeting_to.strftime("%Y-%m-%d %H:%M:%S") if self.meeting_to else "",
             )
 
             email_content = email_content.replace(
                 "{{ contact_date }}",
-                doc.contact_date.strftime("%Y-%m-%d") if doc.contact_date else "",
+                self.contact_date.strftime("%Y-%m-%d") if self.contact_date else "",
             )
 
             email_content = email_content.replace(
-                "{{ contact_person }}", doc.contact_person or ""
+                "{{ contact_person }}", self.contact_person or ""
+            )
+
+            meeting_details = get_address_message(self.meeting_address) if self.meeting_address else "No address details available."
+            email_content = email_content.replace("{{ address_display }}", meeting_details)
+           
+            email_content = email_content.replace(
+                "{{ discussion }}", self.discussion or ""
             )
             email_content = email_content.replace(
-                "{{ address_display }}", doc.address_display or ""
-            )
-            email_content = email_content.replace(
-                "{{ discussion }}", doc.discussion or ""
-            )
-            email_content = email_content.replace(
-                "{{ organisation }}", doc.organisation or doc.contact or ""
+                "{{ organisation }}", self.organisation or self.contact or ""
             )
 
             email_content = email_content.replace(
                 "{{ representative.employee_name }}",
                 get_representative_names(
-                    doc.meeting_company_representative, "employee_name"
+                    self.meeting_company_representative, "employee_name"
                 ),
             )
 
             email_content = email_content.replace(
                 "{{ representative.contact }}",
-                get_representative_names(doc.meeting_party_representative, "contact"),
+                get_representative_names(self.meeting_party_representative, "contact"),
             )
 
             email_content = re.sub(r"{{.*?}}", "", email_content)
@@ -122,8 +133,6 @@ class Meeting(Document):
             email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
 
             self.email_content = email_content
-
-
 
     def update_meeting_schedule(self):
         if self.meeting_schedule:
@@ -443,7 +452,6 @@ def create_task(
     ):
         frappe.throw("All fields are required to create a task.")
 
-
     # Create a new Task document
     task = frappe.get_doc(
         {
@@ -487,11 +495,9 @@ def get_address_message(meeting_address):
     return address_message
 
 
-
 @frappe.whitelist()
 def send_mail(docname, email_template):
     doc = frappe.get_doc("Meeting", docname)
-
     template = frappe.get_doc("Email Template", email_template)
 
     email_content = template.response
@@ -514,10 +520,13 @@ def send_mail(docname, email_template):
     email_content = email_content.replace(
         "{{ contact_person }}", doc.contact_person or ""
     )
-    email_content = email_content.replace(
-        "{{ address_display }}", doc.address_display or ""
-    )
+
+    # Fetch address details and set it in meeting_details
+    meeting_details = get_address_message(doc.meeting_address) if doc.meeting_address else "No address details available."
+    email_content = email_content.replace("{{ address_display }}", meeting_details)
+
     email_content = email_content.replace("{{ discussion }}", doc.discussion or "")
+
     email_content = email_content.replace(
         "{{ organisation }}", doc.organisation or doc.contact or ""
     )
@@ -532,12 +541,13 @@ def send_mail(docname, email_template):
         get_representative_names(doc.meeting_party_representative, "contact"),
     )
 
+    # Remove any remaining placeholders
     email_content = re.sub(r"{{.*?}}", "", email_content)
-
     email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
     email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
 
     return email_content
+
 
 
 def get_representative_names(representatives, field):

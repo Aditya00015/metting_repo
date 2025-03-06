@@ -14,7 +14,8 @@
   "task_id",
   "create_task",
   "create_meeting",
-  "task_create_type"
+  "task_create_type",
+  "meeting_id"
  ],
  "fields": [
   {
@@ -85,11 +86,17 @@
    "fieldtype": "Data",
    "label": "Task Create Type",
    "read_only": 1
+  },
+  {
+   "fieldname": "meeting_id",
+   "fieldtype": "Data",
+   "label": "Meeting Id",
+   "read_only": 1
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2025-03-05 17:56:49.833551",
+ "modified": "2025-03-06 16:50:42.209367",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Actionable",
