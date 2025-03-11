@@ -46,6 +46,7 @@ class Meeting(Document):
         self.update_meeting_schedule()
         self.set_email_content()
         self.update_meetingid_agenda()
+        self.check_content_writer()
 
     def update_meetingid_agenda(self):
         if self.meeting_id:
@@ -62,6 +63,9 @@ class Meeting(Document):
                 data.save()  
                 frappe.db.commit()
 
+    def check_content_writer(self):
+        if self.workflow_state == "Approval Pending" and not self.content_writer:
+            frappe.throw(_("Please select a Content Writer"))
 
     def check_meeting_date(self):
         if self.meeting_from and self.meeting_to:
@@ -558,3 +562,22 @@ def get_representative_names(representatives, field):
             [getattr(rep, field) for rep in representatives if getattr(rep, field)]
         )
     return ""
+
+
+@frappe.whitelist()
+def user_with_content_writer_role():
+    """
+    Fetch users who have the 'Content Writer' role assigned and return them.
+    """
+    users = frappe.get_all(
+        "User",
+        filters={"enabled": 1}, 
+        fields=["name", "full_name", "email"]
+    )
+
+    content_writer_users = [
+        {"user_id": user["name"], "full_name": user["full_name"]}
+        for user in users if "Content Writer" in frappe.get_roles(user["name"])
+    ]
+
+    return content_writer_users

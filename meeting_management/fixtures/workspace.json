@@ -1,0 +1,155 @@
+[
+ {
+  "charts": [],
+  "content": "[{\"id\":\"FfJ_uUookw\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting Management</span>\",\"col\":12}},{\"id\":\"ElVefCp1mn\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Meeting\",\"col\":3}},{\"id\":\"1c205uEpen\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Meeting Schedule\",\"col\":3}},{\"id\":\"A0RuMq1HtP\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Pre Meeting\",\"col\":3}},{\"id\":\"OGeyRL8Ja1\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting</span>\",\"col\":12}},{\"id\":\"zmp2MMewmK\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meetings Started\",\"col\":4}},{\"id\":\"3Ez3BijIlA\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meetings End\",\"col\":4}},{\"id\":\"pAKIhY_eoR\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meeting Approval Pending\",\"col\":4}},{\"id\":\"MhyUULlkiq\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meeting Approved\",\"col\":4}},{\"id\":\"F9R9zpTrL5\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meeting Rejected\",\"col\":4}},{\"id\":\"FOQiOmAAGW\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Open Meetings\",\"col\":4}},{\"id\":\"YnZbHn5D4w\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Close Meetings\",\"col\":4}},{\"id\":\"NWzfAbLJy-\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting Schedule</span>\",\"col\":12}},{\"id\":\"dBW11VGpyY\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today Meeting Schedule\",\"col\":4}},{\"id\":\"hlSSuTcSvc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week Meeting Schedule\",\"col\":4}},{\"id\":\"eV18sK4s-H\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Month Meeting Schedule\",\"col\":4}},{\"id\":\"-7_GjE1DMO\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meetings Started\",\"col\":4}},{\"id\":\"HFyKeBXKng\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meetings End\",\"col\":4}},{\"id\":\"DnHnWz1rHs\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Meetings Cancelled\",\"col\":4}}]",
+  "custom_blocks": [],
+  "docstatus": 0,
+  "doctype": "Workspace",
+  "for_user": "",
+  "hide_custom": 0,
+  "icon": "list-alt",
+  "indicator_color": "green",
+  "is_hidden": 0,
+  "label": "Meeting Management",
+  "links": [],
+  "modified": "2025-03-11 19:07:25.999312",
+  "module": null,
+  "name": "Meeting Management",
+  "number_cards": [
+   {
+    "label": "Today Meeting Schedule",
+    "number_card_name": "Total Meeting Schedule",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "This Week Meeting Schedule",
+    "number_card_name": "This Week Meeting Schedule",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Open Meetings",
+    "number_card_name": "Open Meetings",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Meetings Started",
+    "number_card_name": "Total Meetings Started",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "This Month Meeting Schedule",
+    "number_card_name": "This Month Meeting Schedule",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Close Meetings",
+    "number_card_name": "Close Meetings",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Meeting Approval Pending",
+    "number_card_name": "Total Meeting Approval Pending",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Meetings End",
+    "number_card_name": "Total Meetings End",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Meeting Approved",
+    "number_card_name": "Total Meeting Approved",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Meetings Cancelled",
+    "number_card_name": "Total Meetings Cancelled",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Meeting Rejected",
+    "number_card_name": "Total Meeting Rejected",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   }
+  ],
+  "parent_page": "",
+  "public": 1,
+  "quick_lists": [],
+  "restrict_to_domain": null,
+  "roles": [],
+  "sequence_id": 45.0,
+  "shortcuts": [
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "format": null,
+    "icon": null,
+    "kanban_board": null,
+    "label": "Meeting Schedule",
+    "link_to": "Meeting Schedule",
+    "parent": "Meeting Management",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace",
+    "restrict_to_domain": null,
+    "stats_filter": "[]",
+    "type": "DocType",
+    "url": null
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "format": null,
+    "icon": null,
+    "kanban_board": null,
+    "label": "Pre Meeting",
+    "link_to": "Pre Meeting",
+    "parent": "Meeting Management",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace",
+    "restrict_to_domain": null,
+    "stats_filter": "[]",
+    "type": "DocType",
+    "url": null
+   },
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "format": null,
+    "icon": null,
+    "kanban_board": null,
+    "label": "Meeting",
+    "link_to": "Meeting",
+    "parent": "Meeting Management",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace",
+    "restrict_to_domain": null,
+    "stats_filter": "[]",
+    "type": "DocType",
+    "url": null
+   }
+  ],
+  "title": "Meeting Management"
+ }
+]

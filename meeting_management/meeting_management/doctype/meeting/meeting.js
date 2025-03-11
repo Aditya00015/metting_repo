@@ -158,6 +158,22 @@ frappe.ui.form.on('Meeting', {
 
     refresh: function (frm) {
 
+        frappe.call({
+            method: "meeting_management.meeting_management.doctype.meeting.meeting.user_with_content_writer_role",
+            callback: function (r) {
+                if (r.message) {
+                    frm.fields_dict["content_writer"].get_query = function () {
+                        return {
+                            filters: {
+                                name: ["in", r.message.map(user => user.user_id)]
+                            }
+                        };
+                    };
+                }
+            }
+        });
+        
+
         if (frappe.session.user != frm.doc.content_writer) {
 
             frm.add_custom_button(__("Update Discussion"), function () {

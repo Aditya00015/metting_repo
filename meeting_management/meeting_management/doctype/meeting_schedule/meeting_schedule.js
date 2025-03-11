@@ -12,36 +12,41 @@ cur_frm.set_query("contact", function () {
 frappe.ui.form.on('Meeting Schedule', {
 	refresh: function (frm) {
 		frm.trigger("meeting_address");
+		if (frm.doc.workflow_state === "Scheduled") {
 
-		frm.add_custom_button(__("Pre Meeting"), function () {
-			frappe.model.open_mapped_doc({
-				method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_pre_meeting",
-				frm: frm
-			})
-		})
-		if (frm.doc.meeting_id) {
-			frm.add_custom_button(__("Start Meeting"), function () {
-				frappe.call({
-					method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.add_meeting_agendas",
-					args: {
-						meeting_id: frm.doc.meeting_id,
-						source_name: frm.doc.name
-					},
-					callback: function (r) {
-						if (!r.exc) {
-							frappe.set_route("Form", "Meeting", frm.doc.meeting_id);
-						}
-					}
-				});
-			});
-
-		} else {
-			frm.add_custom_button(__("Start Meeting"), function () {
+			frm.add_custom_button(__("Pre Meeting"), function () {
 				frappe.model.open_mapped_doc({
-					method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
+					method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_pre_meeting",
 					frm: frm
+				})
+			})
+		}
+		if (frm.doc.workflow_state === "Scheduled") {
+			if (frm.doc.meeting_id) {
+				frm.add_custom_button(__("Start Meeting"), function () {
+					frappe.call({
+						method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.add_meeting_agendas",
+						args: {
+							meeting_id: frm.doc.meeting_id,
+							source_name: frm.doc.name
+						},
+						callback: function (r) {
+							if (!r.exc) {
+								frappe.set_route("Form", "Meeting", frm.doc.meeting_id);
+							}
+						}
+					});
 				});
-			});
+
+
+			} else {
+				frm.add_custom_button(__("Start Meeting"), function () {
+					frappe.model.open_mapped_doc({
+						method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
+						frm: frm
+					});
+				});
+			}
 		}
 
 

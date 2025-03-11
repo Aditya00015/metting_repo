@@ -33,11 +33,8 @@
   "meeting_schedule",
   "meeting_location_section",
   "meeting_location",
-  "state",
   "meeting_address",
   "column_break_cqfx",
-  "country",
-  "district",
   "meeting_details",
   "company_details",
   "turnover",
@@ -362,26 +359,8 @@
    "label": "Meeting Location"
   },
   {
-   "fieldname": "state",
-   "fieldtype": "Link",
-   "label": "State",
-   "options": "States"
-  },
-  {
    "fieldname": "column_break_cqfx",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country"
-  },
-  {
-   "fieldname": "district",
-   "fieldtype": "Link",
-   "label": "District",
-   "options": "Districts"
   },
   {
    "fieldname": "content_writer",
@@ -501,7 +480,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-06 18:29:08.551543",
+ "modified": "2025-03-10 14:56:04.689245",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

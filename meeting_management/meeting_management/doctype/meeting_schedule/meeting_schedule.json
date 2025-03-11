@@ -25,11 +25,8 @@
   "meeting_id",
   "meeting_location_section",
   "meeting_location",
-  "state",
   "meeting_address",
   "column_break_fpsi",
-  "country",
-  "district",
   "meeting_details",
   "meeting_agenda_tab",
   "meeting_agenda_list_section",
@@ -196,26 +193,8 @@
    "label": "Meeting Location"
   },
   {
-   "fieldname": "state",
-   "fieldtype": "Link",
-   "label": "State",
-   "options": "States"
-  },
-  {
    "fieldname": "column_break_fpsi",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country"
-  },
-  {
-   "fieldname": "district",
-   "fieldtype": "Link",
-   "label": "District",
-   "options": "Districts"
   },
   {
    "fieldname": "email_cc_list",
@@ -272,7 +251,7 @@
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-13 11:18:08.751264",
+ "modified": "2025-03-10 14:56:31.195597",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

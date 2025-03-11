@@ -2,20 +2,38 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "question-sign",
-  "modified": "2024-07-31 13:04:17.697294",
-  "name": "Pending",
+  "icon": "",
+  "modified": "2025-01-23 16:13:30.847142",
+  "name": "Meeting Start",
   "style": "",
-  "workflow_state_name": "Pending"
+  "workflow_state_name": "Meeting Start"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-12-25 14:51:10.267622",
-  "name": "Draft",
+  "modified": "2025-01-23 16:18:43.523836",
+  "name": "Meeting Schedule",
   "style": "",
-  "workflow_state_name": "Draft"
+  "workflow_state_name": "Meeting Schedule"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-01-23 16:13:53.274575",
+  "name": "Meeting Done",
+  "style": "",
+  "workflow_state_name": "Meeting Done"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "question-sign",
+  "modified": "2024-07-31 13:04:17.697294",
+  "name": "Pending",
+  "style": "",
+  "workflow_state_name": "Pending"
  },
  {
   "docstatus": 0,
@@ -57,28 +75,136 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-23 16:13:30.847142",
-  "name": "Meeting Start",
+  "modified": "2025-03-03 18:30:50.504706",
+  "name": "Requested",
   "style": "",
-  "workflow_state_name": "Meeting Start"
+  "workflow_state_name": "Requested"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-23 16:18:43.523836",
-  "name": "Meeting Schedule",
+  "modified": "2025-03-03 18:32:37.572392",
+  "name": "Verified",
   "style": "",
-  "workflow_state_name": "Meeting Schedule"
+  "workflow_state_name": "Verified"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-12-25 14:51:56.437192",
-  "name": "Cancelled",
+  "modified": "2025-03-03 18:35:24.396589",
+  "name": "Fridge Request",
   "style": "",
-  "workflow_state_name": "Cancelled"
+  "workflow_state_name": "Fridge Request"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-11 00:02:09.744634",
+  "name": "Cheque Rejected",
+  "style": "Danger",
+  "workflow_state_name": "Cheque Rejected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-11 00:01:01.103118",
+  "name": "Cheque Collected",
+  "style": "Success",
+  "workflow_state_name": "Cheque Collected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-12 15:51:50.256654",
+  "name": "Cheque Received",
+  "style": "Info",
+  "workflow_state_name": "Cheque Received"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-11 00:00:23.242631",
+  "name": "Cheque Deposited",
+  "style": "Primary",
+  "workflow_state_name": "Cheque Deposited"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-03-07 11:01:21.224510",
+  "name": "Cheque Hold",
+  "style": "",
+  "workflow_state_name": "Cheque Hold"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-03-07 11:02:22.764708",
+  "name": "Cheque Cleared",
+  "style": "",
+  "workflow_state_name": "Cheque Cleared"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-12 16:50:35.835340",
+  "name": "Cheque Deducted",
+  "style": "Success",
+  "workflow_state_name": "Cheque Deducted"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-03-07 11:02:00.293455",
+  "name": "Cheque Stopped",
+  "style": "",
+  "workflow_state_name": "Cheque Stopped"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-11 00:03:19.095081",
+  "name": "Cheque Cancelled",
+  "style": "Inverse",
+  "workflow_state_name": "Cheque Cancelled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-11 00:01:44.219297",
+  "name": "Cheque Returned",
+  "style": "Warning",
+  "workflow_state_name": "Cheque Returned"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-03-07 11:00:34.050251",
+  "name": "Cheque Prepared",
+  "style": "",
+  "workflow_state_name": "Cheque Prepared"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2017-05-12 16:50:07.929626",
+  "name": "Cheque Issued",
+  "style": "Info",
+  "workflow_state_name": "Cheque Issued"
  },
  {
   "docstatus": 0,
@@ -93,10 +219,10 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-23 16:13:53.274575",
-  "name": "Meeting Done",
+  "modified": "2025-02-05 17:13:41.984305",
+  "name": "Meeting Rescheduled",
   "style": "",
-  "workflow_state_name": "Meeting Done"
+  "workflow_state_name": "Meeting Rescheduled"
  },
  {
   "docstatus": 0,
@@ -111,10 +237,46 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2025-02-28 13:26:33.139055",
+  "name": "Voided",
+  "style": "Inverse",
+  "workflow_state_name": "Voided"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-12-25 14:51:56.437192",
+  "name": "Cancelled",
+  "style": "",
+  "workflow_state_name": "Cancelled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2025-01-02 15:35:13.188901",
   "name": "Scheduled",
   "style": "",
   "workflow_state_name": "Scheduled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-28 13:26:33.135911",
+  "name": "Submitted",
+  "style": "Primary",
+  "workflow_state_name": "Submitted"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-12-25 14:51:10.267622",
+  "name": "Draft",
+  "style": "",
+  "workflow_state_name": "Draft"
  },
  {
   "docstatus": 0,
@@ -129,10 +291,10 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-02-05 17:13:41.984305",
-  "name": "Meeting Rescheduled",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
   "style": "",
-  "workflow_state_name": "Meeting Rescheduled"
+  "workflow_state_name": "Meeting End"
  },
  {
   "docstatus": 0,
@@ -142,14 +304,5 @@
   "name": "Meeting Started",
   "style": "",
   "workflow_state_name": "Meeting Started"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-14 12:30:45.106702",
-  "name": "Meeting End",
-  "style": "",
-  "workflow_state_name": "Meeting End"
  }
 ]

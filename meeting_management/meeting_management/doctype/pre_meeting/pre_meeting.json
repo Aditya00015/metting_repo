@@ -24,11 +24,8 @@
   "email_id",
   "meeting_location_section",
   "meeting_location",
-  "state",
   "meeting_address",
   "column_break_fpsi",
-  "country",
-  "district",
   "meeting_details",
   "meeting_agenda_tab",
   "meeting_agenda_list_section",
@@ -116,12 +113,6 @@
    "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country"
   },
   {
-   "fieldname": "state",
-   "fieldtype": "Link",
-   "label": "State",
-   "options": "States"
-  },
-  {
    "fieldname": "meeting_address",
    "fieldtype": "Link",
    "label": "Meeting Address",
@@ -130,18 +121,6 @@
   {
    "fieldname": "column_break_fpsi",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country"
-  },
-  {
-   "fieldname": "district",
-   "fieldtype": "Link",
-   "label": "District",
-   "options": "Districts"
   },
   {
    "fieldname": "meeting_details",
@@ -199,7 +178,7 @@
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-02-13 11:21:21.945108",
+ "modified": "2025-03-10 14:54:42.847370",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",
