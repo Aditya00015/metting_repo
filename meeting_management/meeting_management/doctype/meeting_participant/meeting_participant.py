@@ -16,7 +16,7 @@ class MeetingParticipant(Document):
         load_address_and_contact(self)
         # self.set_onload("linked_prospects", self.get_linked_prospects())
 
-    def after_save(self):
+    def after_insert(self):
         create_new_contact(
             party_type="Meeting Participant",
             party=self.name,
