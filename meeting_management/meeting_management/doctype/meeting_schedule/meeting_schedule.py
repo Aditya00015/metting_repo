@@ -517,7 +517,7 @@ def _get_party_details(party=None, party_type=None, ignore_permissions=False):
     if not ignore_permissions and not frappe.has_permission(party_type, "read", party):
         frappe.throw(_("Not permitted for {0}").format(party), frappe.PermissionError)
 
-    set_organisation_details(out, party, party_type)
+    # set_organisation_details(out, party, party_type)
 
     party = frappe.get_doc(party_type, party)
 
@@ -591,43 +591,59 @@ def set_address_details(out, party, party_type):
 
 def set_contact_details(out, party, party_type):
 
-    if party_type == "Lead":
-        if not party.company_name:
-            out.update(
-                {
-                    "contact_person": None,
-                    "contact_display": party.lead_name,
-                    "contact_email": party.email_id,
-                    "contact_mobile": party.mobile_no,
-                    "contact_phone": party.phone,
-                }
-            )
-            return
-    elif party_type == "Opportunity":
-        out.update(
-            {
-                "contact_display": party.party_name,
-                "contact_person": party.contact_person,
-                "contact_email": party.contact_email,
-                "contact_mobile": party.contact_mobile,
-            }
-        )
-    elif party_type == "Contact":
-        out.update(
-            {
-                "contact_display": party.full_name,
-                # "contact_person": party.first_name,
-                "contact_email": party.email_id,
-                "contact_mobile": party.mobile_no,
-            }
-        )
-        return
+    # if party_type == "Lead":
+    #     if not party.company_name:
+    #         out.update(
+    #             {
+    #                 "contact_person": None,
+    #                 "contact_display": party.lead_name,
+    #                 "contact_email": party.email_id,
+    #                 "contact_mobile": party.mobile_no,
+    #                 "contact_phone": party.phone,
+    #                 "company_name": party.company_name,
+                    
+    #             }
+    #         )
+    #         return
+    # elif party_type == "Opportunity":
+    #     out.update(
+    #         {
+    #             "contact_display": party.party_name,
+    #             "contact_person": party.contact_person,
+    #             "contact_email": party.contact_email,
+    #             "contact_mobile": party.contact_mobile,
+    #         }
+    #     )
+    # elif party_type == "Contact":
+    #     out.update(
+    #         {
+    #             "contact_display": party.full_name,
+    #             # "contact_person": party.first_name,
+    #             "contact_email": party.email_id,
+    #             "contact_mobile": party.mobile_no,
+    #         }
+    #     )
+    #     return
 
     out.contact_person = get_default_contact(party_type, party.name)
 
     if out.contact_person:
-        out.update(get_contact_details(out.contact_person))
+        out.update(get_contact_data(out.contact_person))
 
+
+def get_contact_data(contact):   
+    contact = frappe.get_doc("Contact", contact)
+
+    return {
+        "contact_person": contact.get("name"),
+        "contact_display": contact.get("full_name"),
+        "contact_email": contact.get("email_id"),
+        "contact_mobile": contact.get("mobile_no"),
+        "contact_phone": contact.get("phone"),
+        "contact_designation": contact.get("designation"),
+        "contact_department": contact.get("department"),
+        "company_name": contact.get("company_name"),
+    }
 
 def set_other_values(out, party, party_type):
     # copy

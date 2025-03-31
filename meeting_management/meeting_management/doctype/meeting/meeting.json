@@ -447,6 +447,7 @@
    "options": "Company"
   },
   {
+   "fetch_from": "contact_person.company_name",
    "fieldname": "organisation",
    "fieldtype": "Data",
    "label": "Organisation"
@@ -480,7 +481,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-10 14:56:04.689245",
+ "modified": "2025-03-31 18:14:59.798192",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

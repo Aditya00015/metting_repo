@@ -282,7 +282,7 @@ frappe.ui.form.on('Meeting', {
                     frm.set_value('contact', r.message.contact_display)
                     frm.set_value('email_id', r.message.contact_email)
                     frm.set_value('mobile_no', r.message.contact_mobile)
-                    frm.set_value('organisation', r.message.organisation);
+                    frm.set_value('organisation', r.message.company_name);
                     frm.set_value('meeting_address', r.message.customer_address)
                     frm.set_value('meeting_details', r.message.address_display)
                 }

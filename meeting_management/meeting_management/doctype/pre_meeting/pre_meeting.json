@@ -57,7 +57,7 @@
    "options": "Company"
   },
   {
-   "fetch_from": "lead.company_name",
+   "fetch_from": "contact.company_name",
    "fieldname": "organisation",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -178,7 +178,7 @@
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-03-10 14:54:42.847370",
+ "modified": "2025-03-31 18:16:20.421225",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",
