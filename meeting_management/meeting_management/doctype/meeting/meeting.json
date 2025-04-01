@@ -475,7 +475,6 @@
   {
    "fieldname": "meeting_schedule",
    "fieldtype": "Data",
-   "hidden": 1,
    "label": "Meeting Schedule",
    "read_only": 1
   }
@@ -483,7 +482,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-01 12:12:26.523950",
+ "modified": "2025-04-01 16:06:04.537116",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

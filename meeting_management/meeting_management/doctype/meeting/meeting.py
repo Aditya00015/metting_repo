@@ -44,16 +44,18 @@ class Meeting(Document):
     def validate(self):
         self.add_date()
         self.check_meeting_date()
-        self.update_meeting_schedule()
         self.set_email_content()
         self.update_meetingid_agenda()
         self.check_content_writer()
+        
 
 
     def on_update(self):
         """Ensure attachments are copied only after the document is fully inserted."""
         if self.meeting_schedule:
             self.copy_attachments()
+            self.update_meeting_schedule()
+
 
     def copy_attachments(self):
         """Fetch and attach files from Meeting Schedule to Meeting without duplication"""
