@@ -31,6 +31,7 @@ import re
 from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from datetime import datetime
+from frappe.desk.form.load import get_attachments
 
 
 class MeetingSchedule(Document):
@@ -38,7 +39,33 @@ class MeetingSchedule(Document):
     def validate(self):
         self.update_date_on_agenda()
         self.set_send_invitation_message()
+        
 
+    def on_update(self):
+        """Ensure attachments are copied only after the document is fully inserted."""
+        if self.meeting_id:
+            self.copy_attachments()
+
+    def copy_attachments(self):
+        """Fetch and attach files from Meeting Schedule to Meeting"""
+        if not self.meeting_id:
+            frappe.throw("Meeting is not linked, cannot copy attachments.")
+
+        attachments = get_attachments("Meeting", self.meeting_id)
+
+        for attachment in attachments:
+            new_file = frappe.get_doc(
+                {
+                    "doctype": "File",
+                    "file_url": attachment.file_url,
+                    "file_name": attachment.file_name,
+                    "attached_to_doctype": "Meeting Schedule",
+                    "attached_to_name": self.name,  
+                }
+            )
+            new_file.insert(ignore_permissions=True)
+
+        
 
     def set_send_invitation_message(self):
         datetime_str = format_datetime(self.scheduled_from, format_string="MMMM d, yyyy, HH:mm")
@@ -331,6 +358,7 @@ def make_pre_meeting(source_name, target_doc=None):
                 "doctype": "Pre Meeting",
                 "field_map": {
                     "name": "schedule_ref",
+                    "name":"meeting_schedule",
                     "scheduled_from": "meeting_from",
                     "meeting_schedule_agenda": "pre_meeting_agenda",
                     "scheduled_to": "meeting_to",

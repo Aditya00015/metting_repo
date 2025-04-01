@@ -22,6 +22,7 @@
   "contact_person_name",
   "mobile_no",
   "email_id",
+  "meeting_schedule",
   "meeting_location_section",
   "meeting_location",
   "meeting_address",
@@ -174,11 +175,17 @@
    "fieldname": "pre_meeting_agenda",
    "fieldtype": "Data",
    "label": "Pre Meeting Agenda"
+  },
+  {
+   "fieldname": "meeting_schedule",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Meeting Schedule"
   }
  ],
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-03-31 18:16:20.421225",
+ "modified": "2025-04-01 11:29:07.744112",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",

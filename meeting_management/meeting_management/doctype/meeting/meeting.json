@@ -467,6 +467,7 @@
   {
    "fieldname": "meeting_id",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Meeting ID",
    "options": "Meeting",
    "read_only": 1
@@ -474,6 +475,7 @@
   {
    "fieldname": "meeting_schedule",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Meeting Schedule",
    "read_only": 1
   }
@@ -481,7 +483,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-03-31 18:14:59.798192",
+ "modified": "2025-04-01 12:12:26.523950",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

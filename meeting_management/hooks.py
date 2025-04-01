@@ -216,7 +216,7 @@ fixtures = [
     },
       {
         "dt": "Role",
-        "filters": [["role_name", "in", ["Pre Meeting User","Meeting User","Meeting Manager"]]]
+        "filters": [["role_name", "in", ["Pre Meeting User","Meeting User","Meeting Manager","Content Writer"]]]
     },
       {
         "dt": "Workspace",

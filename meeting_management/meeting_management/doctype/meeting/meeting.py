@@ -36,6 +36,7 @@ import datetime
 from frappe.utils import get_datetime, nowdate
 from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
+from frappe.desk.form.load import get_attachments
 
 
 class Meeting(Document):
@@ -48,19 +49,53 @@ class Meeting(Document):
         self.update_meetingid_agenda()
         self.check_content_writer()
 
+
+    def on_update(self):
+        """Ensure attachments are copied only after the document is fully inserted."""
+        if self.meeting_schedule:
+            self.copy_attachments()
+
+    def copy_attachments(self):
+        """Fetch and attach files from Meeting Schedule to Meeting without duplication"""
+        if not self.meeting_schedule:
+            frappe.throw("Meeting Schedule is not linked, cannot copy attachments.")
+
+        existing_files = frappe.get_all(
+            "File",
+            filters={"attached_to_doctype": "Meeting", "attached_to_name": self.name},
+            fields=["file_url"],
+        )
+        existing_file_urls = {file["file_url"] for file in existing_files}  
+
+        attachments = get_attachments("Meeting Schedule", self.meeting_schedule)
+
+        for attachment in attachments:
+            if attachment.file_url not in existing_file_urls:  
+                new_file = frappe.get_doc(
+                    {
+                        "doctype": "File",
+                        "file_url": attachment.file_url,
+                        "file_name": attachment.file_name,
+                        "attached_to_doctype": "Meeting",
+                        "attached_to_name": self.name,  
+                    }
+                )
+                new_file.insert(ignore_permissions=True)
+
+
     def update_meetingid_agenda(self):
         if self.meeting_id:
             data = frappe.get_doc("Meeting", self.meeting_id)
 
-            updated = False 
+            updated = False
 
             for row in data.actionables:
                 if row.meeting_agenda == self.meeting_agenda:
                     row.meeting_id = self.name
-                    updated = True 
+                    updated = True
 
             if updated:
-                data.save()  
+                data.save()
                 frappe.db.commit()
 
     def check_content_writer(self):
@@ -85,58 +120,55 @@ class Meeting(Document):
                     agenda.date = meeting_date
 
     def set_email_content(self):
-        if self.email_template:
+        """Fetches email template and replaces placeholders with actual values."""
+        if not self.email_template:
+            return
+        
+        try:
             template = frappe.get_doc("Email Template", self.email_template)
+            email_content = template.response or ""
 
-            email_content = template.response
+            # Helper function to safely format dates
+            def format_date(value, format="%Y-%m-%d %H:%M:%S"):
+                if isinstance(value, str):
+                    value = getdate(value)  # Convert string to datetime object
+                return value.strftime(format) if value else ""
 
-            email_content = email_content.replace(
-                "{{ meeting_from }}",
-                (self.meeting_from.strftime("%Y-%m-%d %H:%M:%S") if self.meeting_from else ""),
-            )
-
-            email_content = email_content.replace(
-                "{{ meeting_to }}",
-                self.meeting_to.strftime("%Y-%m-%d %H:%M:%S") if self.meeting_to else "",
-            )
-
-            email_content = email_content.replace(
-                "{{ contact_date }}",
-                self.contact_date.strftime("%Y-%m-%d") if self.contact_date else "",
-            )
-
-            email_content = email_content.replace(
-                "{{ contact_person }}", self.contact_person or ""
-            )
-
-            meeting_details = get_address_message(self.meeting_address) if self.meeting_address else "No address details available."
-            email_content = email_content.replace("{{ address_display }}", meeting_details)
-           
-            email_content = email_content.replace(
-                "{{ discussion }}", self.discussion or ""
-            )
-            email_content = email_content.replace(
-                "{{ organisation }}", self.organisation or self.contact or ""
-            )
-
-            email_content = email_content.replace(
-                "{{ representative.employee_name }}",
-                get_representative_names(
+            replacements = {
+                "{{ meeting_from }}": format_date(self.meeting_from),
+                "{{ meeting_to }}": format_date(self.meeting_to),
+                "{{ contact_date }}": format_date(self.contact_date, "%Y-%m-%d"),
+                "{{ contact_person }}": self.contact_person or "",
+                "{{ address_display }}": (
+                    get_address_message(self.meeting_address)
+                    if self.meeting_address else "No address details available."
+                ),
+                "{{ discussion }}": self.discussion or "",
+                "{{ organisation }}": self.organisation or self.contact or "",
+                "{{ representative.employee_name }}": get_representative_names(
                     self.meeting_company_representative, "employee_name"
                 ),
-            )
+                "{{ representative.contact }}": get_representative_names(
+                    self.meeting_party_representative, "contact"
+                ),
+            }
 
-            email_content = email_content.replace(
-                "{{ representative.contact }}",
-                get_representative_names(self.meeting_party_representative, "contact"),
-            )
+            # Replace placeholders in the email content
+            for placeholder, value in replacements.items():
+                email_content = email_content.replace(placeholder, value)
 
+            # Remove any remaining Jinja placeholders
             email_content = re.sub(r"{{.*?}}", "", email_content)
-
             email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
             email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
 
             self.email_content = email_content
+
+        except frappe.DoesNotExistError:
+            frappe.throw(f"Email Template '{self.email_template}' not found.")
+        except Exception as e:
+            frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
+            frappe.throw("An error occurred while setting the email content.")
 
     def update_meeting_schedule(self):
         if self.meeting_schedule:
@@ -312,7 +344,6 @@ class Meeting(Document):
 
         email_body = MIMEText(self.email_content, "html")
 
-        print("email_body \n\n\n\n\n", email_body)
         msg.attach(email_body)
         msgAlternative = MIMEMultipart("alternative")
 
@@ -526,7 +557,11 @@ def send_mail(docname, email_template):
     )
 
     # Fetch address details and set it in meeting_details
-    meeting_details = get_address_message(doc.meeting_address) if doc.meeting_address else "No address details available."
+    meeting_details = (
+        get_address_message(doc.meeting_address)
+        if doc.meeting_address
+        else "No address details available."
+    )
     email_content = email_content.replace("{{ address_display }}", meeting_details)
 
     email_content = email_content.replace("{{ discussion }}", doc.discussion or "")
@@ -553,7 +588,6 @@ def send_mail(docname, email_template):
     return email_content
 
 
-
 def get_representative_names(representatives, field):
     """Helper function to get names/contacts of representatives, comma separated and new line"""
     if representatives:
@@ -570,14 +604,13 @@ def user_with_content_writer_role():
     Fetch users who have the 'Content Writer' role assigned and return them.
     """
     users = frappe.get_all(
-        "User",
-        filters={"enabled": 1}, 
-        fields=["name", "full_name", "email"]
+        "User", filters={"enabled": 1}, fields=["name", "full_name", "email"]
     )
 
     content_writer_users = [
         {"user_id": user["name"], "full_name": user["full_name"]}
-        for user in users if "Content Writer" in frappe.get_roles(user["name"])
+        for user in users
+        if "Content Writer" in frappe.get_roles(user["name"])
     ]
 
     return content_writer_users
