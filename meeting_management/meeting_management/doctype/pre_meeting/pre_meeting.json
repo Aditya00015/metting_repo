@@ -12,6 +12,7 @@
   "party",
   "meeting_type",
   "meeting_source",
+  "reference_name",
   "meeting_from",
   "meeting_to",
   "company",
@@ -181,11 +182,18 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Meeting Schedule"
+  },
+  {
+   "depends_on": "eval:doc.meeting_source == \"Reference\";",
+   "fieldname": "reference_name",
+   "fieldtype": "Data",
+   "label": "Reference Name"
   }
  ],
+ "grid_page_length": 50,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-04-01 11:29:07.744112",
+ "modified": "2025-04-03 15:05:18.970004",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",

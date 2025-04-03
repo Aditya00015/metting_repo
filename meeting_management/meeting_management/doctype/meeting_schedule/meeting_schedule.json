@@ -12,6 +12,7 @@
   "party",
   "meeting_type",
   "meeting_source",
+  "reference_name",
   "scheduled_from",
   "scheduled_to",
   "company",
@@ -247,11 +248,18 @@
    "fieldname": "meeting_schedule_agenda",
    "fieldtype": "Data",
    "label": "Meeting Schedule Agenda"
+  },
+  {
+   "depends_on": "eval:doc.meeting_source == \"Reference\";",
+   "fieldname": "reference_name",
+   "fieldtype": "Data",
+   "label": "Reference Name"
   }
  ],
+ "grid_page_length": 50,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-04-01 12:49:42.853873",
+ "modified": "2025-04-03 15:03:35.621969",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",
