@@ -19,6 +19,7 @@
   "organisation",
   "column_break_7",
   "meeting_arranged_by",
+  "employee",
   "contact",
   "contact_person_name",
   "mobile_no",
@@ -254,12 +255,19 @@
    "fieldname": "reference_name",
    "fieldtype": "Data",
    "label": "Reference Name"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-04-03 15:03:35.621969",
+ "modified": "2025-04-10 11:30:05.799563",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

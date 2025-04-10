@@ -332,6 +332,28 @@ frappe.ui.form.on('Meeting', {
                 }
             });
         }
+        if (frm.doc.meeting_arranged_by) {
+            frappe.call({
+                method: "frappe.client.get_value",
+                args: {
+                    doctype: "Employee",
+                    filters: {
+                        user_id: frm.doc.meeting_arranged_by
+                    },
+                    fieldname: "name"
+                },
+                callback: function(r) {
+                    if (r.message) {
+                        frm.set_value('employee', r.message.name);
+                    } else {
+                        frappe.msgprint("No Employee found for selected user.");
+                        frm.set_value('employee', null);
+                    }
+                }
+            });
+        } else {
+            frm.set_value('employee', null);
+        }
     },
 
 });

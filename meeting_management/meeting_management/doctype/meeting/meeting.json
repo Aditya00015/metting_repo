@@ -24,6 +24,7 @@
   "column_break",
   "posting_date",
   "meeting_arranged_by",
+  "employee",
   "salutation",
   "contact_person",
   "contact",
@@ -485,13 +486,20 @@
    "fieldname": "reference_name",
    "fieldtype": "Data",
    "label": "Reference Name"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-03 17:47:49.911275",
+ "modified": "2025-04-10 11:35:32.005850",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

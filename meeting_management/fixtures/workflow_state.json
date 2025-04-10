@@ -200,15 +200,6 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "remove",
-  "modified": "2024-07-31 13:04:17.704049",
-  "name": "Rejected",
-  "style": "Danger",
-  "workflow_state_name": "Rejected"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "",
   "modified": "2025-02-28 13:26:33.139055",
   "name": "Voided",
@@ -245,29 +236,20 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "ok-sign",
-  "modified": "2024-07-31 13:04:17.700646",
-  "name": "Approved",
-  "style": "Success",
-  "workflow_state_name": "Approved"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-12-25 14:51:29.405173",
-  "name": "Approval Pending",
-  "style": "",
-  "workflow_state_name": "Approval Pending"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "",
   "modified": "2025-02-05 17:13:41.984305",
   "name": "Meeting Rescheduled",
   "style": "",
   "workflow_state_name": "Meeting Rescheduled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "remove",
+  "modified": "2024-07-31 13:04:17.704049",
+  "name": "Rejected",
+  "style": "Danger",
+  "workflow_state_name": "Rejected"
  },
  {
   "docstatus": 0,
@@ -282,6 +264,24 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2024-12-25 14:51:29.405173",
+  "name": "Approval Pending",
+  "style": "",
+  "workflow_state_name": "Approval Pending"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "ok-sign",
+  "modified": "2024-07-31 13:04:17.700646",
+  "name": "Approved",
+  "style": "Success",
+  "workflow_state_name": "Approved"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2025-01-02 15:35:13.188901",
   "name": "Scheduled",
   "style": "",
@@ -291,18 +291,18 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-24 16:20:07.834020",
-  "name": "Meeting Started",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
   "style": "",
-  "workflow_state_name": "Meeting Started"
+  "workflow_state_name": "Meeting End"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-02-14 12:30:45.106702",
-  "name": "Meeting End",
+  "modified": "2025-01-24 16:20:07.834020",
+  "name": "Meeting Started",
   "style": "",
-  "workflow_state_name": "Meeting End"
+  "workflow_state_name": "Meeting Started"
  }
 ]

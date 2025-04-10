@@ -222,4 +222,9 @@ fixtures = [
         "dt": "Workspace",
         "filters": [["title", "in", ["Meeting Management"]]]
     },
+    {
+    "dt": "Custom DocPerm",
+    "filters": [["role", "in", ["Meeting User", "Pre Meeting User", "Meeting Manager", "Content Writer"]]]
+}
+
 ]   
