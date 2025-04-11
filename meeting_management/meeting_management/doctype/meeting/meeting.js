@@ -203,13 +203,19 @@ frappe.ui.form.on('Meeting', {
                 }
             }
         };
-        frm.fields_dict["meeting_company_representative"].grid.get_field("employee").get_query = function () {
-            return {
-                filters: {
-                    status: "Active"
-                }
-            };
+        frm.fields_dict["meeting_company_representative"].grid.get_field("participate").get_query = function (doc, cdt, cdn) {
+            let row = locals[cdt][cdn];
+            
+            if (row.participate_type === "Employee") {
+                return {
+                    filters: {
+                        status: "Active"
+                    }
+                };
+            }
+            return {};
         };
+
 
         if (frm.doc.workflow_state == "Meeting Rescheduled") {
 
@@ -313,25 +319,6 @@ frappe.ui.form.on('Meeting', {
         }
     },
     meeting_arranged_by: function (frm) {
-        if (frm.doc.__islocal) {
-            frappe.db.get_value("Employee", { "user_id": frm.doc.meeting_arranged_by }, ["name"], function (value) {
-                if (value && value.name) {
-                    let row_exists = false;
-                    $.each(frm.doc.meeting_company_representative || [], function (i, row) {
-                        if (row.employee === value.name) {
-                            row_exists = true;
-                            return false;
-                        }
-                    });
-
-                    if (!row_exists) {
-                        let row = frm.add_child("meeting_company_representative");
-                        frappe.model.set_value(row.doctype, row.name, 'employee', value.name);
-                        frm.refresh_field('meeting_company_representative');
-                    }
-                }
-            });
-        }
         if (frm.doc.meeting_arranged_by) {
             frappe.call({
                 method: "frappe.client.get_value",
@@ -484,4 +471,28 @@ frappe.ui.form.on('Meeting Actionable', {
     }
 
 
+});
+
+
+
+frappe.ui.form.on('Meeting Company Representative', {
+    participate_type: function (frm, cdt, cdn) {
+        frappe.model.set_value(cdt, cdn, 'participate', '');
+    },
+
+    participate: function (frm, cdt, cdn) {
+        let row = locals[cdt][cdn];
+
+        if (!row.participate_type || !row.participate) return;
+
+        if (row.participate_type === "Employee") {
+            frappe.db.get_doc('Employee', row.participate).then(doc => {
+                frappe.model.set_value(cdt, cdn, 'participate_name', doc.employee_name || '');
+            });
+        } else if (row.participate_type === "Meeting Participant") {
+            frappe.db.get_doc('Meeting Participant', row.participate).then(doc => {
+                frappe.model.set_value(cdt, cdn, 'participate_name', doc.participate_name || '');
+            });
+        }
+    }
 });

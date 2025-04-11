@@ -5,39 +5,37 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "employee",
-  "employee_name",
-  "emp_user_id"
+  "participate_type",
+  "participate",
+  "participate_name"
  ],
  "fields": [
   {
-   "fieldname": "employee",
-   "fieldtype": "Link",
+   "fieldname": "participate_type",
+   "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Employee",
-   "options": "Employee",
-   "reqd": 1
+   "label": "Participate Type",
+   "options": "\nEmployee\nMeeting Participant"
   },
   {
-   "fetch_from": "employee.employee_name",
-   "fieldname": "employee_name",
+   "fieldname": "participate_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Employee Name",
+   "label": "Participate Name",
    "read_only": 1
   },
   {
-   "fetch_from": "employee.user_id",
-   "fieldname": "emp_user_id",
-   "fieldtype": "Data",
+   "fieldname": "participate",
+   "fieldtype": "Dynamic Link",
    "in_list_view": 1,
-   "label": "Emp User ID",
-   "read_only": 1
+   "label": "Participate",
+   "options": "participate_type"
   }
  ],
+ "grid_page_length": 50,
  "istable": 1,
  "links": [],
- "modified": "2023-02-01 10:51:38.559825",
+ "modified": "2025-04-11 12:27:15.707613",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Company Representative",

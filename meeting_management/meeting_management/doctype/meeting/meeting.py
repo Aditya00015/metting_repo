@@ -147,11 +147,11 @@ class Meeting(Document):
                 ),
                 "{{ discussion }}": self.discussion or "",
                 "{{ organisation }}": self.organisation or self.contact or "",
-                "{{ representative.employee_name }}": get_representative_names(
-                    self.meeting_company_representative, "employee_name"
+                "{{ representative.participate_name }}": get_representative_names(
+                    self.meeting_company_representative, "participate_name"
                 ),
-                "{{ representative.contact }}": get_representative_names(
-                    self.meeting_party_representative, "contact"
+                "{{ representative.full_name }}": get_representative_names(
+                    self.meeting_party_representative, "full_name"
                 ),
             }
 
@@ -171,6 +171,8 @@ class Meeting(Document):
         except Exception as e:
             frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
             frappe.throw("An error occurred while setting the email content.")
+    
+    
 
     def update_meeting_schedule(self):
         if self.meeting_schedule:
@@ -573,13 +575,13 @@ def send_mail(docname, email_template):
     )
 
     email_content = email_content.replace(
-        "{{ representative.employee_name }}",
-        get_representative_names(doc.meeting_company_representative, "employee_name"),
+        "{{ representative.participate_name }}",
+        get_representative_names(doc.meeting_company_representative, "participate_name"),
     )
 
     email_content = email_content.replace(
-        "{{ representative.contact }}",
-        get_representative_names(doc.meeting_party_representative, "contact"),
+        "{{ representative.full_name }}",
+        get_representative_names(doc.meeting_party_representative, "full_name"),
     )
 
     # Remove any remaining placeholders
