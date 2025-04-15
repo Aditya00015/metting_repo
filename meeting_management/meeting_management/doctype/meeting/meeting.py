@@ -42,13 +42,12 @@ from frappe.desk.form.load import get_attachments
 class Meeting(Document):
 
     def validate(self):
+        self.set_meeting_company_participate_names()
         self.add_date()
         self.check_meeting_date()
         self.set_email_content()
         self.update_meetingid_agenda()
         self.check_content_writer()
-        
-
 
     def on_update(self):
         """Ensure attachments are copied only after the document is fully inserted."""
@@ -56,6 +55,15 @@ class Meeting(Document):
             self.copy_attachments()
             self.update_meeting_schedule()
 
+    def set_meeting_company_participate_names(self):
+        for row in self.meeting_company_representative:
+            if row.participate:
+                if row.participate_type == "Employee":
+                    employee = frappe.get_doc("Employee", row.participate)
+                    row.participate_name = employee.employee_name
+                elif row.participate_type == "Meeting Participant":
+                    participant = frappe.get_doc("Meeting Participant", row.participate)
+                    row.participate_name = participant.participate_name
 
     def copy_attachments(self):
         """Fetch and attach files from Meeting Schedule to Meeting without duplication"""
@@ -67,23 +75,22 @@ class Meeting(Document):
             filters={"attached_to_doctype": "Meeting", "attached_to_name": self.name},
             fields=["file_url"],
         )
-        existing_file_urls = {file["file_url"] for file in existing_files}  
+        existing_file_urls = {file["file_url"] for file in existing_files}
 
         attachments = get_attachments("Meeting Schedule", self.meeting_schedule)
 
         for attachment in attachments:
-            if attachment.file_url not in existing_file_urls:  
+            if attachment.file_url not in existing_file_urls:
                 new_file = frappe.get_doc(
                     {
                         "doctype": "File",
                         "file_url": attachment.file_url,
                         "file_name": attachment.file_name,
                         "attached_to_doctype": "Meeting",
-                        "attached_to_name": self.name,  
+                        "attached_to_name": self.name,
                     }
                 )
                 new_file.insert(ignore_permissions=True)
-
 
     def update_meetingid_agenda(self):
         if self.meeting_id:
@@ -125,7 +132,7 @@ class Meeting(Document):
         """Fetches email template and replaces placeholders with actual values."""
         if not self.email_template:
             return
-        
+
         try:
             template = frappe.get_doc("Email Template", self.email_template)
             email_content = template.response or ""
@@ -143,7 +150,8 @@ class Meeting(Document):
                 "{{ contact_person }}": self.contact_person or "",
                 "{{ address_display }}": (
                     get_address_message(self.meeting_address)
-                    if self.meeting_address else "No address details available."
+                    if self.meeting_address
+                    else "No address details available."
                 ),
                 "{{ discussion }}": self.discussion or "",
                 "{{ organisation }}": self.organisation or self.contact or "",
@@ -171,8 +179,6 @@ class Meeting(Document):
         except Exception as e:
             frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
             frappe.throw("An error occurred while setting the email content.")
-    
-    
 
     def update_meeting_schedule(self):
         if self.meeting_schedule:
@@ -576,7 +582,9 @@ def send_mail(docname, email_template):
 
     email_content = email_content.replace(
         "{{ representative.participate_name }}",
-        get_representative_names(doc.meeting_company_representative, "participate_name"),
+        get_representative_names(
+            doc.meeting_company_representative, "participate_name"
+        ),
     )
 
     email_content = email_content.replace(
