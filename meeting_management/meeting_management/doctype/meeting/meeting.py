@@ -48,12 +48,21 @@ class Meeting(Document):
         self.set_email_content()
         self.update_meetingid_agenda()
         self.check_content_writer()
+        self.set_employee_from_meeting_arranger()
 
     def on_update(self):
         """Ensure attachments are copied only after the document is fully inserted."""
         if self.meeting_schedule:
             self.copy_attachments()
             self.update_meeting_schedule()
+    
+    def set_employee_from_meeting_arranger(self):
+        if self.meeting_arranged_by:
+            meeting_arranged_by = frappe.get_value(
+                "Employee", {"user_id": self.meeting_arranged_by }, ["name"]
+            )
+            self.employee = meeting_arranged_by
+            
 
     def set_meeting_company_participate_names(self):
         for row in self.meeting_company_representative:
