@@ -2,23 +2,17 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Pre Meeting", {
-    onload: function (frm) {
-
-        frm.set_query('state', function () {
-            return {
-                filters: {
-                    'country': frm.doc.country
+    onload: function(frm) {
+                if (!frm.doc.__islocal && !frm._discussion_synced) {
+                    frappe.call({
+                        method: 'meeting_management.meeting_management.doctype.pre_meeting.pre_meeting.sync_meeting_discussion',
+                        args: { docname: frm.doc.name },
+                        callback: function() {
+                            frm._discussion_synced = true;
+                            frm.reload_doc();
+                        }
+                    });
                 }
-            };
-        });
-
-        frm.set_query('district', function () {
-            return {
-                filters: {
-                    'state': frm.doc.state
-                }
-            };
-        });
     },
     meeting_address: function (frm) {
         if (frm.doc.meeting_address) {

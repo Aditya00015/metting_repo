@@ -33,7 +33,7 @@ from frappe.email.smtp import SMTPServer
 import smtplib
 from datetime import datetime
 import datetime
-from frappe.utils import get_datetime, nowdate
+from frappe.utils import get_datetime, nowdate , nowtime
 from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.desk.form.load import get_attachments
