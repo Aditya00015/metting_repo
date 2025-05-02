@@ -11,9 +11,9 @@ from frappe.contacts.address_and_contact import (
 
 class MeetingParticipant(Document):
     def onload(self):
-        customer = frappe.db.get_value("Customer", {"lead_name": self.name})
-        self.get("__onload").is_customer = customer
         load_address_and_contact(self)
+        # customer = frappe.db.get_value("Customer", {"lead_name": self.name})
+        # self.get("__onload").is_customer = customer
         # self.set_onload("linked_prospects", self.get_linked_prospects())
 
     def after_insert(self):

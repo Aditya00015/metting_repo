@@ -56,4 +56,47 @@ class PreMeeting(Document):
                     agenda.date = meeting_date
 
 
-    
+
+
+@frappe.whitelist()
+def sync_meeting_discussion(docname):
+    # Get shared users
+    shared_users = frappe.get_all(
+        "DocShare",
+        filters={"share_doctype": "Pre Meeting", "share_name": docname},
+        pluck="user"
+    )
+
+    # Get full names
+    shared_user_names = []
+    for user in shared_users:
+        user_doc = frappe.get_doc("User", user)
+        full_name = user_doc.full_name or f"{user_doc.first_name or ''} {user_doc.last_name or ''}".strip() or user
+        shared_user_names.append(full_name)
+
+    # Get PreMeeting document
+    doc = frappe.get_doc("Pre Meeting", docname)
+
+    for row in doc.meeting_agendas:
+        # Build a map of existing user notes
+        existing_lines = (row.discussion or "").split('\n')
+        user_note_map = {}
+
+        for line in existing_lines:
+            if ":-" in line:
+                user, _, text = line.partition(":-")
+                user = user.strip()
+                text = text.strip()
+                user_note_map[user] = text
+
+        # Build new discussion content for only current shared users
+        new_lines = []
+        for user in shared_user_names:
+            comment = user_note_map.get(user, "")
+            new_lines.append(f"{user} :-{(' ' + comment) if comment else ''}")
+
+        # Update row and save directly
+        row.db_set("discussion", '\n'.join(new_lines), update_modified=False)
+        
+    frappe.db.commit()
+    return "Discussion synced"
