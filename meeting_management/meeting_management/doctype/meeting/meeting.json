@@ -238,7 +238,8 @@
    "allow_on_submit": 1,
    "fieldname": "discussion",
    "fieldtype": "Text Editor",
-   "label": "Discussion"
+   "label": "Discussion",
+   "read_only": 1
   },
   {
    "fieldname": "actionable",
@@ -499,7 +500,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-04-10 11:35:32.005850",
+ "modified": "2025-05-02 11:53:25.472122",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
