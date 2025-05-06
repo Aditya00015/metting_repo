@@ -39,6 +39,13 @@ class MeetingSchedule(Document):
     def validate(self):
         self.update_date_on_agenda()
         self.set_send_invitation_message()
+        self.remove_spaces_from_Reference()
+        
+
+
+    def remove_spaces_from_Reference(self):
+        if self.reference_name:
+            self.reference_name = self.reference_name.strip()
         
 
     def on_update(self):
@@ -340,7 +347,7 @@ def add_meeting_agendas(meeting_id, source_name):
             )
     meeting.meeting_from = meeting_schedule.scheduled_from
     meeting.meeting_to = meeting_schedule.scheduled_to
-    meeting.workflow_state = "Meeting Started"
+    meeting.workflow_state = "Start Meeting"
     meeting.meeting_schedule = source_name
     meeting.meeting_agenda = meeting_schedule.meeting_schedule_agenda
 
@@ -438,6 +445,48 @@ def make_reschedule_meeting(source_name, target_doc=None):
     )
 
     return doclist
+
+
+
+@frappe.whitelist()
+def process_reschedule(meeting, next_contact_by, next_contact_date):
+    # Update original Meeting doc
+    doc = frappe.get_doc("Meeting", meeting)
+    doc.contact_by = next_contact_by
+    doc.contact_date = next_contact_date
+    doc.save()
+
+    # Create Meeting Schedule entry
+    schedule = frappe.new_doc("Meeting Schedule")
+    schedule.meeting_id = doc.name
+    schedule.meeting_schedule_agenda = doc.meeting_agenda
+    schedule.party_type = doc.party_type
+    schedule.party = doc.party
+    schedule.contact_person_name = doc.contact
+    schedule.contact = doc.contact_person
+    schedule.email_id = doc.email_id
+    schedule.meeting_location = doc.meeting_location
+    schedule.organisation = doc.organisation
+    schedule.country = doc.country
+    schedule.state = doc.state
+    schedule.district = doc.district
+    schedule.meeting_address = doc.meeting_address
+    schedule.meeting_details = doc.meeting_details
+    schedule.meeting_arranged_by = next_contact_by
+    schedule.scheduled_from = next_contact_date
+    schedule.scheduled_to = next_contact_date
+
+    # Map agendas (if applicable)
+    for agenda in doc.get("actionables"):
+        schedule.append("meeting_agendas", {
+            "meeting_agenda": agenda.meeting_agenda,
+            "date": agenda.date
+        })
+
+    schedule.save()
+    frappe.db.commit()
+    return schedule.name
+
 
 @frappe.whitelist()
 def agenda_to_meeting(source_name, meeting_agenda, target_doc=None):

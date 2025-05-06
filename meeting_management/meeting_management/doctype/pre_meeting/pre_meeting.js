@@ -61,6 +61,11 @@ frappe.ui.form.on("Pre Meeting", {
         frm.trigger("meeting_address");
 
         frm.fields_dict.contact.get_query = function (doc) {
+
+            if (!frm.doc.party_type || !frm.doc.party) {
+                return;
+            }
+
             return {
                 query: 'frappe.contacts.doctype.contact.contact.contact_query',
                 filters: {
@@ -79,6 +84,28 @@ frappe.ui.form.on("Pre Meeting", {
                 }
             }
         };
+    },
+    meeting_from(frm) {
+    
+        let now = frappe.datetime.now_datetime();
+
+        if (frm.doc.meeting_from && frm.doc.meeting_from < now) {
+            frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
+            frm.set_value('meeting_from', null);
+        }
+    },
+
+    meeting_to(frm) {
+        let now = frappe.datetime.now_datetime();
+        if (frm.doc.meeting_to && frm.doc.meeting_to < now) {
+            frappe.msgprint(__('Meeting To DateTime cannot be in the past'));
+            frm.set_value('meeting_to', null);
+        }
+
+        if (frm.doc.meeting_to && frm.doc.meeting_from && frm.doc.meeting_to <= frm.doc.meeting_from) {
+            frappe.msgprint(__('Meeting To DateTime must be after Meeting From DateTime'));
+            frm.set_value('meeting_to', null);
+        }
     },
 
 });

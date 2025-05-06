@@ -4,14 +4,19 @@
 import frappe
 from frappe import msgprint, db, _
 from frappe.model.document import Document
-from frappe.utils import get_datetime, nowdate
+from frappe.utils import get_datetime, nowdate , now_datetime
 from frappe.desk.form.load import get_attachments
 
 
 class PreMeeting(Document):
     def validate(self):
         self.add_date()
-        self.check_meeting_date()
+        # self.check_meeting_date()
+        self.remove_spaces_from_Reference()
+
+    def remove_spaces_from_Reference(self):
+        if self.reference_name:
+            self.reference_name = self.reference_name.strip()
 
     def after_insert(self):
         """Ensure attachments are copied only after the document is fully inserted."""
@@ -37,10 +42,24 @@ class PreMeeting(Document):
             )
             new_file.insert(ignore_permissions=True)
 
+
     def check_meeting_date(self):
+        current_datetime = now_datetime()
+
         if self.meeting_from and self.meeting_to:
-            if self.meeting_from > self.meeting_to:
-                frappe.throw(_("Meeting To Date must be after Meeting From Date"))
+            meeting_from = get_datetime(self.meeting_from)
+            meeting_to = get_datetime(self.meeting_to)
+
+            # Check chronological order
+            if meeting_from >= meeting_to:
+                frappe.throw(_("Meeting To DateTime must be after Meeting From DateTime"))
+
+            # Check for past dates
+            if meeting_from < current_datetime:
+                frappe.throw(_("Meeting From DateTime cannot be in the past"))
+
+            if meeting_to < current_datetime:
+                frappe.throw(_("Meeting To DateTime cannot be in the past"))
 
     def add_date(self):
         """Automatically update Meeting Agendas with the extracted date from meeting_from."""
