@@ -231,6 +231,8 @@ frappe.ui.form.on('Meeting', {
             frm.set_df_property("mom_details_section", 'hidden', 0)
             frm.set_df_property("contact_by", "reqd", 1);
             frm.set_df_property("contact_date", "reqd", 1);
+            frm.set_df_property("next_meeting_from", "reqd", 1);
+            frm.set_df_property("next_meeting_to", "reqd", 1);
 
         }
         if (frm.doc.workflow_state !== "Start Meeting") {
@@ -241,25 +243,66 @@ frappe.ui.form.on('Meeting', {
 
 
     meeting_from(frm) {
-    
         let now = frappe.datetime.now_datetime();
-
-        if (frm.doc.meeting_from && frm.doc.meeting_from < now) {
-            frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
-            frm.set_value('meeting_from', null);
+        let now_date = new Date().setHours(0, 0, 0, 0); // today's date
+    
+        if (frm.doc.meeting_from) {
+            let from_datetime = new Date(frm.doc.meeting_from);
+            let from_date = new Date(from_datetime).setHours(0, 0, 0, 0);
+    
+            if (frm.doc.meeting_from < now) {
+                frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
+                frm.set_value('meeting_from', null);
+                return;
+            }
+    
+            if (from_date > now_date) {
+                frappe.msgprint(__('Meeting From Date cannot be in the future'));
+                frm.set_value('meeting_from', null);
+                return;
+            }
+    
+            if (frm.doc.meeting_to) {
+                let to_date = new Date(frm.doc.meeting_to).setHours(0, 0, 0, 0);
+                if (from_date !== to_date) {
+                    frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
+                    frm.set_value('meeting_from', null);
+                }
+            }
         }
     },
+    
 
     meeting_to(frm) {
         let now = frappe.datetime.now_datetime();
-        if (frm.doc.meeting_to && frm.doc.meeting_to < now) {
-            frappe.msgprint(__('Meeting To DateTime cannot be in the past'));
-            frm.set_value('meeting_to', null);
-        }
-
-        if (frm.doc.meeting_to && frm.doc.meeting_from && frm.doc.meeting_to <= frm.doc.meeting_from) {
-            frappe.msgprint(__('Meeting To DateTime must be after Meeting From DateTime'));
-            frm.set_value('meeting_to', null);
+    
+        if (frm.doc.meeting_to) {
+            let to_datetime = new Date(frm.doc.meeting_to);
+            let now_datetime = new Date(now);
+            let to_date = new Date(to_datetime).setHours(0, 0, 0, 0);
+    
+            // Cannot be in the past
+            if (to_datetime < now_datetime) {
+                frappe.msgprint(__('Meeting To DateTime cannot be in the past'));
+                frm.set_value('meeting_to', null);
+                return;
+            }
+    
+            if (frm.doc.meeting_from) {
+                let from_datetime = new Date(frm.doc.meeting_from);
+                let from_date = new Date(from_datetime).setHours(0, 0, 0, 0);
+    
+                if (to_datetime <= from_datetime) {
+                    frappe.msgprint(__('Meeting To DateTime must be after Meeting From DateTime'));
+                    frm.set_value('meeting_to', null);
+                    return;
+                }
+    
+                if (from_date !== to_date) {
+                    frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
+                    frm.set_value('meeting_to', null);
+                }
+            }
         }
     },
 

@@ -100,11 +100,11 @@ class MeetingSchedule(Document):
         if self.meeting_arranged_by:
             full_name = frappe.db.get_value("User", self.meeting_arranged_by, "full_name")
             if full_name:
-                message += f"<p>Thanks & Regards,</p><p>{full_name}</p>"
+                message += f"<p>Thanks and Regards,</p><p>{full_name}</p>"
             else:
-                message += f"<p>Thanks & Regards,</p><p>{sign}</p>"
+                message += f"<p>Thanks and Regards,</p><p>{sign}</p>"
         else:
-            message += f"<p>Thanks & Regards,</p><p>{sign}</p>"
+            message += f"<p>Thanks and Regards,</p><p>{sign}</p>"
 
         self.invitation_message = message
         

@@ -236,15 +236,6 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "remove",
-  "modified": "2024-07-31 13:04:17.704049",
-  "name": "Rejected",
-  "style": "Danger",
-  "workflow_state_name": "Rejected"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "",
   "modified": "2024-12-25 14:51:56.437192",
   "name": "Cancelled",
@@ -272,11 +263,11 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-12-25 14:51:29.405173",
-  "name": "Approval Pending",
-  "style": "",
-  "workflow_state_name": "Approval Pending"
+  "icon": "remove",
+  "modified": "2024-07-31 13:04:17.704049",
+  "name": "Rejected",
+  "style": "Danger",
+  "workflow_state_name": "Rejected"
  },
  {
   "docstatus": 0,
@@ -299,20 +290,29 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-05-06 14:48:09.999220",
-  "name": "Start Meeting",
-  "style": "",
-  "workflow_state_name": "Start Meeting"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "ok-sign",
   "modified": "2024-07-31 13:04:17.700646",
   "name": "Approved",
   "style": "Success",
   "workflow_state_name": "Approved"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-12-25 14:51:29.405173",
+  "name": "Approval Pending",
+  "style": "",
+  "workflow_state_name": "Approval Pending"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-05-06 14:48:09.999220",
+  "name": "Start Meeting",
+  "style": "",
+  "workflow_state_name": "Start Meeting"
  },
  {
   "docstatus": 0,

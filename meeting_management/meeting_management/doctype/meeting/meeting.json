@@ -66,6 +66,8 @@
   "meeting_schedule",
   "col_brk1",
   "contact_date",
+  "next_meeting_from",
+  "next_meeting_to",
   "expenses_tab",
   "expenses",
   "expense_done_by",
@@ -249,10 +251,10 @@
   },
   {
    "allow_on_submit": 1,
+   "depends_on": "eval:doc.workflow_state != \"Start Meeting\";",
    "fieldname": "discussion",
    "fieldtype": "Text Editor",
-   "label": "Discussion",
-   "read_only": 1
+   "label": "Discussion"
   },
   {
    "fieldname": "actionable",
@@ -507,13 +509,23 @@
    "label": "Employee",
    "options": "Employee",
    "read_only": 1
+  },
+  {
+   "fieldname": "next_meeting_from",
+   "fieldtype": "Time",
+   "label": "Next Meeting From"
+  },
+  {
+   "fieldname": "next_meeting_to",
+   "fieldtype": "Time",
+   "label": "Next Meeting To"
   }
  ],
  "grid_page_length": 50,
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-06 18:15:33.135400",
+ "modified": "2025-05-07 14:42:19.790950",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
