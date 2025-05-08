@@ -1,13 +1,6 @@
 // Copyright (c) 2023, FinByz Tech Pvt. Ltd. and contributors
 // For license information, please see license.txt
-// this.frm.add_fetch('contact', 'email_id', 'email_id');
 
-cur_frm.set_query("contact", function () {
-	return {
-		query: "frappe.contacts.doctype.contact.contact.contact_query",
-		filters: { link_doctype: cur_frm.doc.party_type, link_name: cur_frm.doc.party }
-	};
-});
 
 frappe.ui.form.on('Meeting Schedule', {
 	refresh: function (frm) {
@@ -22,32 +15,80 @@ frappe.ui.form.on('Meeting Schedule', {
 			})
 		}
 		if (frm.doc.workflow_state === "Scheduled") {
-			if (frm.doc.meeting_id) {
-				frm.add_custom_button(__("Start Meeting"), function () {
-					frappe.call({
-						method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.add_meeting_agendas",
-						args: {
-							meeting_id: frm.doc.meeting_id,
-							source_name: frm.doc.name
-						},
-						callback: function (r) {
-							if (!r.exc) {
-								frappe.set_route("Form", "Meeting", frm.doc.meeting_id);
+			frm.add_custom_button(__("Start Meeting"), function () {
+				const now = frappe.datetime.now_datetime();
+				const scheduled_from = frm.doc.scheduled_from;
+				const scheduled_to = frm.doc.scheduled_to;
+		
+				const proceed = () => {
+					if (frm.doc.meeting_id) {
+						frappe.call({
+							method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.add_meeting_agendas",
+							args: {
+								meeting_id: frm.doc.meeting_id,
+								source_name: frm.doc.name
+							},
+							callback: function (r) {
+								if (!r.exc) {
+									frappe.set_route("Form", "Meeting", frm.doc.meeting_id);
+								}
 							}
+						});
+					} else {
+						frappe.model.open_mapped_doc({
+							method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
+							frm: frm
+						});
+					}
+				};
+		
+				if (!scheduled_from || !scheduled_to) {
+					frappe.msgprint(__('Please set both Scheduled From and Scheduled To.'));
+					frm.scroll_to_field("scheduled_from");
+					return;
+				}
+		
+				if (now < scheduled_from) {
+					// ❌ Too early – must change schedule
+					frappe.msgprint(__('Scheduled time is in the future. Please update the Scheduled From and To to start the meeting now.'));
+					frm.scroll_to_field("scheduled_from");
+					return;
+				}
+		
+				if (now > scheduled_to) {
+					// ✅ Too late – ask for confirmation
+					frappe.confirm(
+						__("This meeting is past its scheduled time. Do you still want to start it?"),
+						function () {
+							proceed();
+						},
+						function () {
+							frappe.msgprint(__('Please update the Scheduled From and To date-time.'));
+							frm.scroll_to_field("scheduled_from");
 						}
-					});
-				});
-
-
-			} else {
-				frm.add_custom_button(__("Start Meeting"), function () {
-					frappe.model.open_mapped_doc({
-						method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_meeting",
-						frm: frm
-					});
-				});
-			}
+					);
+				} else {
+					// ✅ On time – proceed
+					proceed();
+				}
+			});
 		}
+		
+		
+
+		frm.set_query("contact", function() {
+            if (!frm.doc.party_type || !frm.doc.party) {
+                return;
+            }
+
+            return {
+                query: "frappe.contacts.doctype.contact.contact.contact_query",
+                filters: {
+                    link_doctype: frm.doc.party_type,
+                    link_name: frm.doc.party
+                }
+            };
+        });
 
 
 		frm.fields_dict.meeting_address.get_query = function (doc) {
@@ -60,6 +101,12 @@ frappe.ui.form.on('Meeting Schedule', {
 			}
 		};
 		frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
+			
+			if (!frm.doc.party_type || !frm.doc.party) {
+                return;
+            }
+	
+
 			return {
 				query: 'frappe.contacts.doctype.contact.contact.contact_query',
 				filters: {
@@ -68,29 +115,23 @@ frappe.ui.form.on('Meeting Schedule', {
 				}
 			}
 		}
-	},
-	onload: function (frm) {
-		if (frm.is_new()) {
-			if (frm.doc.scheduled_from && frm.doc.scheduled_to) {
-				frappe.msgprint("Please add a scheduled From & To Time ")
-			}
-		}
-		frm.set_query('state', function () {
-			return {
-				filters: {
-					'country': frm.doc.country
-				}
-			};
-		});
 
-		frm.set_query('district', function () {
-			return {
-				filters: {
-					'state': frm.doc.state
-				}
-			};
-		});
+		
 	},
+	// onload: function (frm) {
+	// 	if (frm.doc.scheduled_from && frm.doc.scheduled_to) {
+	// 		const from = frappe.datetime.str_to_obj(frm.doc.scheduled_from);
+	// 		const to = frappe.datetime.str_to_obj(frm.doc.scheduled_to);
+	
+	// 		const fromTimeIsMidnight = from.getHours() === 0 && from.getMinutes() === 0 && from.getSeconds() === 0;
+	// 		const toTimeIsMidnight = to.getHours() === 0 && to.getMinutes() === 0 && to.getSeconds() === 0;
+	
+	// 		if (fromTimeIsMidnight || toTimeIsMidnight) {
+	// 			frappe.msgprint("Please specify both Scheduled From & To Time");
+	// 		}
+	// 	}
+	// },
+	
 	after_workflow_action: function (frm) {
 		if (frm.doc.workflow_state === "Meeting Rescheduled") {
 			frm.set_value("scheduled_from", "")
@@ -140,11 +181,53 @@ frappe.ui.form.on('Meeting Schedule', {
 	},
 
 
+	
 	scheduled_from(frm) {
-		if (frm.doc.scheduled_from && !frm.doc.scheduled_to) {
-			frm.set_value('scheduled_to', frappe.datetime.get_datetime_as_string(frappe.datetime.str_to_obj(frm.doc.scheduled_from).setHours(frappe.datetime.str_to_obj(frm.doc.scheduled_from).getHours() + 1)))
+    
+        let now = frappe.datetime.now_datetime();
+
+        if (frm.doc.scheduled_from && frm.doc.scheduled_from < now) {
+            frappe.msgprint(__('Schedule From DateTime cannot be in the past'));
+            frm.set_value('scheduled_from', null);
+        }
+
+		if (frm.doc.scheduled_to && frm.doc.scheduled_from) {
+			const from_date = new Date(frm.doc.scheduled_from).toDateString();
+			const to_date = new Date(frm.doc.scheduled_to).toDateString();
+
+			console.log("from_date", from_date);
+			console.log("to_date", to_date);
+	
+			if (from_date !== to_date) {
+				frappe.msgprint(__('Scheduled From and Scheduled To must be on the same date'));
+				frm.set_value('scheduled_from', null);
+			}
 		}
-	},
+    },
+
+    scheduled_to(frm) {
+        let now = frappe.datetime.now_datetime();
+        if (frm.doc.scheduled_to && frm.doc.scheduled_to < now) {
+            frappe.msgprint(__('Schedule To DateTime cannot be in the past'));
+            frm.set_value('scheduled_to', null);
+        }
+
+        if (frm.doc.scheduled_to && frm.doc.scheduled_from) {
+			if (frm.doc.scheduled_to <= frm.doc.scheduled_from) {
+				frappe.msgprint(__('Schedule To DateTime must be after Schedule From DateTime'));
+				frm.set_value('scheduled_to', null);
+				return;
+			}
+
+			const from_date = new Date(frm.doc.scheduled_from).toDateString();
+			const to_date = new Date(frm.doc.scheduled_to).toDateString();
+			
+			if (from_date !== to_date) {
+				frappe.msgprint(__('Scheduled From and Scheduled To must be on the same date'));
+				frm.set_value('scheduled_to', null);
+			}
+		}
+    },
 	validate: function (frm) {
 		frm.trigger("set_link_documents");
 	},
@@ -212,6 +295,12 @@ frappe.ui.form.on('Meeting Schedule', {
 		if (frm.is_dirty()) {
 			frappe.throw("Please save the current document before proceeding.");
 		} else {
+			if (!frm.doc.email_id) {
+				frappe.msgprint("Please update the contact's Email ID and reselect the contact to fetch it.");
+				frm.scroll_to_field("contact");
+				return;
+			}
+			
 			// Show the email account selection dialog
 			frappe.call({
 				method: 'frappe.client.get_list',

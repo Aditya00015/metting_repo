@@ -2,6 +2,116 @@
  {
   "docstatus": 0,
   "doctype": "Workflow",
+  "document_type": "Employee Tax Exemption Declaration",
+  "is_active": 1,
+  "modified": "2024-12-03 14:44:57.356149",
+  "name": "declaration Approve",
+  "override_status": 0,
+  "send_email_alert": 0,
+  "states": [
+   {
+    "allow_edit": "All",
+    "avoid_status_override": 0,
+    "doc_status": "1",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "declaration Approve",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Pending",
+    "update_field": "custom_status",
+    "update_value": "Pending",
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "All",
+    "avoid_status_override": 0,
+    "doc_status": "1",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "declaration Approve",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Approved",
+    "update_field": "custom_status",
+    "update_value": "Approved",
+    "workflow_builder_id": null
+   },
+   {
+    "allow_edit": "All",
+    "avoid_status_override": 0,
+    "doc_status": "2",
+    "is_optional_state": 0,
+    "message": null,
+    "next_action_email_template": null,
+    "parent": "declaration Approve",
+    "parentfield": "states",
+    "parenttype": "Workflow",
+    "state": "Cancelled",
+    "update_field": null,
+    "update_value": null,
+    "workflow_builder_id": null
+   }
+  ],
+  "transitions": [
+   {
+    "action": "Approve",
+    "allow_self_approval": 1,
+    "allowed": "All",
+    "condition": null,
+    "next_state": "Approved",
+    "parent": "declaration Approve",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Pending",
+    "workflow_builder_id": null
+   },
+   {
+    "action": "Cancel",
+    "allow_self_approval": 1,
+    "allowed": "All",
+    "condition": null,
+    "next_state": "Cancelled",
+    "parent": "declaration Approve",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Approved",
+    "workflow_builder_id": null
+   },
+   {
+    "action": "Pending",
+    "allow_self_approval": 1,
+    "allowed": "All",
+    "condition": null,
+    "next_state": "Pending",
+    "parent": "declaration Approve",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Approved",
+    "workflow_builder_id": null
+   },
+   {
+    "action": "Approve",
+    "allow_self_approval": 1,
+    "allowed": "All",
+    "condition": null,
+    "next_state": "Approved",
+    "parent": "declaration Approve",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Approved",
+    "workflow_builder_id": null
+   }
+  ],
+  "workflow_data": null,
+  "workflow_name": "declaration Approve",
+  "workflow_state_field": "workflow_state"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow",
   "document_type": "KYC Verification",
   "is_active": 0,
   "modified": "2025-03-03 18:40:23.728712",
@@ -50,13 +160,13 @@
   "doctype": "Workflow",
   "document_type": "Meeting",
   "is_active": 1,
-  "modified": "2025-02-14 12:33:20.008872",
+  "modified": "2025-05-07 16:52:04.894870",
   "name": "Meeting Approval",
   "override_status": 0,
   "send_email_alert": 0,
   "states": [
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting User",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -65,13 +175,13 @@
     "parent": "Meeting Approval",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Meeting Started",
+    "state": "Start Meeting",
     "update_field": null,
     "update_value": null,
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting User",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -86,7 +196,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -101,7 +211,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -116,7 +226,7 @@
     "workflow_builder_id": "5"
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting Manager",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -131,7 +241,7 @@
     "workflow_builder_id": "6"
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting User",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -150,19 +260,19 @@
    {
     "action": "Meeting End",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
     "next_state": "Meeting End",
     "parent": "Meeting Approval",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Meeting Started",
+    "state": "Start Meeting",
     "workflow_builder_id": null
    },
    {
     "action": "Send For Approval",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
     "next_state": "Approval Pending",
     "parent": "Meeting Approval",
@@ -174,7 +284,7 @@
    {
     "action": "Approve",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting Manager",
     "condition": null,
     "next_state": "Approved",
     "parent": "Meeting Approval",
@@ -186,7 +296,7 @@
    {
     "action": "Reject",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting Manager",
     "condition": null,
     "next_state": "Rejected",
     "parent": "Meeting Approval",
@@ -198,7 +308,7 @@
    {
     "action": "Send For Approval",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
     "next_state": "Approval Pending",
     "parent": "Meeting Approval",
@@ -210,7 +320,7 @@
    {
     "action": "Meeting Rescheduled",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
     "next_state": "Meeting Rescheduled",
     "parent": "Meeting Approval",
@@ -220,11 +330,11 @@
     "workflow_builder_id": null
    },
    {
-    "action": "Meeting Started",
+    "action": "Start Meeting",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
-    "next_state": "Meeting Started",
+    "next_state": "Start Meeting",
     "parent": "Meeting Approval",
     "parentfield": "transitions",
     "parenttype": "Workflow",
@@ -995,13 +1105,13 @@
   "doctype": "Workflow",
   "document_type": "Meeting Schedule",
   "is_active": 1,
-  "modified": "2025-04-01 12:50:09.089099",
+  "modified": "2025-05-07 16:39:24.682494",
   "name": "Meeting Schedule",
   "override_status": 0,
   "send_email_alert": 0,
   "states": [
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting User",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -1016,7 +1126,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting User",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -1025,13 +1135,13 @@
     "parent": "Meeting Schedule",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Meeting Started",
+    "state": "Start Meeting",
     "update_field": null,
     "update_value": null,
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting User",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -1046,7 +1156,7 @@
     "workflow_builder_id": null
    },
    {
-    "allow_edit": "Desk User",
+    "allow_edit": "Meeting User",
     "avoid_status_override": 0,
     "doc_status": "0",
     "is_optional_state": 0,
@@ -1055,7 +1165,7 @@
     "parent": "Meeting Schedule",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Cancelled",
+    "state": "Cancel Meeting",
     "update_field": null,
     "update_value": null,
     "workflow_builder_id": null
@@ -1063,11 +1173,11 @@
   ],
   "transitions": [
    {
-    "action": "Cancelled",
+    "action": "Cancel Meeting",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
-    "next_state": "Cancelled",
+    "next_state": "Cancel Meeting",
     "parent": "Meeting Schedule",
     "parentfield": "transitions",
     "parenttype": "Workflow",
@@ -1075,11 +1185,11 @@
     "workflow_builder_id": null
    },
    {
-    "action": "Meeting Started",
+    "action": "Start Meeting",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
-    "next_state": "Meeting Started",
+    "next_state": "Start Meeting",
     "parent": "Meeting Schedule",
     "parentfield": "transitions",
     "parenttype": "Workflow",
@@ -1089,13 +1199,13 @@
    {
     "action": "Meeting End",
     "allow_self_approval": 1,
-    "allowed": "Desk User",
+    "allowed": "Meeting User",
     "condition": null,
     "next_state": "Meeting End",
     "parent": "Meeting Schedule",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Meeting Started",
+    "state": "Start Meeting",
     "workflow_builder_id": null
    }
   ],

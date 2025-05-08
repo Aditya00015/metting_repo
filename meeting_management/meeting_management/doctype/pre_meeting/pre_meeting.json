@@ -37,6 +37,7 @@
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Naming Series",
    "options": "PRE-ME-"
   },
@@ -44,13 +45,15 @@
    "fieldname": "party_type",
    "fieldtype": "Select",
    "label": "Participate Type",
-   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant",
+   "reqd": 1
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
    "label": "Participate Name",
-   "options": "party_type"
+   "options": "party_type",
+   "reqd": 1
   },
   {
    "fieldname": "company",
@@ -79,24 +82,29 @@
    "options": "User"
   },
   {
+   "depends_on": "eval:doc.party_type != \"\" && doc.party != \"\";   ",
    "fieldname": "contact",
    "fieldtype": "Link",
    "label": "Contact",
-   "options": "Contact"
+   "options": "Contact",
+   "reqd": 1
   },
   {
+   "depends_on": "eval:doc.party_type != \"\" && doc.party != \"\";   ",
    "fetch_from": "contact.first_name",
    "fieldname": "contact_person_name",
    "fieldtype": "Data",
    "label": "Contact Person Name"
   },
   {
+   "depends_on": "eval:doc.party_type != \"\" && doc.party != \"\";   ",
    "fetch_from": "contact.mobile_no",
    "fieldname": "mobile_no",
    "fieldtype": "Data",
    "label": "Mobile No"
   },
   {
+   "depends_on": "eval:doc.party_type != \"\" && doc.party != \"\";   ",
    "fetch_from": "contact.email_id",
    "fieldname": "email_id",
    "fieldtype": "Data",
@@ -104,6 +112,7 @@
    "options": "Email"
   },
   {
+   "depends_on": "eval:doc.meeting_type == \"Physical\";",
    "fieldname": "meeting_location_section",
    "fieldtype": "Section Break",
    "label": "Meeting Location"
@@ -175,12 +184,12 @@
   {
    "fieldname": "pre_meeting_agenda",
    "fieldtype": "Data",
-   "label": "Pre Meeting Agenda"
+   "label": "Pre Meeting Agenda",
+   "reqd": 1
   },
   {
    "fieldname": "meeting_schedule",
    "fieldtype": "Data",
-   "hidden": 1,
    "label": "Meeting Schedule",
    "read_only": 1
   },
@@ -194,7 +203,7 @@
  "grid_page_length": 50,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-04-23 12:39:29.200460",
+ "modified": "2025-05-06 18:16:16.442886",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",

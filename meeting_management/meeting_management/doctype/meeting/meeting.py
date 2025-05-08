@@ -5,9 +5,11 @@
 from __future__ import unicode_literals
 import frappe
 from frappe.model.document import Document
+from datetime import datetime, time, timedelta
+
 from frappe import msgprint, db, _
 import json
-from frappe.utils import cint, getdate, get_fullname, get_url_to_form, now_datetime
+from frappe.utils import cint, getdate, get_fullname, get_url_to_form, now_datetime, get_datetime
 
 # from erpnext.accounts.party import get_party_details
 from meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule import (
@@ -31,8 +33,6 @@ from email.mime.text import MIMEText
 from email import encoders
 from frappe.email.smtp import SMTPServer
 import smtplib
-from datetime import datetime
-import datetime
 from frappe.utils import get_datetime, nowdate , nowtime
 from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
@@ -44,17 +44,44 @@ class Meeting(Document):
     def validate(self):
         self.set_meeting_company_participate_names()
         self.add_date()
-        self.check_meeting_date()
         self.set_email_content()
         self.update_meetingid_agenda()
         self.check_content_writer()
         self.set_employee_from_meeting_arranger()
+        self.remove_spaces_from_Reference()
+        self.check_meeting_rescheduled()
+        self.check_duplicate_representatives()
+        self.check_meeting_datetime()
+
+
+    def check_meeting_datetime(self):
+        if self.workflow_state == "Start Meeting" and self.meeting_schedule:
+            frappe.throw(f"A rescheduled meeting has already been created. Please check the Meeting Schedule {self.meeting_schedule} and start the meeting from there.")
+
+
+    
+    def check_duplicate_representatives(self):
+        seen = set()
+        for row in self.meeting_company_representative:
+            if row.participate in seen:
+                frappe.throw(_("Participate '{0}' is already added in Company Representative").format(row.participate))
+            seen.add(row.participate)
+        
+        for row in self.meeting_party_representative:
+            if row.contact in seen:
+                frappe.throw(_("Contact '{0}' is already added in Party Representative").format(row.contact))
+            seen.add(row.contact)
+        
 
     def on_update(self):
         """Ensure attachments are copied only after the document is fully inserted."""
         if self.meeting_schedule:
             self.copy_attachments()
             self.update_meeting_schedule()
+    
+    def remove_spaces_from_Reference(self):
+        if self.reference_name:
+            self.reference_name = self.reference_name.strip()
     
     def set_employee_from_meeting_arranger(self):
         if self.meeting_arranged_by:
@@ -120,10 +147,77 @@ class Meeting(Document):
         if self.workflow_state == "Approval Pending" and not self.content_writer:
             frappe.throw(_("Please select a Content Writer"))
 
+    def check_meeting_rescheduled(self):
+        previous_state = frappe.db.get_value(self.doctype, self.name, "workflow_state")
+
+        if self.workflow_state == "Meeting Rescheduled" and previous_state != "Meeting Rescheduled":
+            required_fields = {
+                "Contact By": self.contact_by,
+                "Contact Date": self.contact_date,
+                "Next Meeting From": self.next_meeting_from,
+                "Next Meeting To": self.next_meeting_to
+            }
+
+            for label, value in required_fields.items():
+                if not value:
+                    frappe.throw(_(f"Please fill '{label}' before rescheduling the meeting."))
+
+            # Combine contact_date with meeting time fields
+            scheduled_from_dt = datetime.strptime(f"{self.contact_date} {self.next_meeting_from}", "%Y-%m-%d %H:%M:%S")
+            scheduled_to_dt = datetime.strptime(f"{self.contact_date} {self.next_meeting_to}", "%Y-%m-%d %H:%M:%S")
+
+            # Create Meeting Schedule entry
+            schedule = frappe.new_doc("Meeting Schedule")
+            schedule.meeting_id = self.name
+            schedule.meeting_schedule_agenda = self.meeting_agenda
+            schedule.party_type = self.party_type
+            schedule.party = self.party
+            schedule.contact_person_name = self.contact
+            schedule.contact = self.contact_person
+            schedule.email_id = self.email_id
+            schedule.mobile_no = self.mobile_no
+            schedule.meeting_type = self.meeting_type
+            schedule.meeting_source = self.meeting_source
+            schedule.company = self.company
+            schedule.meeting_location = self.meeting_location
+            schedule.organisation = self.organisation
+            schedule.meeting_address = self.meeting_address
+            schedule.meeting_arranged_by = self.contact_by
+            schedule.scheduled_from = scheduled_from_dt
+            schedule.scheduled_to = scheduled_to_dt
+
+            # Add agendas
+            for agenda in self.get("actionables"):
+                schedule.append("meeting_agendas", {
+                    "meeting_agenda": agenda.meeting_agenda,
+                    "date": agenda.date
+                })
+
+            schedule.save()
+            self.meeting_schedule = schedule.name
+            frappe.db.commit()
+            frappe.msgprint(_("Meeting Reschedule Created Successfully."))
+
+    
+
+
     def check_meeting_date(self):
+        current_datetime = now_datetime()
+
         if self.meeting_from and self.meeting_to:
-            if self.meeting_from > self.meeting_to:
-                frappe.throw(_("Meeting To Date must be after Meeting From Date"))
+            meeting_from = get_datetime(self.meeting_from)
+            meeting_to = get_datetime(self.meeting_to)
+
+            # Check chronological order
+            if meeting_from >= meeting_to:
+                frappe.throw(_("Meeting To DateTime must be after Meeting From DateTime"))
+
+            # Check for past dates
+            if meeting_from < current_datetime:
+                frappe.throw(_("Meeting From DateTime cannot be in the past"))
+
+            if meeting_to < current_datetime:
+                frappe.throw(_("Meeting To DateTime cannot be in the past"))
 
     def add_date(self):
         if self.meeting_from:
@@ -192,8 +286,8 @@ class Meeting(Document):
     def update_meeting_schedule(self):
         if self.meeting_schedule:
             data = frappe.get_doc("Meeting Schedule", self.meeting_schedule)
-            if self.workflow_state == "Meeting Started":
-                data.workflow_state = "Meeting Started"
+            if self.workflow_state == "Start Meeting":
+                data.workflow_state = "Start Meeting"
             elif self.workflow_state == "Meeting End":
                 data.workflow_state = "Meeting End"
 
