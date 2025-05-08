@@ -240,6 +240,30 @@ frappe.ui.form.on('Meeting', {
             frm.set_df_property("content_writer", 'reqd', 1);
         }
     },
+    next_meeting_to: function (frm) {
+        // avoid triggering if already null
+        if (!frm.doc.next_meeting_to) return;
+
+        if (frm.doc.next_meeting_from) {
+            if(frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+                frm.set_value('next_meeting_to', null);
+                frappe.throw(__('Meeting To Time must be after Meeting From Time'));
+            }
+        }else{
+            frm.set_value('next_meeting_to', null);
+            frappe.throw(__('Please select Meeting From Time first'));
+        }
+    },
+    next_meeting_from: function (frm) {
+        if (frm.doc.next_meeting_to) {
+            if(frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+                frm.set_value('next_meeting_from', null);
+                frappe.throw(__('Meeting From must be before Meeting To Time'));
+            }
+        }
+    },
+    
+    
 
 
     meeting_from(frm) {
