@@ -335,6 +335,8 @@ def make_meeting(source_name, target_doc=None):
 def add_meeting_agendas(meeting_id, source_name):
     """Add only new meeting agendas from Meeting Schedule, avoiding duplicates."""
     meeting = frappe.get_doc("Meeting", meeting_id)
+    meeting.flags.ignore_reschedule_check = True  # ✅ Add this line
+
     meeting_schedule = frappe.get_doc("Meeting Schedule", source_name)
 
     existing_agendas = {agenda.meeting_agenda for agenda in meeting.actionables}
@@ -353,6 +355,7 @@ def add_meeting_agendas(meeting_id, source_name):
 
     meeting.save()
     meeting.reload()
+
 
 
 @frappe.whitelist()
