@@ -55,8 +55,12 @@ class Meeting(Document):
 
 
     def check_meeting_datetime(self):
-        if self.workflow_state == "Start Meeting" and self.meeting_schedule:
+        if self.flags.get("ignore_reschedule_check"):
+            return
+
+        if self.workflow_state == "Start Meeting" and self.contact_by and self.contact_date:
             frappe.throw(f"A rescheduled meeting has already been created. Please check the Meeting Schedule {self.meeting_schedule} and start the meeting from there.")
+
 
 
     
