@@ -1,4 +1,5 @@
 {
+ "_liked_by": "[\"Administrator\"]",
  "aggregate_function_based_on": "",
  "creation": "2025-03-11 18:21:32.993370",
  "docstatus": 0,
@@ -7,11 +8,12 @@
  "dynamic_filters_json": "[]",
  "filters_json": "[[\"Meeting\",\"workflow_state\",\"=\",\"Meeting Rescheduled\",false]]",
  "function": "Count",
- "idx": 0,
+ "idx": 3,
  "is_public": 1,
  "is_standard": 1,
  "label": "Total Meeting Rescheduled",
- "modified": "2025-03-11 18:21:32.993370",
+ "method": "silverblue_otp.py.meeting.count_meetings_by_status?status=Rescheduled",
+ "modified": "2025-05-14 14:44:53.691892",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Total Meeting Rescheduled",
@@ -20,5 +22,5 @@
  "report_function": "Sum",
  "show_percentage_stats": 0,
  "stats_time_interval": "Daily",
- "type": "Document Type"
+ "type": "Custom"
 }

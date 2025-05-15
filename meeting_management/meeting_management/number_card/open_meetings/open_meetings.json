@@ -7,11 +7,12 @@
  "dynamic_filters_json": "[]",
  "filters_json": "[[\"Meeting\",\"meeting_status\",\"=\",\"Open\",false]]",
  "function": "Count",
- "idx": 0,
+ "idx": 14,
  "is_public": 1,
  "is_standard": 1,
  "label": "Open Meetings",
- "modified": "2025-03-11 19:01:06.130396",
+ "method": "silverblue_otp.py.meeting.count_meetings_by_status?status=Open",
+ "modified": "2025-05-14 13:07:02.380867",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Open Meetings",
@@ -20,5 +21,5 @@
  "report_function": "Sum",
  "show_percentage_stats": 0,
  "stats_time_interval": "Daily",
- "type": "Document Type"
+ "type": "Custom"
 }

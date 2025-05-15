@@ -7,11 +7,12 @@
  "dynamic_filters_json": "[]",
  "filters_json": "[[\"Meeting\",\"meeting_status\",\"=\",\"Close\",false]]",
  "function": "Count",
- "idx": 0,
+ "idx": 14,
  "is_public": 1,
  "is_standard": 1,
  "label": "Close Meetings",
- "modified": "2025-03-11 19:01:21.931878",
+ "method": "silverblue_otp.py.meeting.count_meetings_by_status?status=Close",
+ "modified": "2025-05-14 12:53:12.646584",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Close Meetings",
@@ -20,5 +21,5 @@
  "report_function": "Sum",
  "show_percentage_stats": 0,
  "stats_time_interval": "Daily",
- "type": "Document Type"
+ "type": "Custom"
 }
