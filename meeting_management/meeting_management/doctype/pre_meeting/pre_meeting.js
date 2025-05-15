@@ -111,7 +111,7 @@ frappe.ui.form.on("Pre Meeting", {
 			const grace_period_ms = 60 * 1000;
 	
 			if (from_time && (now - from_time > grace_period_ms)) {
-				frappe.msgprint(__('Schedule From DateTime cannot be in the past'));
+				frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
 				frm.set_value('meeting_from', null);
 				return;
 			}
@@ -127,9 +127,13 @@ frappe.ui.form.on("Pre Meeting", {
 				const to_date = new Date(frm.doc.meeting_to).toDateString();
 	
 				if (from_date !== to_date) {
-					frappe.msgprint(__('Scheduled From and Scheduled To must be on the same date'));
+					frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
 					frm.set_value('meeting_from', null);
 				}
+                if (frm.doc.meeting_from >= frm.doc.meeting_to) {
+                    frappe.msgprint(__('Meeting From DateTime must be before Meeting To DateTime'));
+                    frm.set_value('meeting_from', null);
+                }
 			}
 		});
     },
@@ -142,7 +146,7 @@ frappe.ui.form.on("Pre Meeting", {
 			const grace_period_ms = 60 * 1000;
 
 			if (to_time && (now - to_time > grace_period_ms)) {
-				frappe.msgprint(__('Schedule To DateTime cannot be in the past'));
+				frappe.msgprint(__('Meeting To DateTime cannot be in the past'));
 				frm.set_value('meeting_from', null);
 				return;
 			}
@@ -151,7 +155,7 @@ frappe.ui.form.on("Pre Meeting", {
 
             if (frm.doc.meeting_to && frm.doc.meeting_from) {
                 if (frm.doc.meeting_to <= frm.doc.meeting_from) {
-                    frappe.msgprint(__('Schedule To DateTime must be after Schedule From DateTime'));
+                    frappe.msgprint(__('Meeting To DateTime must be after Meeting From DateTime'));
                     frm.set_value('meeting_to', null);
                     return;
                 }
@@ -160,7 +164,7 @@ frappe.ui.form.on("Pre Meeting", {
                 const to_date = new Date(frm.doc.meeting_to).toDateString();
 
                 if (from_date !== to_date) {
-                    frappe.msgprint(__('Scheduled From and Scheduled To must be on the same date'));
+                    frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
                     frm.set_value('meeting_to', null);
                 }
             }

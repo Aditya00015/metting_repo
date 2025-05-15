@@ -154,6 +154,23 @@ frappe.ui.form.on('Meeting Schedule', {
 	// 		}
 	// 	}
 	// },
+	before_workflow_action: async function (frm) {
+        const actionMessages = {
+            "Meeting End": "Are you sure you want to End the Meeting?",
+            "Cancel Meeting": "Are you sure you want to Cancel the Meeting?",
+        };
+
+        const selectedAction = frm.selected_workflow_action;
+        const message = actionMessages[selectedAction] || `Are you sure you want to ${selectedAction}?`;
+
+        return new Promise((resolve, reject) => {
+            frappe.dom.unfreeze(); 
+            frappe.confirm(`<b>${message}</b>`,
+                () => resolve(), 
+                () => reject("❌ Action cancelled by user.") 
+            );
+        });
+    },
 	
 	meeting_arranged_by: function (frm) {
 		if (frm.doc.meeting_arranged_by) {
@@ -228,6 +245,10 @@ frappe.ui.form.on('Meeting Schedule', {
 					frappe.msgprint(__('Scheduled From and Scheduled To must be on the same date'));
 					frm.set_value('scheduled_from', null);
 				}
+				if (frm.doc.scheduled_from >= frm.doc.scheduled_to) {
+                    frappe.msgprint(__('Schedule From DateTime must be before Schedule To DateTime'));
+                    frm.set_value('meeting_from', null);
+                }
 			}
 		});
 	},
