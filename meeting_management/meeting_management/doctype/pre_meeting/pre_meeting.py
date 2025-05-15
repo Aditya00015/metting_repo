@@ -11,8 +11,18 @@ from frappe.desk.form.load import get_attachments
 class PreMeeting(Document):
     def validate(self):
         self.add_date()
-        # self.check_meeting_date()
+        self.update_meeting_schedule()
         self.remove_spaces_from_Reference()
+
+
+    def update_meeting_schedule(self):
+        
+        if self.meeting_schedule:
+            meeting_schedule = frappe.get_doc("Meeting Schedule", self.meeting_schedule)
+            if not meeting_schedule.pre_meeting:
+                meeting_schedule.pre_meeting = self.name
+                meeting_schedule.save(ignore_permissions=True)
+                frappe.db.commit()
 
     def remove_spaces_from_Reference(self):
         if self.reference_name:

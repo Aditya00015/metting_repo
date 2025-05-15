@@ -7,11 +7,12 @@
  "dynamic_filters_json": "[]",
  "filters_json": "[[\"Meeting Schedule\",\"workflow_state\",\"=\",\"Meeting End\",false]]",
  "function": "Count",
- "idx": 0,
+ "idx": 14,
  "is_public": 1,
  "is_standard": 1,
  "label": "Total Meetings End",
- "modified": "2025-03-11 18:31:32.486337",
+ "method": "silverblue_otp.py.meeting.count_meetings_by_status?status=Meeting End",
+ "modified": "2025-05-14 14:58:46.636863",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Total Meetings End",
@@ -20,5 +21,5 @@
  "report_function": "Sum",
  "show_percentage_stats": 0,
  "stats_time_interval": "Daily",
- "type": "Document Type"
+ "type": "Custom"
 }

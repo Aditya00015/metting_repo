@@ -21,6 +21,23 @@ frappe.ui.form.on("Meeting", "lodging_cost", function (frm) {
     calculate_total_expense(frm);
 });
 
+// Generic debounce function
+function debounce(fn, delay = 500) {
+    let timer;
+    return function (...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+    };
+}
+
+// Custom debounceValidate to debounce per field
+const debounceTimers = {};
+function debounceValidate(fieldname, callback, delay = 500) {
+    clearTimeout(debounceTimers[fieldname]);
+    debounceTimers[fieldname] = setTimeout(callback, delay);
+}
+
+
 frappe.ui.form.on('Meeting', {
 
     meeting_address: function (frm) {
@@ -144,6 +161,13 @@ frappe.ui.form.on('Meeting', {
 
     refresh: function (frm) {
 
+        frm.fields_dict.meeting_from.datepicker.update({
+            minDate: new Date(frappe.datetime.get_today()),
+          });
+          frm.fields_dict.meeting_to.datepicker.update({
+            minDate: new Date(frappe.datetime.get_today()),
+          });
+          
         frappe.call({
             method: "meeting_management.meeting_management.doctype.meeting.meeting.user_with_content_writer_role",
             callback: function (r) {
@@ -210,19 +234,7 @@ frappe.ui.form.on('Meeting', {
                 }
             }
         };
-        frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
-            if (!frm.doc.party_type || !frm.doc.party) {
-                return;
-            }
-
-            return {
-                query: 'frappe.contacts.doctype.contact.contact.contact_query',
-                filters: {
-                    link_doctype: frm.doc.party_type,
-                    link_name: frm.doc.party
-                }
-            }
-        }
+       
 
         if (frm.doc.workflow_state === "Approved" || frm.doc.workflow_state === "Meeting Rescheduled") {
             frm.set_df_property("contact_by", 'hidden', 0);
@@ -267,69 +279,83 @@ frappe.ui.form.on('Meeting', {
 
 
     meeting_from(frm) {
-        let now = frappe.datetime.now_datetime();
-        let now_date = new Date().setHours(0, 0, 0, 0); // today's date
-    
-        if (frm.doc.meeting_from) {
-            let from_datetime = new Date(frm.doc.meeting_from);
-            let from_date = new Date(from_datetime).setHours(0, 0, 0, 0);
-    
-            if (frm.doc.meeting_from < now) {
-                frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
+        debounceValidate("meeting_from", () => {
+            const now = frappe.datetime.str_to_obj(frappe.datetime.now_datetime());
+            const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
+
+            // Grace period: 60 seconds
+            const grace_period_ms = 60 * 1000;
+
+            if (from_time && (now - from_time > grace_period_ms)) {
+                frappe.msgprint(__('Schedule From DateTime cannot be in the past'));
                 frm.set_value('meeting_from', null);
                 return;
             }
-    
-            if (from_date > now_date) {
-                frappe.msgprint(__('Meeting From Date cannot be in the future'));
-                frm.set_value('meeting_from', null);
-                return;
+
+            if (frm.doc.meeting_from && !frm.doc.meeting_to) {
+                const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
+                const today = frappe.datetime.str_to_obj(frappe.datetime.get_today());
+            
+                const from_date = new Date(from_time).setHours(0, 0, 0, 0);
+                const today_date = new Date(today).setHours(0, 0, 0, 0);
+
+                console.log(from_date , today_date);
+            
+                if (from_date === today_date) {
+                    const new_to = new Date(from_time);
+                    new_to.setHours(new_to.getHours() + 1);
+                    frm.set_value('meeting_to', frappe.datetime.get_datetime_as_string(new_to));
+                }else{
+                    frm.set_value('meeting_from', null);
+                    frappe.msgprint(__('Schedule From DateTime must be today'));
+                }
             }
-    
-            if (frm.doc.meeting_to) {
-                let to_date = new Date(frm.doc.meeting_to).setHours(0, 0, 0, 0);
+            
+
+            if (frm.doc.meeting_from && frm.doc.meeting_to) {
+                const from_date = new Date(frm.doc.meeting_from).toDateString();
+                const to_date = new Date(frm.doc.meeting_to).toDateString();
+
                 if (from_date !== to_date) {
-                    frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
+                    frappe.msgprint(__('Scheduled From and Scheduled To must be on the same date'));
                     frm.set_value('meeting_from', null);
                 }
             }
-        }
+        });
     },
-    
 
     meeting_to(frm) {
-        let now = frappe.datetime.now_datetime();
-    
-        if (frm.doc.meeting_to) {
-            let to_datetime = new Date(frm.doc.meeting_to);
-            let now_datetime = new Date(now);
-            let to_date = new Date(to_datetime).setHours(0, 0, 0, 0);
-    
-            // Cannot be in the past
-            if (to_datetime < now_datetime) {
-                frappe.msgprint(__('Meeting To DateTime cannot be in the past'));
+        debounceValidate("meeting_to", () => {
+            const now = frappe.datetime.str_to_obj(frappe.datetime.now_datetime());
+            const to_time = frappe.datetime.str_to_obj(frm.doc.meeting_to);
+            const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
+
+            // Grace period: 60 seconds
+            const grace_period_ms = 60 * 1000;
+
+            if (to_time && (now - to_time > grace_period_ms)) {
+                frappe.msgprint(__('Schedule To DateTime cannot be in the past'));
                 frm.set_value('meeting_to', null);
                 return;
             }
-    
-            if (frm.doc.meeting_from) {
-                let from_datetime = new Date(frm.doc.meeting_from);
-                let from_date = new Date(from_datetime).setHours(0, 0, 0, 0);
-    
-                if (to_datetime <= from_datetime) {
-                    frappe.msgprint(__('Meeting To DateTime must be after Meeting From DateTime'));
+
+            if (from_time && to_time) {
+                if (to_time <= from_time) {
+                    frappe.msgprint(__('Schedule To DateTime must be after Schedule From DateTime'));
                     frm.set_value('meeting_to', null);
                     return;
                 }
-    
+
+                const from_date = new Date(from_time).toDateString();
+                const to_date = new Date(to_time).toDateString();
+
                 if (from_date !== to_date) {
-                    frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
+                    frappe.msgprint(__('Scheduled From and Scheduled To must be on the same date'));
                     frm.set_value('meeting_to', null);
                 }
             }
-        }
+        });
     },
-
     party: function (frm) {
         frm.trigger("get_party_details");
     },
