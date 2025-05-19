@@ -6,15 +6,53 @@ from frappe import msgprint, db, _
 from frappe.model.document import Document
 from frappe.utils import get_datetime, nowdate , now_datetime
 from frappe.desk.form.load import get_attachments
-
+from drive.api.files import create_folder
 
 class PreMeeting(Document):
     def validate(self):
         self.add_date()
         self.update_meeting_schedule()
         self.remove_spaces_from_Reference()
+        # self.create_drive_folder()
 
+    
+    def create_drive_folder(self):
+        meeting_team = frappe.get_doc("Drive Team", {"title": "Testing"})
 
+        pre_meeting_folder = frappe.get_doc("Drive File", {
+            "title": "Pre Meeting",
+            "team": meeting_team.name,
+            "is_group": 1,
+            "is_active": 1
+        })
+
+        # Example team and parent_id setup (adjust as per your use case)
+        team = meeting_team.name
+        meeting_id = self.name
+        parent_id = pre_meeting_folder.name  # e.g., team root or user folder
+
+        # Check if folder already exists
+        existing_folder = frappe.db.exists(
+            "Drive File",
+            {
+                "team": team,
+                "title": meeting_id,
+                "is_group": 1,
+                "parent_entity": parent_id,
+                "is_active": 1,
+            }
+        )
+
+        if existing_folder:
+            frappe.logger().info(f"Drive folder already exists for PreMeeting: {meeting_id}")
+            return  # Folder already created
+
+        try:
+            # Create folder using drive API
+            create_folder(team, meeting_id, personal=False, parent=parent_id)
+            frappe.logger().info(f"Drive folder created for PreMeeting: {meeting_id}")
+        except Exception as e:
+            frappe.log_error(frappe.get_traceback(), f"Failed to create Drive folder for PreMeeting {meeting_id}")
     def update_meeting_schedule(self):
         
         if self.meeting_schedule:
