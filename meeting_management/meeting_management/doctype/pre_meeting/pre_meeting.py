@@ -7,29 +7,63 @@ from frappe.model.document import Document
 from frappe.utils import get_datetime, nowdate , now_datetime
 from frappe.desk.form.load import get_attachments
 from drive.api.files import create_folder
+from frappe.contacts.address_and_contact import (
+    delete_contact_and_address,
+    load_address_and_contact,
+)
+from frappe.contacts.doctype.address.address import get_address_display_list
 
 class PreMeeting(Document):
-    def validate(self):
-        self.add_date()
-        self.update_meeting_schedule()
-        self.remove_spaces_from_Reference()
-        # self.create_drive_folder()
+
+
+
+    def onload(self):
+        from frappe.contacts.doctype.address.address import get_address_display
+
+        if self.meeting_address:
+            addr_doc = frappe.get_doc("Address", self.meeting_address)
+            self.set_onload("addr_list", [{
+                "address_title": addr_doc.name,
+                "display": get_address_display(addr_doc.as_dict())
+            }])
+        else:
+            self.set_onload("addr_list", [])
+
 
     
+    def validate(self):
+        self.add_date()
+        self.remove_spaces_from_Reference()
+        self.create_drive_folder()
+
+    def on_update(self):
+        self.update_meeting_schedule()
+    
     def create_drive_folder(self):
-        meeting_team = frappe.get_doc("Drive Team", {"title": "Testing"})
+        # Get the Drive Team safely
+        meeting_team_name = frappe.db.get_value("Drive Team", {"title": "Meeting Management"}, "name")
+        if not meeting_team_name:
+            frappe.logger().warning("Drive Team 'Meeting Management' not found. Skipping folder creation.")
+            return
 
-        pre_meeting_folder = frappe.get_doc("Drive File", {
-            "title": "Pre Meeting",
-            "team": meeting_team.name,
-            "is_group": 1,
-            "is_active": 1
-        })
+        # Get the parent folder (Pre Meeting) safely
+        pre_meeting_folder_name = frappe.db.get_value(
+            "Drive File",
+            {
+                "title": "Pre Meeting",
+                "team": meeting_team_name,
+                "is_group": 1,
+                "is_active": 1
+            },
+            "name"
+        )
+        if not pre_meeting_folder_name:
+            frappe.logger().warning("Drive File 'Pre Meeting' not found. Skipping folder creation.")
+            return
 
-        # Example team and parent_id setup (adjust as per your use case)
-        team = meeting_team.name
+        team = meeting_team_name
         meeting_id = self.name
-        parent_id = pre_meeting_folder.name  # e.g., team root or user folder
+        parent_id = pre_meeting_folder_name
 
         # Check if folder already exists
         existing_folder = frappe.db.exists(
@@ -51,8 +85,11 @@ class PreMeeting(Document):
             # Create folder using drive API
             create_folder(team, meeting_id, personal=False, parent=parent_id)
             frappe.logger().info(f"Drive folder created for PreMeeting: {meeting_id}")
-        except Exception as e:
+        except Exception:
             frappe.log_error(frappe.get_traceback(), f"Failed to create Drive folder for PreMeeting {meeting_id}")
+
+
+
     def update_meeting_schedule(self):
         
         if self.meeting_schedule:

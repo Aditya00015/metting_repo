@@ -246,15 +246,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-05-06 11:18:44.827489",
-  "name": "Cancel Meeting",
-  "style": "",
-  "workflow_state_name": "Cancel Meeting"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2025-01-24 16:20:07.834020",
   "name": "Meeting Started",
   "style": "",
@@ -300,6 +291,24 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
+  "style": "",
+  "workflow_state_name": "Meeting End"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-05-06 11:18:44.827489",
+  "name": "Cancel Meeting",
+  "style": "",
+  "workflow_state_name": "Cancel Meeting"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2025-05-06 14:48:09.999220",
   "name": "Start Meeting",
   "style": "",
@@ -313,14 +322,5 @@
   "name": "Scheduled",
   "style": "",
   "workflow_state_name": "Scheduled"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-14 12:30:45.106702",
-  "name": "Meeting End",
-  "style": "",
-  "workflow_state_name": "Meeting End"
  }
 ]

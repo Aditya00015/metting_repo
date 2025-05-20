@@ -222,6 +222,18 @@ fixtures = [
         "dt": "Workspace",
         "filters": [["title", "in", ["Meeting Management"]]]
     },
+      {
+        "dt": "Drive Team",
+        "filters": [["title", "in", ["Meeting Management"]]]
+    },
+          {
+        "dt": "Property Setter",
+        "filters": [["module", "=" , "Meeting Management"]]
+    },
+      {
+        "dt": "Drive File",
+        "filters": [["title", "in", ["Meeting Schedule", "Meeting","Pre Meeting","Drive - ji3qqqjnpi","Meeting Management"]]]
+    },
     {
     "dt": "Custom DocPerm",
     "filters": [["role", "in", ["Meeting User", "Pre Meeting User", "Meeting Manager", "Content Writer"]]]

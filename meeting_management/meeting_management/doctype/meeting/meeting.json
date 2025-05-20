@@ -21,6 +21,7 @@
   "organisation",
   "meeting_from",
   "meeting_to",
+  "virtual_id",
   "column_break",
   "posting_date",
   "meeting_arranged_by",
@@ -35,7 +36,7 @@
   "meeting_location",
   "meeting_address",
   "column_break_cqfx",
-  "meeting_details",
+  "address_html",
   "company_details",
   "turnover",
   "employees",
@@ -426,11 +427,6 @@
    "placeholder": "Meeting Address"
   },
   {
-   "fieldname": "meeting_details",
-   "fieldtype": "HTML",
-   "label": "Meeting Details"
-  },
-  {
    "fieldname": "expenses_tab",
    "fieldtype": "Tab Break",
    "label": "Expenses"
@@ -449,7 +445,7 @@
    "fieldname": "meeting_type",
    "fieldtype": "Select",
    "label": "Meeting Type",
-   "options": "\nPhysical\nOnline\nTelephonic",
+   "options": "\nPhysical\nVirtual\nTelephonic",
    "placeholder": "Meeting Type",
    "reqd": 1
   },
@@ -527,13 +523,25 @@
    "fieldname": "next_meeting_to",
    "fieldtype": "Time",
    "label": "Next Meeting To"
+  },
+  {
+   "depends_on": "eval:doc.meeting_type == \"Virtual\";",
+   "fieldname": "virtual_id",
+   "fieldtype": "Small Text",
+   "label": "Virtual Id"
+  },
+  {
+   "fieldname": "address_html",
+   "fieldtype": "HTML",
+   "label": "Address HTML",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-13 18:09:46.806771",
+ "modified": "2025-05-20 16:12:58.053398",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

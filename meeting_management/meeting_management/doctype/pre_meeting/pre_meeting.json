@@ -17,6 +17,7 @@
   "meeting_to",
   "company",
   "organisation",
+  "virtual_id",
   "column_break_7",
   "meeting_arranged_by",
   "contact",
@@ -28,7 +29,7 @@
   "meeting_location",
   "meeting_address",
   "column_break_fpsi",
-  "meeting_details",
+  "address_html",
   "meeting_agenda_tab",
   "meeting_agenda_list_section",
   "meeting_agendas"
@@ -140,12 +141,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "meeting_details",
-   "fieldtype": "HTML",
-   "label": "Meeting Details",
-   "read_only": 1
-  },
-  {
    "fieldname": "meeting_agenda_list_section",
    "fieldtype": "Section Break",
    "label": "Meeting Agenda List"
@@ -160,7 +155,7 @@
    "fieldname": "meeting_type",
    "fieldtype": "Select",
    "label": "Meeting Type",
-   "options": "\nPhysical\nOnline\nTelephonic",
+   "options": "\nPhysical\nVirtual\nTelephonic",
    "placeholder": "Meeting Type",
    "reqd": 1
   },
@@ -207,13 +202,26 @@
    "fieldname": "reference_name",
    "fieldtype": "Data",
    "label": "Reference Name"
+  },
+  {
+   "depends_on": "eval:doc.meeting_type == \"Virtual\";",
+   "fieldname": "virtual_id",
+   "fieldtype": "Small Text",
+   "label": "Virtual Id",
+   "mandatory_depends_on": "eval:doc.meeting_type == \"Virtual\";"
+  },
+  {
+   "fieldname": "address_html",
+   "fieldtype": "HTML",
+   "label": "Address HTML",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "in_create": 1,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-05-13 18:08:38.743882",
+ "modified": "2025-05-20 16:08:31.629442",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",
