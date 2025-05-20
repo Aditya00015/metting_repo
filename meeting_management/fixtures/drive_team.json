@@ -1,0 +1,28 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Drive Team",
+  "modified": "2025-05-19 11:25:42.899872",
+  "name": "ji3qqqjnpi",
+  "quota": 5120,
+  "storage": 5120,
+  "team_domain": null,
+  "title": "Meeting Management",
+  "users": [
+   {
+    "is_admin": 0,
+    "parent": "ji3qqqjnpi",
+    "parentfield": "users",
+    "parenttype": "Drive Team",
+    "user": "naveen@myfastags.com"
+   },
+   {
+    "is_admin": 0,
+    "parent": "ji3qqqjnpi",
+    "parentfield": "users",
+    "parenttype": "Drive Team",
+    "user": "Administrator"
+   }
+  ]
+ }
+]
