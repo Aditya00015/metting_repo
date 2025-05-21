@@ -405,12 +405,13 @@
   },
   {
    "fieldname": "email_content",
-   "fieldtype": "Text Editor",
+   "fieldtype": "HTML Editor",
    "label": "Email Content"
   },
   {
    "fieldname": "add_template",
    "fieldtype": "Button",
+   "hidden": 1,
    "label": "Add Template"
   },
   {
@@ -541,7 +542,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-21 13:01:55.623758",
+ "modified": "2025-05-21 18:25:39.148345",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

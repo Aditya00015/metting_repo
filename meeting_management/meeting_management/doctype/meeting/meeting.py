@@ -299,58 +299,6 @@ class Meeting(Document):
                 if not agenda.date and agenda.meeting_agenda not in existing_agendas:
                     agenda.date = meeting_date
 
-    def set_email_content(self):
-        """Fetches email template and replaces placeholders with actual values."""
-        if not self.email_template:
-            return
-
-        try:
-            template = frappe.get_doc("Email Template", self.email_template)
-            email_content = template.response or ""
-
-            # Helper function to safely format dates
-            def format_date(value, format="%Y-%m-%d %H:%M:%S"):
-                if isinstance(value, str):
-                    value = getdate(value)  # Convert string to datetime object
-                return value.strftime(format) if value else ""
-
-            replacements = {
-                "{{ meeting_from }}": format_date(self.meeting_from),
-                "{{ meeting_to }}": format_date(self.meeting_to),
-                "{{ contact_date }}": format_date(self.contact_date, "%Y-%m-%d"),
-                "{{ contact_person }}": self.contact_person or "",
-                "{{ address_display }}": (
-                    get_address_message(self.meeting_address)
-                    if self.meeting_address
-                    else "No address details available."
-                ),
-                "{{ discussion }}": self.discussion or "",
-                "{{ organisation }}": self.organisation or self.contact or "",
-                "{{ representative.participate_name }}": get_representative_names(
-                    self.meeting_company_representative, "participate_name"
-                ),
-                "{{ representative.full_name }}": get_representative_names(
-                    self.meeting_party_representative, "full_name"
-                ),
-            }
-
-            # Replace placeholders in the email content
-            for placeholder, value in replacements.items():
-                email_content = email_content.replace(placeholder, value)
-
-            # Remove any remaining Jinja placeholders
-            email_content = re.sub(r"{{.*?}}", "", email_content)
-            email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
-            email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
-
-            self.email_content = email_content
-
-        except frappe.DoesNotExistError:
-            frappe.throw(f"Email Template '{self.email_template}' not found.")
-        except Exception as e:
-            frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
-            frappe.throw("An error occurred while setting the email content.")
-
     # def set_email_content(self):
     #     """Fetches email template and replaces placeholders with actual values."""
     #     if not self.email_template:
@@ -363,10 +311,9 @@ class Meeting(Document):
     #         # Helper function to safely format dates
     #         def format_date(value, format="%Y-%m-%d %H:%M:%S"):
     #             if isinstance(value, str):
-    #                 value = getdate(value)
+    #                 value = getdate(value)  # Convert string to datetime object
     #             return value.strftime(format) if value else ""
 
-    #         # Prepare replacements
     #         replacements = {
     #             "{{ meeting_from }}": format_date(self.meeting_from),
     #             "{{ meeting_to }}": format_date(self.meeting_to),
@@ -374,7 +321,8 @@ class Meeting(Document):
     #             "{{ contact_person }}": self.contact_person or "",
     #             "{{ address_display }}": (
     #                 get_address_message(self.meeting_address)
-    #                 if self.meeting_address else "No address details available."
+    #                 if self.meeting_address
+    #                 else "No address details available."
     #             ),
     #             "{{ discussion }}": self.discussion or "",
     #             "{{ organisation }}": self.organisation or self.contact or "",
@@ -384,16 +332,16 @@ class Meeting(Document):
     #             "{{ representative.full_name }}": get_representative_names(
     #                 self.meeting_party_representative, "full_name"
     #             ),
-    #             "{{ mom_table_html }}": self.build_mom_table_html()
     #         }
 
-    #         # Replace placeholders
+    #         # Replace placeholders in the email content
     #         for placeholder, value in replacements.items():
     #             email_content = email_content.replace(placeholder, value)
 
-    #         # Remove leftover Jinja tags
-    #         email_content = re.sub(r"{{[^{}]*}}", "", email_content)
-    #         email_content = re.sub(r"{%[^{}]*%}", "", email_content)
+    #         # Remove any remaining Jinja placeholders
+    #         email_content = re.sub(r"{{.*?}}", "", email_content)
+    #         email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
+    #         email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
 
     #         self.email_content = email_content
 
@@ -403,41 +351,100 @@ class Meeting(Document):
     #         frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
     #         frappe.throw("An error occurred while setting the email content.")
 
-    # def build_mom_table_html(self):
-    #     if not self.mom_table:
-    #         return "<p>No MOM entries available.</p>"
+    def set_email_content(self):
+        """Fetches email template and replaces placeholders with actual values."""
+        if not self.email_template:
+            return
 
-    #     table_html = """
-    #         <table style="border-collapse: collapse; width: 100%;" border="1" cellpadding="6" cellspacing="0">
-    #             <thead>
-    #                 <tr style="background-color: #f2f2f2;">
-    #                     <th>Sr. No</th>
-    #                     <th>Agenda</th>
-    #                     <th>Discussed Points</th>
-    #                     <th>Conclusion</th>
-    #                     <th>Remarks/Query</th>
-    #                     <th>Date & Send By</th>
-    #                     <th>Tasks Allocated</th>
-    #                 </tr>
-    #             </thead>
-    #             <tbody>
-    #     """
+        try:
+            template = frappe.get_doc("Email Template", self.email_template)
+            email_content = template.response_html or ""
 
-    #     for idx, row in enumerate(self.mom_table, start=1):
-    #         table_html += f"""
-    #             <tr>
-    #                 <td>{idx}</td>
-    #                 <td>{row.agenda or ''}</td>
-    #                 <td>{row.discussed_points or ''}</td>
-    #                 <td>{row.conclusion or ''}</td>
-    #                 <td>{row.remarks_query or ''}</td>
-    #                 <td>{format_date(row.send_by_date) if row.send_by_date else ''}</td>
-    #                 <td>{row.tasks_allocated or ''}</td>
-    #             </tr>
-    #         """
+            # Helper function to safely format dates
+            def format_date(value, format="%Y-%m-%d %H:%M:%S"):
+                if isinstance(value, str):
+                    value = getdate(value)
+                return value.strftime(format) if value else ""
+            
+            meeting_arranged_by = frappe.db.get_value("User", {"email":self.meeting_arranged_by}, "full_name")
+            print("meeting_arranged_by \n\n\n\n\n",meeting_arranged_by)
 
-    #     table_html += "</tbody></table>"
-    #     return table_html
+            # Prepare replacements
+            replacements = {
+                "{{ meeting_fromtotime }}": format_meeting_fromtotime(self.meeting_from, self.meeting_to),
+                 "{{ next_meeting_fromtotime }}": format_next_meeting_fromtotime(
+                    self.contact_date, self.next_meeting_from, self.next_meeting_to
+                ),
+                "{{ meeting_to }}": self.meeting_to,
+                "{{ contact_person }}": self.contact_person or "",
+                "{{ address_display }}": (
+                    get_address_message(self.meeting_address)
+                    if self.meeting_address else "No address details available."
+                ),
+                "{{ meeting_arranged_by }}": meeting_arranged_by or "",
+                "{{ meeting_type }}":self.meeting_type or "",
+                "{{ discussion }}": self.discussion or "",
+                "{{ meeting_agenda }}":self.meeting_agenda or "",
+                "{{ organisation }}": self.organisation or self.contact or "",
+                "{{ contact_date }}" : self.contact_date or "",
+                "{{ next_meeting_from }}" :self.next_meeting_from or "" ,
+                "{{ next_meeting_to }}": self.next_meeting_to or "",
+                "{{ representative.participate_name }}": get_representative_names(
+                    self.meeting_company_representative, "participate_name"
+                ),
+                "{{ representative.full_name }}": get_representative_names(
+                    self.meeting_party_representative, "full_name"
+                ),
+                "{{ mom_table_html }}": self.build_mom_table_html()
+            }
+
+            # Replace placeholders
+            for placeholder, value in replacements.items():
+                email_content = email_content.replace(placeholder, value)
+
+            # Remove leftover Jinja tags
+            email_content = re.sub(r"{{[^{}]*}}", "", email_content)
+            email_content = re.sub(r"{%[^{}]*%}", "", email_content)
+
+            self.email_content = email_content
+
+        except frappe.DoesNotExistError:
+            frappe.throw(f"Email Template '{self.email_template}' not found.")
+        except Exception as e:
+            frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
+            frappe.throw("An error occurred while setting the email content.")
+
+    def build_mom_table_html(self):
+        if not self.actionables:
+            return "<p>No MOM entries available.</p>"
+
+        table_html = """
+            <table style="border-collapse: collapse; width: 100%;" border="1" cellpadding="6" cellspacing="0">
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+                        <th>Sr. No</th>
+                        <th>Agenda</th>
+                        <th>Discussed Points</th>
+                        <th>Conclusion</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+        """
+
+        for idx, row in enumerate(self.actionables, start=1):
+            table_html += f"""
+                <tr>
+                    <td>{idx}</td>
+                    <td>{row.meeting_agenda or ''}</td>
+                    <td>{row.actionable or ''}</td>
+                    <td>{row.conclusion or ''}</td>
+                    <td>{row.date or ''}</td>
+                </tr>
+            """
+
+        table_html += "</tbody></table>"
+        return table_html
 
     def update_meeting_schedule(self):
         if self.meeting_schedule:
@@ -530,7 +537,7 @@ class Meeting(Document):
         default_sender_name = email_account_doc.name
 
         organizer = "ORGANIZER;CN=" + default_sender + ":mailto:" + default_sender
-        dtstamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
+        dtstamp = datetime.now().strftime("%Y%m%dT%H%M%S")
         dtstart = get_datetime(self.meeting_from).strftime("%Y%m%dT%H%M%S")
         dtend = get_datetime(self.meeting_to).strftime("%Y%m%dT%H%M%S")
         attendees = []
@@ -804,57 +811,46 @@ def send_mail(docname, email_template):
     doc = frappe.get_doc("Meeting", docname)
     template = frappe.get_doc("Email Template", email_template)
 
-    email_content = template.response
+    email_content = template.response_html or ""
 
-    email_content = email_content.replace(
-        "{{ meeting_from }}",
-        doc.meeting_from.strftime("%Y-%m-%d %H:%M:%S") if doc.meeting_from else "",
-    )
+    def format_date(value, format="%Y-%m-%d %H:%M:%S"):
+        if isinstance(value, str):
+            value = getdate(value)
+        return value.strftime(format) if value else ""
 
-    email_content = email_content.replace(
-        "{{ meeting_to }}",
-        doc.meeting_to.strftime("%Y-%m-%d %H:%M:%S") if doc.meeting_to else "",
-    )
+    meeting_arranged_by = frappe.db.get_value("User", {"email": doc.meeting_arranged_by}, "full_name")
 
-    email_content = email_content.replace(
-        "{{ contact_date }}",
-        doc.contact_date.strftime("%Y-%m-%d") if doc.contact_date else "",
-    )
-
-    email_content = email_content.replace(
-        "{{ contact_person }}", doc.contact_person or ""
-    )
-
-    # Fetch address details and set it in meeting_details
-    meeting_details = (
-        get_address_message(doc.meeting_address)
-        if doc.meeting_address
-        else "No address details available."
-    )
-    email_content = email_content.replace("{{ address_display }}", meeting_details)
-
-    email_content = email_content.replace("{{ discussion }}", doc.discussion or "")
-
-    email_content = email_content.replace(
-        "{{ organisation }}", doc.organisation or doc.contact or ""
-    )
-
-    email_content = email_content.replace(
-        "{{ representative.participate_name }}",
-        get_representative_names(
+    replacements = {
+        "{{ meeting_fromtotime }}": format_meeting_fromtotime(doc.meeting_from, doc.meeting_to),
+        "{{ next_meeting_fromtotime }}": format_next_meeting_fromtotime(
+            doc.contact_date, doc.next_meeting_from, doc.next_meeting_to
+        ),
+        # "{{ meeting_to }}": format_date(doc.meeting_to),
+        "{{ contact_person }}": doc.contact_person or "",
+        "{{ address_display }}": get_address_message(doc.meeting_address)
+        if doc.meeting_address else "No address details available.",
+        "{{ meeting_arranged_by }}": meeting_arranged_by or "",
+        "{{ meeting_type }}": doc.meeting_type or "",
+        "{{ discussion }}": doc.discussion or "",
+        "{{ meeting_agenda }}": doc.meeting_agenda or "",
+        "{{ organisation }}": doc.organisation or doc.contact or "",
+        "{{ contact_date }}": format_date(doc.contact_date, "%Y-%m-%d"),
+        "{{ next_meeting_from }}": format_date(doc.next_meeting_from),
+        "{{ next_meeting_to }}": format_date(doc.next_meeting_to),
+        "{{ representative.participate_name }}": get_representative_names(
             doc.meeting_company_representative, "participate_name"
         ),
-    )
+        "{{ representative.full_name }}": get_representative_names(
+            doc.meeting_party_representative, "full_name"
+        ),
+        "{{ mom_table_html }}": doc.build_mom_table_html() if hasattr(doc, 'build_mom_table_html') else ""
+    }
 
-    email_content = email_content.replace(
-        "{{ representative.full_name }}",
-        get_representative_names(doc.meeting_party_representative, "full_name"),
-    )
+    for placeholder, value in replacements.items():
+        email_content = email_content.replace(placeholder, value)
 
-    # Remove any remaining placeholders
-    email_content = re.sub(r"{{.*?}}", "", email_content)
-    email_content = re.sub(r"{%.*?for.*?%}", "", email_content)
-    email_content = re.sub(r"{%.*?endfor.*?%}", "", email_content)
+    email_content = re.sub(r"{{[^{}]*}}", "", email_content)
+    email_content = re.sub(r"{%[^{}]*%}", "", email_content)
 
     return email_content
 
@@ -885,3 +881,36 @@ def user_with_content_writer_role():
     ]
 
     return content_writer_users
+
+
+
+
+from frappe.utils import get_datetime, format_datetime
+
+def format_meeting_fromtotime(meeting_from, meeting_to):
+    if not meeting_from or not meeting_to:
+        return ""
+
+    meeting_from = get_datetime(meeting_from)
+    meeting_to = get_datetime(meeting_to)
+
+    # Example format: 21 May 2025, 10:00 AM - 11:30 AM
+    date_str = meeting_from.strftime("%d %b %Y")
+    time_from = meeting_from.strftime("%I:%M %p")
+    time_to = meeting_to.strftime("%I:%M %p")
+
+    return f"{date_str}, {time_from} - {time_to}"
+
+
+def format_next_meeting_fromtotime(contact_date, next_meeting_from, next_meeting_to):
+    # print("date \n\n\n\n\n\n\n",contact_date , next_meeting_from , next_meeting_to)
+    if not contact_date or not next_meeting_from or not next_meeting_to:
+        return ""
+
+    contact_date = get_datetime(contact_date).strftime("%d %b %Y")
+    time_from = get_datetime(next_meeting_from).strftime("%I:%M %p")
+    time_to = get_datetime(next_meeting_to).strftime("%I:%M %p")
+
+    # print("date updated \n\n\n\n\n\n\n", contact_date , time_from , time_to)
+
+    return f"{contact_date}, {time_from} - {time_to}"
