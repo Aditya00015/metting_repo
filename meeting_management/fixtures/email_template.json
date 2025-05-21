@@ -2,11 +2,11 @@
  {
   "docstatus": 0,
   "doctype": "Email Template",
-  "modified": "2025-04-11 12:27:36.128440",
+  "modified": "2025-05-21 17:17:41.523842",
   "name": "MoM of Meeting",
-  "response": "<div class=\"ql-editor read-mode\"><p>Hello <strong>{{ contact_person }}</strong>,</p><p><br></p><p>I hope this email finds you well.</p><p><br></p><p>Below are the minutes of the meeting held on <strong>{{ meeting_from }}</strong>.</p><p><br></p><p>Participants from SilverBlue side:</p><p>{% for representative in meeting_company_representative %}</p><ol><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>{{ representative.participate_name }}</li></ol><p>{% endfor %}</p><p>Participants from {{ organisation }} side:</p><p>{% for representative in meeting_party_representative %}</p><ol><li data-list=\"bullet\"><span class=\"ql-ui\" contenteditable=\"false\"></span>{{ representative.full_name }}</li></ol><p>{% endfor %}</p><p><strong>Location</strong>:</p><p>{{ address_display }}</p><p><br></p><p>Key Points Discussed:</p><p>{{ discussion }}</p><p><br></p><p>The next meeting is scheduled for {{ contact_date }}.</p><p><br></p><p>Please review and let me know if any additions or corrections are needed.</p><p><br></p><p>Thank you for your participation and valuable contributions.</p></div>",
-  "response_html": "",
+  "response": "<div class=\"ql-editor read-mode\"><p><br></p></div>",
+  "response_html": "<div style=\"text-align: center;\">\n    <img src=\"/files/Picture.png\" style= \"margin-bottom: 10px;\">\n    <h2 style=\"margin-top: 10px;\">MINUTES OF MEETING</h2>\n</div>\n\n<p><strong>Meeting date & time:</strong> {{ meeting_fromtotime }}</p>\n\n<h3>Attendees</h3>\n\n<h4>Company Representatives</h4>\n<p>{{ representative.participate_name }}</p>\n\n<h4>Party Representatives</h4>\n<p>{{ representative.full_name }}</p>\n\n<h4>Meeting Called By:</h4>\n<p>{{ meeting_arranged_by }}</p>\n\n<p><strong>Type of Meeting:</strong> {{ meeting_type }}</p>\n<p><strong>Meeting Agenda:</strong> {{ meeting_agenda }}</p>\n<p><strong>Location:</strong> {{ address_display }}</p>\n<p><strong>Next Meeting:</strong> {{ next_meeting_fromtotime }}</p>\n\n{{ mom_table_html }}\n",
   "subject": "MoM of Meeting",
-  "use_html": 0
+  "use_html": 1
  }
 ]
