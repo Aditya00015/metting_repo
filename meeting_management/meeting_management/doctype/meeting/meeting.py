@@ -5,7 +5,7 @@
 from __future__ import unicode_literals
 import frappe
 from frappe.model.document import Document
-from datetime import datetime, time, timedelta , format_date
+from datetime import datetime, time, timedelta 
 
 from frappe import msgprint, db, _
 import json
