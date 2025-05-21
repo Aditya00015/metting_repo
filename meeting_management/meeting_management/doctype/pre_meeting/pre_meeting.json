@@ -133,6 +133,7 @@
    "fieldname": "meeting_address",
    "fieldtype": "Link",
    "label": "Meeting Address",
+   "mandatory_depends_on": "eval:doc.meeting_type == \"Physical\";",
    "options": "Address",
    "placeholder": "Meeting Address"
   },
@@ -204,7 +205,6 @@
    "label": "Reference Name"
   },
   {
-   "depends_on": "eval:doc.meeting_type == \"Virtual\";",
    "fieldname": "virtual_id",
    "fieldtype": "Small Text",
    "label": "Virtual Id",
@@ -221,7 +221,7 @@
  "in_create": 1,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-05-20 16:08:31.629442",
+ "modified": "2025-05-21 18:57:11.558986",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",
