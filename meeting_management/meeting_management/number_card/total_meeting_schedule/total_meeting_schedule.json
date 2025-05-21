@@ -1,4 +1,5 @@
 {
+ "_liked_by": "[\"Administrator\"]",
  "aggregate_function_based_on": "",
  "creation": "2025-03-11 18:29:00.070446",
  "docstatus": 0,
@@ -7,11 +8,12 @@
  "dynamic_filters_json": "[]",
  "filters_json": "[[\"Meeting Schedule\",\"workflow_state\",\"=\",\"Scheduled\",false],[\"Meeting Schedule\",\"scheduled_from\",\"Timespan\",\"today\",false]]",
  "function": "Count",
- "idx": 3,
+ "idx": 17,
  "is_public": 1,
  "is_standard": 1,
  "label": "Total Meeting Schedule",
- "modified": "2025-03-11 19:02:53.101267",
+ "method": "silverblue_otp.py.meeting.count_meetings_by_status?status=Today",
+ "modified": "2025-05-14 14:41:43.340175",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Total Meeting Schedule",
@@ -20,5 +22,5 @@
  "report_function": "Sum",
  "show_percentage_stats": 0,
  "stats_time_interval": "Daily",
- "type": "Document Type"
+ "type": "Custom"
 }

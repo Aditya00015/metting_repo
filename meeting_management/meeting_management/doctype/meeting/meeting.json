@@ -21,6 +21,7 @@
   "organisation",
   "meeting_from",
   "meeting_to",
+  "virtual_id",
   "column_break",
   "posting_date",
   "meeting_arranged_by",
@@ -29,15 +30,13 @@
   "contact_person",
   "contact",
   "mobile_no",
-  "email_id",
   "meeting_status",
   "meeting_id",
-  "meeting_schedule",
   "meeting_location_section",
   "meeting_location",
   "meeting_address",
   "column_break_cqfx",
-  "meeting_details",
+  "address_html",
   "company_details",
   "turnover",
   "employees",
@@ -60,12 +59,16 @@
   "email_template",
   "add_template",
   "email_content",
+  "email_id",
   "email_cc_list",
   "send_mail",
   "sec_brk1",
   "contact_by",
+  "meeting_schedule",
   "col_brk1",
   "contact_date",
+  "next_meeting_from",
+  "next_meeting_to",
   "expenses_tab",
   "expenses",
   "expense_done_by",
@@ -103,13 +106,17 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Participate Type",
-   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant",
+   "placeholder": "Participate Type",
+   "reqd": 1
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
    "label": "Participate Name",
-   "options": "party_type"
+   "options": "party_type",
+   "placeholder": "Participate Name",
+   "reqd": 1
   },
   {
    "fieldname": "scheduled_time",
@@ -128,7 +135,8 @@
   {
    "fieldname": "meeting_to",
    "fieldtype": "Datetime",
-   "label": "Meeting To"
+   "label": "Meeting To",
+   "reqd": 1
   },
   {
    "fieldname": "column_break",
@@ -147,7 +155,9 @@
    "ignore_user_permissions": 1,
    "in_standard_filter": 1,
    "label": "Meeting Arranged By",
-   "options": "User"
+   "options": "User",
+   "placeholder": "Meeting Arranged By",
+   "reqd": 1
   },
   {
    "fieldname": "salutation",
@@ -157,30 +167,36 @@
    "options": "Salutation"
   },
   {
+   "depends_on": "eval:doc.party_type && doc.party",
    "fieldname": "contact_person",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Contact Person",
-   "options": "Contact"
+   "options": "Contact",
+   "placeholder": "Contact Person",
+   "reqd": 1
   },
   {
    "fetch_from": "contact_person.first_name",
    "fieldname": "contact",
    "fieldtype": "Data",
-   "label": "Contact"
+   "label": "Contact",
+   "read_only": 1
   },
   {
    "fetch_from": "contact_person.mobile_no",
    "fieldname": "mobile_no",
    "fieldtype": "Data",
-   "label": "Mobile No"
+   "label": "Mobile No",
+   "read_only": 1
   },
   {
    "fetch_from": "contact_person.email_id",
    "fetch_if_empty": 1,
    "fieldname": "email_id",
    "fieldtype": "Data",
-   "label": "Email Id"
+   "label": "To",
+   "read_only": 1
   },
   {
    "fieldname": "company_details",
@@ -224,6 +240,7 @@
    "options": "Meeting Company Representative"
   },
   {
+   "depends_on": "eval:doc.party_type != \"\" && doc.party != \"\";   ",
    "fieldname": "meeting_party_representative",
    "fieldtype": "Table",
    "label": "Meeting Participate Representative",
@@ -236,10 +253,10 @@
   },
   {
    "allow_on_submit": 1,
+   "depends_on": "eval:doc.workflow_state != \"Start Meeting\";",
    "fieldname": "discussion",
    "fieldtype": "Text Editor",
-   "label": "Discussion",
-   "read_only": 1
+   "label": "Discussion"
   },
   {
    "fieldname": "actionable",
@@ -261,7 +278,8 @@
    "fieldname": "contact_by",
    "fieldtype": "Link",
    "label": "Next Contact By",
-   "options": "User"
+   "options": "User",
+   "placeholder": "Next Contact By"
   },
   {
    "fieldname": "send_mail",
@@ -349,7 +367,8 @@
    "fieldname": "meeting_location",
    "fieldtype": "Select",
    "label": "Meeting Location",
-   "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country"
+   "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country",
+   "placeholder": "Meeting Location"
   },
   {
    "fieldname": "meeting_discussion_tab",
@@ -357,6 +376,7 @@
    "label": "Meeting Discussion"
   },
   {
+   "depends_on": "eval:doc.meeting_type == \"Physical\";",
    "fieldname": "meeting_location_section",
    "fieldtype": "Section Break",
    "label": "Meeting Location"
@@ -385,12 +405,13 @@
   },
   {
    "fieldname": "email_content",
-   "fieldtype": "Text Editor",
+   "fieldtype": "HTML Editor",
    "label": "Email Content"
   },
   {
    "fieldname": "add_template",
    "fieldtype": "Button",
+   "hidden": 1,
    "label": "Add Template"
   },
   {
@@ -403,12 +424,8 @@
    "fieldname": "meeting_address",
    "fieldtype": "Link",
    "label": "Meeting Address",
-   "options": "Address"
-  },
-  {
-   "fieldname": "meeting_details",
-   "fieldtype": "HTML",
-   "label": "Meeting Details"
+   "options": "Address",
+   "placeholder": "Meeting Address"
   },
   {
    "fieldname": "expenses_tab",
@@ -429,13 +446,16 @@
    "fieldname": "meeting_type",
    "fieldtype": "Select",
    "label": "Meeting Type",
-   "options": "\nPhysical\nOnline\nTelephonic"
+   "options": "\nPhysical\nVirtual\nTelephonic",
+   "placeholder": "Meeting Type",
+   "reqd": 1
   },
   {
    "fieldname": "meeting_source",
    "fieldtype": "Select",
    "label": "Meeting Source",
-   "options": "\nCall Center\nLead\nReference"
+   "options": "\nCall Center\nLead\nReference",
+   "placeholder": "Meeting Source"
   },
   {
    "fieldname": "email_cc_list",
@@ -447,7 +467,8 @@
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
-   "options": "Company"
+   "options": "Company",
+   "placeholder": "Company"
   },
   {
    "fetch_from": "contact_person.company_name",
@@ -458,7 +479,8 @@
   {
    "fieldname": "meeting_agenda",
    "fieldtype": "Data",
-   "label": "Meeting Agenda"
+   "label": "Meeting Agenda",
+   "reqd": 1
   },
   {
    "default": "Open",
@@ -470,7 +492,6 @@
   {
    "fieldname": "meeting_id",
    "fieldtype": "Link",
-   "hidden": 1,
    "label": "Meeting ID",
    "options": "Meeting",
    "read_only": 1
@@ -478,7 +499,6 @@
   {
    "fieldname": "meeting_schedule",
    "fieldtype": "Data",
-   "hidden": 1,
    "label": "Meeting Schedule",
    "read_only": 1
   },
@@ -494,13 +514,35 @@
    "label": "Employee",
    "options": "Employee",
    "read_only": 1
+  },
+  {
+   "fieldname": "next_meeting_from",
+   "fieldtype": "Time",
+   "label": "Next Meeting From"
+  },
+  {
+   "fieldname": "next_meeting_to",
+   "fieldtype": "Time",
+   "label": "Next Meeting To"
+  },
+  {
+   "depends_on": "eval:doc.meeting_type == \"Virtual\";",
+   "fieldname": "virtual_id",
+   "fieldtype": "Small Text",
+   "label": "Virtual Id"
+  },
+  {
+   "fieldname": "address_html",
+   "fieldtype": "HTML",
+   "label": "Address HTML",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-02 11:53:25.472122",
+ "modified": "2025-05-21 18:25:39.148345",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

@@ -17,24 +17,27 @@
   "scheduled_to",
   "company",
   "organisation",
+  "virtual_id",
   "column_break_7",
   "meeting_arranged_by",
   "employee",
   "contact",
   "contact_person_name",
   "mobile_no",
-  "email_id",
   "meeting_id",
+  "status",
+  "pre_meeting",
   "meeting_location_section",
   "meeting_location",
   "meeting_address",
   "column_break_fpsi",
-  "meeting_details",
+  "address_html",
   "meeting_agenda_tab",
   "meeting_agenda_list_section",
   "meeting_agendas",
   "email_tab",
   "description",
+  "email_id",
   "email_cc_list",
   "invitation_message",
   "send_invitation",
@@ -47,6 +50,7 @@
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Naming Series",
    "options": "SCH-"
   },
@@ -54,13 +58,17 @@
    "fieldname": "party_type",
    "fieldtype": "Select",
    "label": "Participate Type",
-   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant"
+   "options": "\nLead\nCustomer\nSupplier\nSales Partner\nMeeting Participant",
+   "placeholder": "Participate Type",
+   "reqd": 1
   },
   {
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
    "label": "Participate Name",
-   "options": "party_type"
+   "options": "party_type",
+   "placeholder": "Participate Name",
+   "reqd": 1
   },
   {
    "fieldname": "scheduled_from",
@@ -80,7 +88,8 @@
    "fieldname": "company",
    "fieldtype": "Link",
    "label": "Company",
-   "options": "Company"
+   "options": "Company",
+   "placeholder": "Company"
   },
   {
    "fetch_from": "contact.company_name",
@@ -100,32 +109,40 @@
    "ignore_user_permissions": 1,
    "in_standard_filter": 1,
    "label": "Meeting Arranged By",
-   "options": "User"
+   "options": "User",
+   "placeholder": "Meeting Arranged By",
+   "reqd": 1
   },
   {
+   "depends_on": "eval:doc.party_type && doc.party\n",
    "fieldname": "contact",
    "fieldtype": "Link",
    "label": "Contact",
-   "options": "Contact"
+   "options": "Contact",
+   "placeholder": "Contact",
+   "reqd": 1
   },
   {
    "fetch_from": "contact.first_name",
    "fieldname": "contact_person_name",
    "fieldtype": "Data",
-   "label": "Contact Person Name"
+   "label": "Contact Person Name",
+   "read_only": 1
   },
   {
    "fetch_from": "contact.mobile_no",
    "fieldname": "mobile_no",
    "fieldtype": "Data",
-   "label": "Mobile No"
+   "label": "Mobile No",
+   "read_only": 1
   },
   {
    "fetch_from": "contact.email_id",
    "fieldname": "email_id",
    "fieldtype": "Data",
-   "label": "Email Id",
-   "options": "Email"
+   "label": "To",
+   "options": "Email",
+   "read_only": 1
   },
   {
    "fieldname": "description",
@@ -187,9 +204,11 @@
    "fieldname": "meeting_location",
    "fieldtype": "Select",
    "label": "Meeting Location",
-   "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country"
+   "options": "\nWithin City\nWithin State\nWithin Country\nOut of Country",
+   "placeholder": "Meeting Location"
   },
   {
+   "depends_on": "eval:doc.meeting_type == \"Physical\";",
    "fieldname": "meeting_location_section",
    "fieldtype": "Section Break",
    "label": "Meeting Location"
@@ -208,25 +227,23 @@
    "fieldname": "meeting_address",
    "fieldtype": "Link",
    "label": "Meeting Address",
-   "options": "Address"
-  },
-  {
-   "fieldname": "meeting_details",
-   "fieldtype": "HTML",
-   "label": "Meeting Details",
-   "read_only": 1
+   "options": "Address",
+   "placeholder": "Meeting Address"
   },
   {
    "fieldname": "meeting_type",
    "fieldtype": "Select",
    "label": "Meeting Type",
-   "options": "\nPhysical\nOnline\nTelephonic"
+   "options": "\nPhysical\nVirtual\nTelephonic",
+   "placeholder": "Meeting Type",
+   "reqd": 1
   },
   {
    "fieldname": "meeting_source",
    "fieldtype": "Select",
    "label": "Meeting Source",
-   "options": "\nCall Center\nLead\nReference"
+   "options": "\nCall Center\nLead\nReference",
+   "placeholder": "Meeting Source"
   },
   {
    "fieldname": "meeting_agenda_tab",
@@ -248,7 +265,8 @@
   {
    "fieldname": "meeting_schedule_agenda",
    "fieldtype": "Data",
-   "label": "Meeting Schedule Agenda"
+   "label": "Schedule Meeting Agenda",
+   "reqd": 1
   },
   {
    "depends_on": "eval:doc.meeting_source == \"Reference\";",
@@ -262,12 +280,40 @@
    "label": "Employee",
    "options": "Employee",
    "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Scheduled\nStart Meeting\nMeeting End\nCancel Meeting"
+  },
+  {
+   "fieldname": "pre_meeting",
+   "fieldtype": "Data",
+   "label": "Pre Meeting",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.meeting_type == \"Virtual\";",
+   "fieldname": "virtual_id",
+   "fieldtype": "Small Text",
+   "label": "Virtual Id",
+   "mandatory_depends_on": "eval:doc.meeting_type == \"Virtual\";"
+  },
+  {
+   "fieldname": "address_html",
+   "fieldtype": "HTML",
+   "label": "Address HTML",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-04-10 11:30:05.799563",
+ "modified": "2025-05-20 18:13:16.031057",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

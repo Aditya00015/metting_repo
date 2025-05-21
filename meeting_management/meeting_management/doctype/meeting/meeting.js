@@ -21,54 +21,76 @@ frappe.ui.form.on("Meeting", "lodging_cost", function (frm) {
     calculate_total_expense(frm);
 });
 
+// Custom debounceValidate to debounce per field
+const debounceTimers = {};
+function debounceValidate(fieldname, callback, delay = 500) {
+    if (debounceTimers[fieldname]) clearTimeout(debounceTimers[fieldname]);
+
+	debounceTimers[fieldname] = setTimeout(() => {
+		callback();
+	}, delay);
+}
+
+
 frappe.ui.form.on('Meeting', {
-    onload: function (frm) {
 
-        frm.set_query('state', function () {
-            return {
-                filters: {
-                    'country': frm.doc.country
-                }
-            };
-        });
+    onload:function(frm){
+    $(document).on('mousedown', 'div[role="option"]', function (e) {
+                const optionText = $(this).text().trim();
 
-        frm.set_query('district', function () {
-            return {
-                filters: {
-                    'state': frm.doc.state
-                }
-            };
-        });
+                if (optionText === "Create a new Address" && frappe.router.current_route[1] === "Meeting") {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
 
-
-    },
-    meeting_address: function (frm) {
-
-        if (frm.doc.meeting_address) {
-            // Fetch the address details when the user selects a meeting address
-            frappe.call({
-                method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
-                args: {
-                    meeting_address: frm.doc.meeting_address
-                },
-                callback: function (r) {
-                    if (r.message) {
-                        frm.set_df_property('meeting_details', 'options', r.message);
-                        frm.set_df_property("meeting_details", "hidden", 0)
-                    }
+                    frappe.ui.form.on('Address', {
+                        refresh: function (address_frm) {
+                            // Only run on new form
+                            if (address_frm.is_new() && !address_frm.doc.links?.length) {
+                                address_frm.set_value("address_type", "Meeting")
+                                address_frm.set_value('links', [{
+                                    link_doctype: frm.doc.party_type,
+                                    link_name: frm.doc.party
+                                }]);
+                            }
+                        }
+                    });
                 }
             });
-        } else {
-            frm.set_df_property('meeting_details', 'options', "");
-            frm.set_df_property("meeting_details", "hidden", 1)
-        }
     },
+
+    // meeting_address: function (frm) {
+
+    //     if (frm.doc.meeting_address) {
+    //         // Fetch the address details when the user selects a meeting address
+    //         frappe.call({
+    //             method: 'meeting_management.meeting_management.doctype.meeting.meeting.get_address_message',
+    //             args: {
+    //                 meeting_address: frm.doc.meeting_address
+    //             },
+    //             callback: function (r) {
+    //                 if (r.message) {
+    //                     frm.set_df_property('meeting_details', 'options', r.message);
+    //                     frm.set_df_property("meeting_details", "hidden", 0)
+    //                 }
+    //             }
+    //         });
+    //     } else {
+    //         frm.set_df_property('meeting_details', 'options', "");
+    //         frm.set_df_property("meeting_details", "hidden", 1)
+    //     }
+    // },
     send_mail: function (frm) {
 
         if (frm.is_dirty()) {
             frappe.throw("Please Save the Current Document and Then Proceed again")
         }
         else {
+            if (!frm.doc.email_id) {
+				frappe.msgprint("Please update the contact's Email ID and reselect the contact to fetch it.");
+				frm.scroll_to_field("contact_person");
+				return;
+			}
+			
 
             frappe.call({
                 method: 'frappe.client.get_list',
@@ -129,35 +151,52 @@ frappe.ui.form.on('Meeting', {
         }
     },
 
-    add_template: function (frm) {
-        const email_template = frm.doc.email_template;  // Assuming email_template is a field in the form
+    // add_template: function (frm) {
+    //     const email_template = frm.doc.email_template;  // Assuming email_template is a field in the form
 
-        if (!email_template) {
-            frappe.msgprint(__('Please select an email template first.'));
-            return;
-        }
+    //     if (!email_template) {
+    //         frappe.msgprint(__('Please select an email template first.'));
+    //         return;
+    //     }
 
-        // Call the server-side method to fetch the template and inject data
-        frappe.call({
-            method: 'meeting_management.meeting_management.doctype.meeting.meeting.send_mail',
-            args: {
-                docname: frm.doc.name,
-                email_template: email_template  // Pass the selected email template to the server
-            },
-            callback: function (r) {
-                if (r.message) {
-                    // Set the email content fetched from the template into the email_content field
-                    frm.set_value('email_content', r.message);
-                } else {
-                    frappe.msgprint(__('Failed to fetch email template.'));
-                }
-            }
-        });
-    },
-
+    //     // Call the server-side method to fetch the template and inject data
+    //     frappe.call({
+    //         method: 'meeting_management.meeting_management.doctype.meeting.meeting.send_mail',
+    //         args: {
+    //             docname: frm.doc.name,
+    //             email_template: email_template  // Pass the selected email template to the server
+    //         },
+    //         callback: function (r) {
+    //             if (r.message) {
+    //                 // Set the email content fetched from the template into the email_content field
+    //                 frm.set_value('email_content', r.message);
+    //             } else {
+    //                 frappe.msgprint(__('Failed to fetch email template.'));
+    //             }
+    //         }
+    //     });
+    // },
 
     refresh: function (frm) {
 
+
+
+        if (!frm.is_new()) {
+            frappe.contacts.render_address_and_contact(frm);
+		} else {
+			frappe.contacts.clear_address_and_contact(frm);
+		}
+		
+		$('.btn-address').hide(); 
+
+
+        frm.fields_dict.meeting_from.datepicker.update({
+            minDate: new Date(frappe.datetime.get_today()),
+          });
+          frm.fields_dict.meeting_to.datepicker.update({
+            minDate: new Date(frappe.datetime.get_today()),
+          });
+          
         frappe.call({
             method: "meeting_management.meeting_management.doctype.meeting.meeting.user_with_content_writer_role",
             callback: function (r) {
@@ -172,37 +211,23 @@ frappe.ui.form.on('Meeting', {
                 }
             }
         });
-        
-
-        // if (frappe.session.user != frm.doc.content_writer) {
-
-        //     frm.add_custom_button(__("Update Discussion"), function () {
-        //         frappe.call({
-        //             method: "meeting_management.meeting_management.doctype.meeting.meeting.update_discussion",
-        //             args: {
-        //                 docname: frm.doc.name
-        //             },
-        //             callback: function (r) {
-        //                 if (!r.exc) {
-        //                     frm.reload_doc();
-        //                 }
-        //             }
-        //         });
-        //     });
-        // }
 
 
         frm.trigger("meeting_address");
 
-        frm.fields_dict.contact_person.get_query = function (doc) {
+        frm.set_query("contact_person", function() {
+            if (!frm.doc.party_type || !frm.doc.party) {
+                return;
+            }
+
             return {
-                query: 'frappe.contacts.doctype.contact.contact.contact_query',
+                query: "frappe.contacts.doctype.contact.contact.contact_query",
                 filters: {
                     link_doctype: frm.doc.party_type,
                     link_name: frm.doc.party
                 }
-            }
-        };
+            };
+        });
         frm.fields_dict["meeting_company_representative"].grid.get_field("participate").get_query = function (doc, cdt, cdn) {
             let row = locals[cdt][cdn];
             
@@ -217,15 +242,15 @@ frappe.ui.form.on('Meeting', {
         };
 
 
-        if (frm.doc.workflow_state == "Meeting Rescheduled") {
+        // if (frm.doc.workflow_state == "Meeting Rescheduled") {
 
-            frm.add_custom_button(__("Reschedule Meeting"), function () {
-                frappe.model.open_mapped_doc({
-                    method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_reschedule_meeting",
-                    frm: frm
-                })
-            })
-        }
+        //     frm.add_custom_button(__("Reschedule Meeting"), function () {
+        //         frappe.model.open_mapped_doc({
+        //             method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.make_reschedule_meeting",
+        //             frm: frm
+        //         })
+        //     })
+        // }
 
 
 
@@ -238,40 +263,152 @@ frappe.ui.form.on('Meeting', {
                 }
             }
         };
-        frm.fields_dict.meeting_party_representative.grid.get_field("contact").get_query = function (doc, cdt, cdn) {
-            return {
-                query: 'frappe.contacts.doctype.contact.contact.contact_query',
-                filters: {
-                    link_doctype: frm.doc.party_type,
-                    link_name: frm.doc.party
-                }
-            }
-        }
+       
 
         if (frm.doc.workflow_state === "Approved" || frm.doc.workflow_state === "Meeting Rescheduled") {
             frm.set_df_property("contact_by", 'hidden', 0);
             frm.set_df_property("contact_date", 'hidden', 0);
             frm.set_df_property("sec_brk1", 'hidden', 0);
-            frm.set_df_property("mom_details_section", 'hidden', 0);
-
-
-
-
+            frm.set_df_property("mom_details_section", 'hidden', 0)
+            frm.set_df_property("contact_by", "reqd", 1);
+            frm.set_df_property("contact_date", "reqd", 1);
+            frm.set_df_property("next_meeting_from", "reqd", 1);
+            frm.set_df_property("next_meeting_to", "reqd", 1);
 
         }
-        if (frm.doc.workflow_state !== "Meeting Started") {
+        if (frm.doc.workflow_state !== "Start Meeting") {
             frm.set_df_property("content_writer", 'hidden', 0);
             frm.set_df_property("content_writer", 'reqd', 1);
         }
-
     },
+    next_meeting_to: function (frm) {
+        // avoid triggering if already null
+        if (!frm.doc.next_meeting_to) return;
 
-    meeting_from(frm) {
-        if (frm.doc.meeting_from && !frm.doc.meeting_to) {
-            frm.set_value('meeting_to', frappe.datetime.get_datetime_as_string(frappe.datetime.str_to_obj(frm.doc.meeting_from).setHours(frappe.datetime.str_to_obj(frm.doc.meeting_from).getHours() + 1)))
+        if (frm.doc.next_meeting_from) {
+            if(frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+                frm.set_value('next_meeting_to', null);
+                frappe.throw(__('Meeting To Time must be after Meeting From Time'));
+            }
+        }else{
+            frm.set_value('next_meeting_to', null);
+            frappe.throw(__('Please select Meeting From Time first'));
         }
     },
+    next_meeting_from: function (frm) {
+        if (frm.doc.next_meeting_to) {
+            if(frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+                frm.set_value('next_meeting_from', null);
+                frappe.throw(__('Meeting From must be before Meeting To Time'));
+            }
+        }
+    },
+    before_workflow_action: async function (frm) {
+        const actionMessages = {
+            "Meeting End": "Are you sure you want to End the Meeting?",
+        };
 
+        const selectedAction = frm.selected_workflow_action;
+        const message = actionMessages[selectedAction] || `Are you sure you want to ${selectedAction}?`;
+
+        return new Promise((resolve, reject) => {
+            frappe.dom.unfreeze(); 
+            frappe.confirm(`<b>${message}</b>`,
+                () => resolve(), 
+                () => reject("❌ Action cancelled by user.") 
+            );
+        });
+    },
+    
+
+
+    meeting_from(frm) {
+        if(frm.doc.meeting_from){
+        debounceValidate("meeting_from", () => {
+            const now = frappe.datetime.str_to_obj(frappe.datetime.now_datetime());
+            const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
+            
+            // Grace period: 60 seconds
+            const grace_period_ms = 60 * 1000;
+
+            if (from_time && (now - from_time > grace_period_ms)) {
+                frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
+                frm.set_value('meeting_from', null);
+                return;
+            }
+
+            
+
+            if (frm.doc.meeting_from && !frm.doc.meeting_to) {
+                const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
+                const today = frappe.datetime.str_to_obj(frappe.datetime.get_today());
+            
+                const from_date = new Date(from_time).setHours(0, 0, 0, 0);
+                const today_date = new Date(today).setHours(0, 0, 0, 0);
+
+            
+                if (from_date === today_date) {
+                    const new_to = new Date(from_time);
+                    new_to.setHours(new_to.getHours() + 1);
+                    frm.set_value('meeting_to', frappe.datetime.get_datetime_as_string(new_to));
+                }else{
+                    frm.set_value('meeting_from', null);
+                    frappe.msgprint(__('Meeting From DateTime must be today'));
+                }
+            }
+            
+
+            if (frm.doc.meeting_from && frm.doc.meeting_to) {
+                const from_date = new Date(frm.doc.meeting_from).toDateString();
+                const to_date = new Date(frm.doc.meeting_to).toDateString();
+
+                if (from_date !== to_date) {
+                    frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
+                    frm.set_value('meeting_from', null);
+                }
+                if (frm.doc.meeting_from >= frm.doc.meeting_to) {
+                    frappe.msgprint(__('Meeting From DateTime must be before Meeting To DateTime'));
+                    frm.set_value('meeting_from', null);
+                }
+            }
+        });
+    }
+    },
+
+    meeting_to(frm) {
+        if(frm.doc.meeting_to){
+
+            debounceValidate("meeting_to", () => {
+                const now = frappe.datetime.str_to_obj(frappe.datetime.now_datetime());
+                const to_time = frappe.datetime.str_to_obj(frm.doc.meeting_to); 
+                const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
+                // Grace period: 60 seconds
+                const grace_period_ms = 60 * 1000;
+    
+                if (to_time && (now - to_time > grace_period_ms)) {
+                    frappe.msgprint(__('Meeting To DateTime cannot be in the past'));
+                    frm.set_value('meeting_to', null);
+                    return;
+                }
+    
+                if (from_time && to_time) {
+                    if (to_time <= from_time) {
+                        frappe.msgprint(__('Meeting To DateTime must be after Meeting From DateTime'));
+                        frm.set_value('meeting_to', null);
+                        return;
+                    }
+    
+                    const from_date = new Date(from_time).toDateString();
+                    const to_date = new Date(to_time).toDateString();
+    
+                    if (from_date !== to_date  ) {
+                        frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
+                        frm.set_value('meeting_to', null);
+                    }
+                }
+            });
+        }
+    },
     party: function (frm) {
         frm.trigger("get_party_details");
     },
@@ -290,7 +427,7 @@ frappe.ui.form.on('Meeting', {
                     frm.set_value('mobile_no', r.message.contact_mobile)
                     frm.set_value('organisation', r.message.company_name);
                     frm.set_value('meeting_address', r.message.customer_address)
-                    frm.set_value('meeting_details', r.message.address_display)
+                    // frm.set_value('meeting_details', r.message.address_display)
                 }
             }
         })
@@ -483,7 +620,10 @@ frappe.ui.form.on('Meeting Company Representative', {
     participate: function (frm, cdt, cdn) {
         let row = locals[cdt][cdn];
 
-        if (!row.participate_type || !row.participate) return;
+        if (!row.participate_type || !row.participate) {
+            frappe.model.set_value(cdt, cdn, 'participate_name', '');
+            return;
+        }
 
         if (row.participate_type === "Employee") {
             frappe.db.get_doc('Employee', row.participate).then(doc => {
@@ -493,6 +633,23 @@ frappe.ui.form.on('Meeting Company Representative', {
             frappe.db.get_doc('Meeting Participant', row.participate).then(doc => {
                 frappe.model.set_value(cdt, cdn, 'participate_name', doc.participate_name || '');
             });
+        }
+    }
+});
+
+
+frappe.ui.form.on('Meeting Actionable', {
+    // Triggered when a row is added to the table
+    actionables_add: function(frm, cdt, cdn) {
+        let row = locals[cdt][cdn];
+
+        if (frm.doc.meeting_from) {
+            const meetingDate = frappe.datetime.str_to_obj(frm.doc.meeting_from).toISOString().split("T")[0];
+            
+            // Set only if date is not set already
+            if (!row.date) {
+                frappe.model.set_value(cdt, cdn, 'date', meetingDate);
+            }
         }
     }
 });

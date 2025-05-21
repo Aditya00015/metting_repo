@@ -32,13 +32,102 @@ from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from datetime import datetime
 from frappe.desk.form.load import get_attachments
-
+from drive.api.files import create_folder
 
 class MeetingSchedule(Document):
 
+    def onload(self):
+        from frappe.contacts.doctype.address.address import get_address_display
+
+        if self.meeting_address:
+            addr_doc = frappe.get_doc("Address", self.meeting_address)
+            self.set_onload("addr_list", [{
+                "address_title": addr_doc.name,
+                "display": get_address_display(addr_doc.as_dict())
+            }])
+        else:
+            self.set_onload("addr_list", [])
+
     def validate(self):
-        self.update_date_on_agenda()
+        # self.update_date_on_agenda()
         self.set_send_invitation_message()
+        self.remove_spaces_from_Reference()
+        self.create_drive_folder()
+        self.update_pre_meeting_agenda()
+
+    def update_pre_meeting_agenda(self):
+        if not self.pre_meeting:
+            return
+
+        try:
+            pre_meeting_doc = frappe.get_doc("Pre Meeting", self.pre_meeting)
+
+            # Get existing agenda texts in pre_meeting
+            existing_agendas = set([a.meeting_agenda for a in pre_meeting_doc.meeting_agendas])
+
+            # Loop through current agendas and append if not in pre-meeting
+            for agenda in self.meeting_agendas:
+                if agenda.meeting_agenda not in existing_agendas:
+                    pre_meeting_doc.append("meeting_agendas", {
+                        "meeting_agenda": agenda.meeting_agenda
+                    })
+
+                pre_meeting_doc.save(ignore_permissions=True)
+                frappe.db.commit() 
+
+        except frappe.DoesNotExistError:
+            frappe.log_error(f"Pre-meeting with ID {self.pre_meeting} not found", "update_pre_meeting_agenda")
+
+
+    def create_drive_folder(self):
+        # Safely fetch Drive Team name
+        meeting_team_name = frappe.db.get_value("Drive Team", {"title": "Meeting Management"}, "name")
+        if not meeting_team_name:
+            frappe.logger().warning("Drive Team 'Meeting Management' not found. Skipping folder creation.")
+            return
+
+        # Safely fetch parent folder (Drive File)
+        pre_meeting_folder_name = frappe.db.get_value(
+            "Drive File",
+            {
+                "title": "Meeting Schedule",
+                "team": meeting_team_name,
+                "is_group": 1,
+                "is_active": 1
+            },
+            "name"
+        )
+        if not pre_meeting_folder_name:
+            frappe.logger().warning("Drive File 'Meeting Schedule' not found. Skipping folder creation.")
+            return
+
+        # Check if folder already exists
+        existing_folder = frappe.db.exists(
+            "Drive File",
+            {
+                "team": meeting_team_name,
+                "title": self.name,
+                "is_group": 1,
+                "parent_entity": pre_meeting_folder_name,
+                "is_active": 1,
+            }
+        )
+
+        if existing_folder:
+            frappe.logger().info(f"Drive folder already exists for MeetingSchedule: {self.name}")
+            return
+
+        try:
+            # Create folder using drive API
+            create_folder(team=meeting_team_name, title=self.name, personal=False, parent=pre_meeting_folder_name)
+            frappe.logger().info(f"Drive folder created for MeetingSchedule: {self.name}")
+        except Exception:
+            frappe.log_error(frappe.get_traceback(), f"Failed to create Drive folder for MeetingSchedule: {self.name}")
+
+
+    def remove_spaces_from_Reference(self):
+        if self.reference_name:
+            self.reference_name = self.reference_name.strip()
         
 
     def on_update(self):
@@ -67,39 +156,100 @@ class MeetingSchedule(Document):
 
         
 
-    def set_send_invitation_message(self):
-        datetime_str = format_datetime(self.scheduled_from, format_string="MMMM d, yyyy, HH:mm")
-        datetime_parts = datetime_str.split(", ")
-        
-        date = datetime_parts[0] if len(datetime_parts) > 0 else ''
-        time = datetime_parts[1] + "." if len(datetime_parts) > 1 else ''
-        
-        sign = frappe.db.get_single_value("User", "email_signature") or ''
-        
-        message = f"""
-            <p>Dear {self.contact_person_name},</p>
-            <p>Greetings from {self.company}</p>
-            <p>This is regarding the telephonic conversation that we had. 
-            The {self.meeting_type} Meeting has been scheduled on {date} at {time}.</p>
-            <p>In case of any changes in your schedule, we request you to inform us timely.</p>
-        """
 
-        if self.meeting_agendas:
-            message += "<p>The meeting will cover the following agenda points:</p><ul>"
-            for agenda in self.meeting_agendas:
-                message += f"<li>{agenda.meeting_agenda}</li>"
+    def set_send_invitation_message(self):
+        try:
+            # Format datetime ranges
+            start_date = format_datetime(self.scheduled_from, "MMMM d, yyyy")
+            from_time = format_datetime(self.scheduled_from, "hh:mm a")
+            to_time = format_datetime(self.scheduled_to, "hh:mm a")
+
+            organized_by = ""
+            designation = ""
+            if self.meeting_arranged_by:
+                organized_by = frappe.db.get_value("User", self.meeting_arranged_by, "full_name") or ""
+                designation = frappe.db.get_value("Employee",{"user_id":self.meeting_arranged_by},"designation")
+                contact= frappe.db.get_value("Employee",{"user_id":self.meeting_arranged_by},"cell_number")
+
+            
+
+            # Start message composition
+            message = f"""
+                <p>Dear <strong> {self.contact_person_name} </strong>,</p>
+                <p>Greetings from <strong>{self.company}</strong></p>
+
+                <p>As discussed, you are cordially invited to attend a meeting regarding 
+                <strong>{self.meeting_type or 'General Discussion'}</strong>. The meeting details are as follows:</p><br>
+
+                <h4>Meeting Details:</h4>
+                <ul>
+                    <li><strong>Topic:</strong> {self.meeting_schedule_agenda or 'Meeting'}</li>
+                    <li><strong>Date:</strong> {start_date}</li>
+                    <li><strong>Time:</strong> {from_time} to {to_time}</li>
+            """
+
+            # Include venue if available
+            if self.meeting_type == "Physical":
+                if self.meeting_address:
+                    try:
+                        address = frappe.get_doc("Address", self.meeting_address)
+                        full_address = ", ".join(filter(None, [
+                            address.address_line1,
+                            address.address_line2,
+                            address.city,
+                            address.pincode
+                        ]))
+                        message += f"<li><strong>Venue:</strong> {full_address} .</li>"
+                    except frappe.DoesNotExistError:
+                        message += f"<li><strong>Venue:</strong></li>"
+            elif self.meeting_type == "Virtual":
+                if self.virtual_id:
+                    message += f"<li><strong>Venue:</strong> {self.virtual_id} .</li>" 
+            # else:
+            #     message += f"<li><strong>Venue:</strong> </li>"
+                
+
+            if organized_by:
+                message += f"<li><strong>Organized By:</strong> {organized_by}</li>"
+
             message += "</ul>"
 
-        if self.meeting_arranged_by:
-            full_name = frappe.db.get_value("User", self.meeting_arranged_by, "full_name")
-            if full_name:
-                message += f"<p>Thanks & Regards,</p><p>{full_name}</p>"
-            else:
-                message += f"<p>Thanks & Regards,</p><p>{sign}</p>"
-        else:
-            message += f"<p>Thanks & Regards,</p><p>{sign}</p>"
+            # Add agenda points
+            if self.meeting_agendas:
+                message += "<p><strong>Agenda:</strong></p><ul>"
+                for agenda in self.meeting_agendas:
+                    message += f"<li>{agenda.meeting_agenda}</li>"
+                message += "</ul><br>"
 
-        self.invitation_message = message
+            # Closing statement
+            message += """
+                <p>We value your participation and look forward to your valuable inputs. 
+                Kindly confirm your availability by replying to this email.</p>
+
+                <p>If you have any questions or need further details, please feel free to reach out.</p><br>
+
+                <strong><p>Warmest Regards,</strong><br>
+               
+            """
+
+            if organized_by:
+                message += f"<strong>{organized_by}</strong><br>"
+            
+            if designation:
+                message += f"<strong>{designation}</strong><br>"
+            if self.company:
+                message += f"<strong>{self.company}</strong><br>"
+            if contact:
+                message += f"<strong>Contact:{contact}</strong>"
+           
+
+            self.invitation_message = message
+            frappe.db.commit()
+
+        except Exception as e:
+            frappe.log_error(frappe.get_traceback(), "Error in set_send_invitation_message")
+            self.invitation_message = "Unable to generate meeting invitation message."
+
         
 
     def update_date_on_agenda(self):
@@ -282,6 +432,10 @@ class MeetingSchedule(Document):
 
 @frappe.whitelist()
 def make_meeting(source_name, target_doc=None):
+    def postprocess(source_doc, target_doc):
+        # If you need to set anything not handled by field_map
+        target_doc.schedule_ref = source_doc.name
+
     doclist = get_mapped_doc(
         "Meeting Schedule",
         source_name,
@@ -289,11 +443,10 @@ def make_meeting(source_name, target_doc=None):
             "Meeting Schedule": {
                 "doctype": "Meeting",
                 "field_map": {
-                    "name": "schedule_ref",
-                    "name":"meeting_schedule",
+                    "name": "meeting_schedule",
                     "scheduled_from": "meeting_from",
-                    "meeting_schedule_agenda": "meeting_agenda",
                     "scheduled_to": "meeting_to",
+                    "meeting_schedule_agenda": "meeting_agenda",
                     "contact": "contact_person",
                     "contact_person_name": "contact",
                     "email_id": "email_id",
@@ -301,11 +454,10 @@ def make_meeting(source_name, target_doc=None):
                     "organisation": "organisation",
                     "meeting_type": "meeting_type",
                     "meeting_source": "meeting_source",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
-                    "meeting_address": "meeting_address",
-                    "meeting_details": "meeting_details",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
+                    "meeting_address": "meeting_address"
                 },
                 "field_no_map": [
                     "naming_series",
@@ -316,10 +468,14 @@ def make_meeting(source_name, target_doc=None):
             },
             "Meeting Agenda": {
                 "doctype": "Meeting Actionable",
-                "field_map": {"meeting_agenda": "meeting_agenda", "date": "date"},
+                "field_map": {
+                    "meeting_agenda": "meeting_agenda",
+                    "date": "date"
+                },
             },
         },
         target_doc,
+        postprocess=postprocess
     )
     return doclist
 
@@ -328,6 +484,8 @@ def make_meeting(source_name, target_doc=None):
 def add_meeting_agendas(meeting_id, source_name):
     """Add only new meeting agendas from Meeting Schedule, avoiding duplicates."""
     meeting = frappe.get_doc("Meeting", meeting_id)
+    meeting.flags.ignore_reschedule_check = True  # ✅ Add this line
+
     meeting_schedule = frappe.get_doc("Meeting Schedule", source_name)
 
     existing_agendas = {agenda.meeting_agenda for agenda in meeting.actionables}
@@ -340,12 +498,50 @@ def add_meeting_agendas(meeting_id, source_name):
             )
     meeting.meeting_from = meeting_schedule.scheduled_from
     meeting.meeting_to = meeting_schedule.scheduled_to
-    meeting.workflow_state = "Meeting Started"
+    meeting.workflow_state = "Start Meeting"
     meeting.meeting_schedule = source_name
     meeting.meeting_agenda = meeting_schedule.meeting_schedule_agenda
 
     meeting.save()
     meeting.reload()
+
+
+@frappe.whitelist()
+def create_new_meeting(source_name):
+    source = frappe.get_doc("Meeting Schedule", source_name)
+
+    # Create new Meeting doc
+    meeting = frappe.new_doc("Meeting")
+    meeting.meeting_agenda = source.meeting_schedule_agenda
+    meeting.meeting_arranged_by = source.meeting_arranged_by
+    meeting.party_type = source.party_type
+    meeting.party = source.party
+    meeting.contact_person = source.contact
+    meeting.contact = source.contact_person_name
+    meeting.email_id = source.email_id
+    meeting.meeting_from = source.scheduled_from
+    meeting.meeting_to = source.scheduled_to
+    meeting.meeting_location = source.meeting_location
+    meeting.organisation = source.organisation
+    meeting.meeting_type = source.meeting_type
+    meeting.meeting_source = source.meeting_source
+    meeting.meeting_address = source.meeting_address
+    meeting.meeting_schedule = source_name  # optional reverse link
+
+    # Copy child table rows (Meeting Agenda → Meeting Actionable)
+    for row in source.meeting_agendas:
+        meeting.append("actionables", {
+            "meeting_agenda": row.meeting_agenda,
+            "date": row.date
+        })
+
+    # Save the new record
+    meeting.insert(ignore_permissions=True)
+    frappe.db.commit()
+
+
+    return {"name": meeting.name}
+
 
 
 @frappe.whitelist()
@@ -367,11 +563,11 @@ def make_pre_meeting(source_name, target_doc=None):
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
                     "meeting_address": "meeting_address",
-                    "meeting_details": "meeting_details",
+                    # "meeting_details": "meeting_details",
                 },
                 "field_no_map": [
                     "naming_series",
@@ -410,11 +606,11 @@ def make_reschedule_meeting(source_name, target_doc=None):
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
                     "meeting_address": "meeting_address",
-                    "meeting_details": "meeting_details",
+                    # "meeting_details": "meeting_details",
                     "contact_by": "meeting_arranged_by",
                 },
                 "field_no_map": [
@@ -439,6 +635,48 @@ def make_reschedule_meeting(source_name, target_doc=None):
 
     return doclist
 
+
+
+@frappe.whitelist()
+def process_reschedule(meeting, next_contact_by, next_contact_date):
+    # Update original Meeting doc
+    doc = frappe.get_doc("Meeting", meeting)
+    doc.contact_by = next_contact_by
+    doc.contact_date = next_contact_date
+    doc.save()
+
+    # Create Meeting Schedule entry
+    schedule = frappe.new_doc("Meeting Schedule")
+    schedule.meeting_id = doc.name
+    schedule.meeting_schedule_agenda = doc.meeting_agenda
+    schedule.party_type = doc.party_type
+    schedule.party = doc.party
+    schedule.contact_person_name = doc.contact
+    schedule.contact = doc.contact_person
+    schedule.email_id = doc.email_id
+    schedule.meeting_location = doc.meeting_location
+    schedule.organisation = doc.organisation
+    # schedule.country = doc.country
+    # schedule.state = doc.state
+    # schedule.district = doc.district
+    schedule.meeting_address = doc.meeting_address
+    # schedule.meeting_details = doc.meeting_details
+    schedule.meeting_arranged_by = next_contact_by
+    schedule.scheduled_from = next_contact_date
+    schedule.scheduled_to = next_contact_date
+
+    # Map agendas (if applicable)
+    for agenda in doc.get("actionables"):
+        schedule.append("meeting_agendas", {
+            "meeting_agenda": agenda.meeting_agenda,
+            "date": agenda.date
+        })
+
+    schedule.save()
+    frappe.db.commit()
+    return schedule.name
+
+
 @frappe.whitelist()
 def agenda_to_meeting(source_name, meeting_agenda, target_doc=None):
     def postprocess(source, target):
@@ -462,11 +700,11 @@ def agenda_to_meeting(source_name, meeting_agenda, target_doc=None):
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
                     "meeting_address": "meeting_address",
-                    "meeting_details": "meeting_details",
+                    # "meeting_details": "meeting_details",
                 },
                 "field_no_map": [
                     "naming_series",

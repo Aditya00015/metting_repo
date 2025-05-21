@@ -112,13 +112,12 @@ override_doctype_dashboards = {
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-#	"*": {
-#		"on_update": "method",
-#		"on_cancel": "method",
-#		"on_trash": "method"
-#	}
-# }
+doc_events = {
+    "Contact": {
+        "on_update": "meeting_management.public.py.Contact.update_linked_docs"
+    }
+}
+
 
 # Scheduled Tasks
 # ---------------
@@ -203,6 +202,7 @@ customer_dashboard.get_data = customer_get_data
 fixtures = [
      {
         "dt": "Workflow",
+        "filters": [["workflow_name", "in", ["Meeting Approval", "Meeting Schedule"]]]
     },
     {
         "dt": "Workflow Action Master",
@@ -216,15 +216,27 @@ fixtures = [
     },
       {
         "dt": "Role",
-        "filters": [["role_name", "in", ["Pre Meeting User","Meeting User","Meeting Manager","Content Writer"]]]
+        "filters": [["role_name", "in", ["Pre Meeting User","Meeting User","Meeting Manager","Content Writer", "Meeting User ERP"]]]
     },
       {
         "dt": "Workspace",
         "filters": [["title", "in", ["Meeting Management"]]]
     },
+      {
+        "dt": "Drive Team",
+        "filters": [["title", "in", ["Meeting Management"]]]
+    },
+          {
+        "dt": "Property Setter",
+        "filters": [["module", "=" , "Meeting Management"]]
+    },
+      {
+        "dt": "Drive File",
+        "filters": [["title", "in", ["Meeting Schedule", "Meeting","Pre Meeting","Drive - ji3qqqjnpi","Meeting Management"]]]
+    },
     {
     "dt": "Custom DocPerm",
-    "filters": [["role", "in", ["Meeting User", "Pre Meeting User", "Meeting Manager", "Content Writer"]]]
+    "filters": [["role", "in", ["Meeting User", "Pre Meeting User", "Meeting Manager", "Content Writer","Meeting User ERP"]]]
 }
 
 ]   
