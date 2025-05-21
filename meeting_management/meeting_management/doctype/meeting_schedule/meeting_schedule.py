@@ -454,9 +454,9 @@ def make_meeting(source_name, target_doc=None):
                     "organisation": "organisation",
                     "meeting_type": "meeting_type",
                     "meeting_source": "meeting_source",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
                     "meeting_address": "meeting_address"
                 },
                 "field_no_map": [
@@ -563,9 +563,9 @@ def make_pre_meeting(source_name, target_doc=None):
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
                     "meeting_address": "meeting_address",
                     # "meeting_details": "meeting_details",
                 },
@@ -606,9 +606,9 @@ def make_reschedule_meeting(source_name, target_doc=None):
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
                     "meeting_address": "meeting_address",
                     # "meeting_details": "meeting_details",
                     "contact_by": "meeting_arranged_by",
@@ -656,9 +656,9 @@ def process_reschedule(meeting, next_contact_by, next_contact_date):
     schedule.email_id = doc.email_id
     schedule.meeting_location = doc.meeting_location
     schedule.organisation = doc.organisation
-    schedule.country = doc.country
-    schedule.state = doc.state
-    schedule.district = doc.district
+    # schedule.country = doc.country
+    # schedule.state = doc.state
+    # schedule.district = doc.district
     schedule.meeting_address = doc.meeting_address
     # schedule.meeting_details = doc.meeting_details
     schedule.meeting_arranged_by = next_contact_by
@@ -700,9 +700,9 @@ def agenda_to_meeting(source_name, meeting_agenda, target_doc=None):
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",
-                    "country": "country",
-                    "state": "state",
-                    "district": "district",
+                    # "country": "country",
+                    # "state": "state",
+                    # "district": "district",
                     "meeting_address": "meeting_address",
                     # "meeting_details": "meeting_details",
                 },
