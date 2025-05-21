@@ -424,6 +424,7 @@
    "fieldname": "meeting_address",
    "fieldtype": "Link",
    "label": "Meeting Address",
+   "mandatory_depends_on": "eval:doc.meeting_type == \"Physical\";",
    "options": "Address",
    "placeholder": "Meeting Address"
   },
@@ -526,10 +527,10 @@
    "label": "Next Meeting To"
   },
   {
-   "depends_on": "eval:doc.meeting_type == \"Virtual\";",
    "fieldname": "virtual_id",
    "fieldtype": "Small Text",
-   "label": "Virtual Id"
+   "label": "Virtual Id",
+   "mandatory_depends_on": "eval:doc.meeting_type == \"Virtual\";"
   },
   {
    "fieldname": "address_html",
@@ -542,7 +543,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-21 18:25:39.148345",
+ "modified": "2025-05-21 18:55:20.913570",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
