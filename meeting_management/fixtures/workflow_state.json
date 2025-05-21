@@ -291,19 +291,19 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-02-14 12:30:45.106702",
-  "name": "Meeting End",
+  "modified": "2025-05-06 11:18:44.827489",
+  "name": "Cancel Meeting",
   "style": "",
-  "workflow_state_name": "Meeting End"
+  "workflow_state_name": "Cancel Meeting"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-05-06 11:18:44.827489",
-  "name": "Cancel Meeting",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
   "style": "",
-  "workflow_state_name": "Cancel Meeting"
+  "workflow_state_name": "Meeting End"
  },
  {
   "docstatus": 0,

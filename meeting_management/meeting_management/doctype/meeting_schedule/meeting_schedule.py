@@ -525,9 +525,6 @@ def create_new_meeting(source_name):
     meeting.organisation = source.organisation
     meeting.meeting_type = source.meeting_type
     meeting.meeting_source = source.meeting_source
-    meeting.country = source.country
-    meeting.state = source.state
-    meeting.district = source.district
     meeting.meeting_address = source.meeting_address
     meeting.meeting_schedule = source_name  # optional reverse link
 

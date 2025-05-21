@@ -151,31 +151,31 @@ frappe.ui.form.on('Meeting', {
         }
     },
 
-    add_template: function (frm) {
-        const email_template = frm.doc.email_template;  // Assuming email_template is a field in the form
+    // add_template: function (frm) {
+    //     const email_template = frm.doc.email_template;  // Assuming email_template is a field in the form
 
-        if (!email_template) {
-            frappe.msgprint(__('Please select an email template first.'));
-            return;
-        }
+    //     if (!email_template) {
+    //         frappe.msgprint(__('Please select an email template first.'));
+    //         return;
+    //     }
 
-        // Call the server-side method to fetch the template and inject data
-        frappe.call({
-            method: 'meeting_management.meeting_management.doctype.meeting.meeting.send_mail',
-            args: {
-                docname: frm.doc.name,
-                email_template: email_template  // Pass the selected email template to the server
-            },
-            callback: function (r) {
-                if (r.message) {
-                    // Set the email content fetched from the template into the email_content field
-                    frm.set_value('email_content', r.message);
-                } else {
-                    frappe.msgprint(__('Failed to fetch email template.'));
-                }
-            }
-        });
-    },
+    //     // Call the server-side method to fetch the template and inject data
+    //     frappe.call({
+    //         method: 'meeting_management.meeting_management.doctype.meeting.meeting.send_mail',
+    //         args: {
+    //             docname: frm.doc.name,
+    //             email_template: email_template  // Pass the selected email template to the server
+    //         },
+    //         callback: function (r) {
+    //             if (r.message) {
+    //                 // Set the email content fetched from the template into the email_content field
+    //                 frm.set_value('email_content', r.message);
+    //             } else {
+    //                 frappe.msgprint(__('Failed to fetch email template.'));
+    //             }
+    //         }
+    //     });
+    // },
 
     refresh: function (frm) {
 
