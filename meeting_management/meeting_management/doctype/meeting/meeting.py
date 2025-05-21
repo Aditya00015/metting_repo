@@ -5,7 +5,7 @@
 from __future__ import unicode_literals
 import frappe
 from frappe.model.document import Document
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta , format_date
 
 from frappe import msgprint, db, _
 import json
@@ -350,6 +350,94 @@ class Meeting(Document):
         except Exception as e:
             frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
             frappe.throw("An error occurred while setting the email content.")
+
+    # def set_email_content(self):
+    #     """Fetches email template and replaces placeholders with actual values."""
+    #     if not self.email_template:
+    #         return
+
+    #     try:
+    #         template = frappe.get_doc("Email Template", self.email_template)
+    #         email_content = template.response or ""
+
+    #         # Helper function to safely format dates
+    #         def format_date(value, format="%Y-%m-%d %H:%M:%S"):
+    #             if isinstance(value, str):
+    #                 value = getdate(value)
+    #             return value.strftime(format) if value else ""
+
+    #         # Prepare replacements
+    #         replacements = {
+    #             "{{ meeting_from }}": format_date(self.meeting_from),
+    #             "{{ meeting_to }}": format_date(self.meeting_to),
+    #             "{{ contact_date }}": format_date(self.contact_date, "%Y-%m-%d"),
+    #             "{{ contact_person }}": self.contact_person or "",
+    #             "{{ address_display }}": (
+    #                 get_address_message(self.meeting_address)
+    #                 if self.meeting_address else "No address details available."
+    #             ),
+    #             "{{ discussion }}": self.discussion or "",
+    #             "{{ organisation }}": self.organisation or self.contact or "",
+    #             "{{ representative.participate_name }}": get_representative_names(
+    #                 self.meeting_company_representative, "participate_name"
+    #             ),
+    #             "{{ representative.full_name }}": get_representative_names(
+    #                 self.meeting_party_representative, "full_name"
+    #             ),
+    #             "{{ mom_table_html }}": self.build_mom_table_html()
+    #         }
+
+    #         # Replace placeholders
+    #         for placeholder, value in replacements.items():
+    #             email_content = email_content.replace(placeholder, value)
+
+    #         # Remove leftover Jinja tags
+    #         email_content = re.sub(r"{{[^{}]*}}", "", email_content)
+    #         email_content = re.sub(r"{%[^{}]*%}", "", email_content)
+
+    #         self.email_content = email_content
+
+    #     except frappe.DoesNotExistError:
+    #         frappe.throw(f"Email Template '{self.email_template}' not found.")
+    #     except Exception as e:
+    #         frappe.log_error(frappe.get_traceback(), "Meeting: set_email_content")
+    #         frappe.throw("An error occurred while setting the email content.")
+
+    # def build_mom_table_html(self):
+    #     if not self.mom_table:
+    #         return "<p>No MOM entries available.</p>"
+
+    #     table_html = """
+    #         <table style="border-collapse: collapse; width: 100%;" border="1" cellpadding="6" cellspacing="0">
+    #             <thead>
+    #                 <tr style="background-color: #f2f2f2;">
+    #                     <th>Sr. No</th>
+    #                     <th>Agenda</th>
+    #                     <th>Discussed Points</th>
+    #                     <th>Conclusion</th>
+    #                     <th>Remarks/Query</th>
+    #                     <th>Date & Send By</th>
+    #                     <th>Tasks Allocated</th>
+    #                 </tr>
+    #             </thead>
+    #             <tbody>
+    #     """
+
+    #     for idx, row in enumerate(self.mom_table, start=1):
+    #         table_html += f"""
+    #             <tr>
+    #                 <td>{idx}</td>
+    #                 <td>{row.agenda or ''}</td>
+    #                 <td>{row.discussed_points or ''}</td>
+    #                 <td>{row.conclusion or ''}</td>
+    #                 <td>{row.remarks_query or ''}</td>
+    #                 <td>{format_date(row.send_by_date) if row.send_by_date else ''}</td>
+    #                 <td>{row.tasks_allocated or ''}</td>
+    #             </tr>
+    #         """
+
+    #     table_html += "</tbody></table>"
+    #     return table_html
 
     def update_meeting_schedule(self):
         if self.meeting_schedule:
