@@ -15,15 +15,15 @@ from frappe.contacts.doctype.address.address import get_address_display_list
 
 class PreMeeting(Document):
 
-
-
     def onload(self):
         from frappe.contacts.doctype.address.address import get_address_display
 
         if self.meeting_address:
             addr_doc = frappe.get_doc("Address", self.meeting_address)
+            address_title = addr_doc.address_title + '-' + addr_doc.address_type
             self.set_onload("addr_list", [{
-                "address_title": addr_doc.name,
+                "name": addr_doc.name,
+                "address_title":address_title,
                 "display": get_address_display(addr_doc.as_dict())
             }])
         else:

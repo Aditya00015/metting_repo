@@ -97,6 +97,24 @@ frappe.ui.form.on("Pre Meeting", {
 
         if (!frm.is_new()) {
         frappe.contacts.render_address_and_contact(frm);
+        // Disable after insert
+            frm.set_df_property('pre_meeting_agenda', 'read_only', 1);
+            frm.set_df_property('party_type', 'read_only', 1);
+            frm.set_df_property('party', 'read_only', 1);
+            frm.set_df_property('meeting_type', 'read_only', 1);
+            frm.set_df_property('meeting_source', 'read_only', 1);
+            frm.set_df_property('reference_name', 'read_only', 1);
+            frm.set_df_property('Company', 'read_only', 1);
+            frm.set_df_property('organisation', 'read_only', 1);
+            frm.set_df_property('virtual_id', 'read_only', 1);
+            frm.set_df_property('meeting_location_section', 'read_only', 1);
+            frm.set_df_property('meeting_arranged_by', 'read_only', 1);
+            frm.set_df_property('contact', 'read_only', 1);
+            frm.set_df_property('company', 'read_only', 1);
+            frm.set_df_property('meeting_location', 'read_only', 1);
+            frm.set_df_property('meeting_address', 'read_only', 1);
+            frm.set_df_property('address_html', 'read_only', 1);
+
 		} else {
 			frappe.contacts.clear_address_and_contact(frm);
 		}
