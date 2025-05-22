@@ -178,9 +178,6 @@ frappe.ui.form.on('Meeting', {
     // },
 
     refresh: function (frm) {
-
-
-
         if (!frm.is_new()) {
             frappe.contacts.render_address_and_contact(frm);
 		} else {
