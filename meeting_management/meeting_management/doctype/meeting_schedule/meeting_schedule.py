@@ -64,21 +64,23 @@ class MeetingSchedule(Document):
         try:
             pre_meeting_doc = frappe.get_doc("Pre Meeting", self.pre_meeting)
 
-            # Get existing agenda texts in pre_meeting
             existing_agendas = set([a.meeting_agenda for a in pre_meeting_doc.meeting_agendas])
+            new_agenda_added = False
 
-            # Loop through current agendas and append if not in pre-meeting
             for agenda in self.meeting_agendas:
                 if agenda.meeting_agenda not in existing_agendas:
                     pre_meeting_doc.append("meeting_agendas", {
                         "meeting_agenda": agenda.meeting_agenda
                     })
+                    new_agenda_added = True
 
+            if new_agenda_added:
                 pre_meeting_doc.save(ignore_permissions=True)
-                frappe.db.commit() 
+                frappe.db.commit()
 
         except frappe.DoesNotExistError:
             frappe.log_error(f"Pre-meeting with ID {self.pre_meeting} not found", "update_pre_meeting_agenda")
+
 
 
     def create_drive_folder(self):
