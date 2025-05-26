@@ -36,6 +36,21 @@ class PreMeeting(Document):
         self.remove_spaces_from_Reference()
         self.create_drive_folder()
 
+    def on_trash(self):
+        self.remove_link_from_meeting_schedule()
+
+
+    def remove_link_from_meeting_schedule(self):
+        if not self.name:
+            return
+
+        frappe.db.sql("""
+            UPDATE `tabMeeting Schedule`
+            SET pre_meeting = NULL
+            WHERE pre_meeting = %s
+        """, (self.name,))
+        frappe.db.commit()
+
     def on_update(self):
         self.update_meeting_schedule()
     

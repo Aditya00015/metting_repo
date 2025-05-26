@@ -20,6 +20,7 @@
   "virtual_id",
   "column_break_7",
   "meeting_arranged_by",
+  "employee",
   "contact",
   "contact_person_name",
   "mobile_no",
@@ -194,8 +195,9 @@
   },
   {
    "fieldname": "meeting_schedule",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Meeting Schedule",
+   "options": "Meeting Schedule",
    "read_only": 1
   },
   {
@@ -215,13 +217,20 @@
    "fieldtype": "HTML",
    "label": "Address HTML",
    "read_only": 1
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "in_create": 1,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-05-22 17:18:11.452213",
+ "modified": "2025-05-26 13:03:23.449496",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Pre Meeting",
