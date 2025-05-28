@@ -9,7 +9,7 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe import msgprint, db, _
 from frappe.core.doctype.communication.email import make
-from frappe.utils import get_datetime ,format_datetime
+from frappe.utils import get_datetime ,format_datetime , getdate
 from frappe.contacts.doctype.address.address import (
     get_address_display,
     get_default_address,
@@ -51,11 +51,20 @@ class MeetingSchedule(Document):
             self.set_onload("addr_list", [])
 
     def validate(self):
-        # self.update_date_on_agenda()
+        self.update_date_on_agenda()
         self.set_send_invitation_message()
         self.remove_spaces_from_Reference()
         self.create_drive_folder()
+        self.prevent_rescheduling_after_confirmation()
         self.update_pre_meeting_agenda()
+        self.set_employee_from_meeting_arranger()
+
+    def set_employee_from_meeting_arranger(self):
+        if self.meeting_arranged_by:
+            meeting_arranged_by = frappe.get_value(
+                "Employee", {"user_id": self.meeting_arranged_by }, ["name"]
+            )
+            self.employee = meeting_arranged_by
 
     def update_pre_meeting_agenda(self):
         if not self.pre_meeting:
@@ -182,8 +191,8 @@ class MeetingSchedule(Document):
                 <p>Dear <strong> {self.contact_person_name} </strong>,</p>
                 <p>Greetings from <strong>{self.company}</strong></p>
 
-                <p>As discussed, you are cordially invited to attend a meeting regarding 
-                <strong>{self.meeting_type or 'General Discussion'}</strong>. The meeting details are as follows:</p><br>
+                <p>As discussed, you are cordially invited to attend a meeting.</p>
+                <p>The meeting details are as follows:</p><br>
 
                 <h4>Meeting Details:</h4>
                 <ul>
@@ -256,18 +265,88 @@ class MeetingSchedule(Document):
 
         
 
+
     def update_date_on_agenda(self):
-        """Automatically update Meeting Agendas with the extracted date from scheduled_from."""
-        if self.scheduled_from:
-            meeting_date = get_datetime(self.scheduled_from).date()
+        """Ensure agenda.date is always set from scheduled_from, and update if rescheduled."""
 
-            existing_agendas = {
-                agenda.meeting_agenda for agenda in self.meeting_agendas if agenda.date
-            }
+        if not self.scheduled_from:
+            return
+        
+        new_meeting_date = get_datetime(self.scheduled_from).date()
+        old_doc = self.get_doc_before_save()
+        old_meeting_date = get_datetime(old_doc.scheduled_from).date() if old_doc and old_doc.scheduled_from else None
 
-            for agenda in self.meeting_agendas:
-                if not agenda.date and agenda.meeting_agenda not in existing_agendas:
-                    agenda.date = meeting_date
+        # Collect agendas that already have dates
+        existing_agendas = {
+            agenda.meeting_agenda for agenda in self.meeting_agendas if agenda.date
+        }
+
+        for agenda in self.meeting_agendas:
+            # Case 1: If agenda.date is missing and the agenda wasn't already dated
+            if not agenda.date and agenda.meeting_agenda not in existing_agendas:
+                agenda.date = new_meeting_date
+
+            # Case 2: If workflow_state is "Scheduled" and agenda.date matches old date, update it
+            elif self.workflow_state == "Scheduled" and old_meeting_date and getdate(agenda.date) == old_meeting_date:
+                agenda.date = new_meeting_date
+
+    
+    # def update_date_on_agenda(self):
+    #     """Automatically update Meeting Agendas with the extracted date from scheduled_from."""
+    #     if self.scheduled_from:
+    #         meeting_date = get_datetime(self.scheduled_from).date()
+
+    #         existing_agendas = {
+    #             agenda.meeting_agenda for agenda in self.meeting_agendas if agenda.date
+    #         }
+
+    #         for agenda in self.meeting_agendas:
+    #             if not agenda.date and agenda.meeting_agenda not in existing_agendas:
+    #                 agenda.date = meeting_date
+
+
+
+
+    # def update_date_on_agenda(self):
+    #     """Update agenda dates if scheduled_from has changed and workflow_state is Scheduled."""
+    #     if self.workflow_state != "Scheduled" or not self.scheduled_from:
+    #         return
+
+    #     new_meeting_date_str = get_datetime(self.scheduled_from).date()
+
+
+    #     old_date_str = None
+    #     old_doc = self.get_doc_before_save()
+    #     if old_doc and old_doc.scheduled_from:
+    #         old_date_str = datetime.strptime(str(old_doc.scheduled_from), "%Y-%m-%d %H:%M:%S").date().strftime("%Y-%m-%d")
+
+    #     for agenda in self.meeting_agendas:
+    #         agenda_date_str = (
+    #             agenda.date.strftime("%Y-%m-%d") if isinstance(agenda.date, datetime)
+    #             else str(agenda.date)
+    #         )
+
+    #         if old_date_str and agenda_date_str == old_date_str:
+    #             agenda.date = new_meeting_date_str
+
+
+            
+    def prevent_rescheduling_after_confirmation(self):
+        """Prevent changes to scheduled_from or scheduled_to if workflow_state is not 'Scheduled'."""
+        old_doc = self.get_doc_before_save()
+
+        if not old_doc:
+            return  # New document; nothing to compare
+
+        if self.workflow_state != "Scheduled":
+            old_from = str(old_doc.scheduled_from)
+            old_to = str(old_doc.scheduled_to)
+            new_from = str(self.scheduled_from)
+            new_to = str(self.scheduled_to)
+
+            if old_from != new_from or old_to != new_to:
+                frappe.throw(_("You cannot change the meeting schedule From and To Date & Time after it has been Started"))
+
 
 
 
@@ -505,6 +584,22 @@ def add_meeting_agendas(meeting_id, source_name):
     meeting.workflow_state = "Start Meeting"
     meeting.meeting_schedule = source_name
     meeting.meeting_agenda = meeting_schedule.meeting_schedule_agenda
+    meeting.meeting_arranged_by = meeting_schedule.meeting_arranged_by
+    meeting.party_type = meeting_schedule.party_type
+    meeting.party = meeting_schedule.party
+    meeting.contact_person = meeting_schedule.contact
+    meeting.contact = meeting_schedule.contact_person_name
+    meeting.email_id = meeting_schedule.email_id
+    meeting.meeting_location = meeting_schedule.meeting_location
+    meeting.organisation = meeting_schedule.organisation
+    meeting.meeting_type = meeting_schedule.meeting_type
+    meeting.virtual_id = meeting_schedule.virtual_id
+    meeting.meeting_address = meeting_schedule.meeting_address
+    meeting.contact_by = None
+    meeting.contact_date = None
+    meeting.next_meeting_from = None
+    meeting.next_meeting_to = None
+
 
     meeting.save()
     meeting.reload()
@@ -528,6 +623,7 @@ def create_new_meeting(source_name):
     meeting.meeting_location = source.meeting_location
     meeting.organisation = source.organisation
     meeting.meeting_type = source.meeting_type
+    meeting.virtual_id = source.virtual_id
     meeting.meeting_source = source.meeting_source
     meeting.meeting_address = source.meeting_address
     meeting.meeting_schedule = source_name  # optional reverse link
@@ -562,8 +658,8 @@ def make_pre_meeting(source_name, target_doc=None):
                     "scheduled_from": "meeting_from",
                     "meeting_schedule_agenda": "pre_meeting_agenda",
                     "scheduled_to": "meeting_to",
-                    "contact": "contact_person",
-                    "contact_person_name": "contact",
+                    "contact_person_name": "contact_person_name",
+                    "contact": "contact",
                     "email_id": "email_id",
                     "meeting_location": "meeting_location",
                     "organisation": "organisation",

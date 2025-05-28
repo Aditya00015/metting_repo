@@ -213,6 +213,9 @@ frappe.ui.form.on("Pre Meeting", {
             }
         });
     },
+    party_type(frm) {
+        frm.set_value('party', '');
+    },
 
     meeting_to(frm) {
         debounceValidate("meeting_to", () => {

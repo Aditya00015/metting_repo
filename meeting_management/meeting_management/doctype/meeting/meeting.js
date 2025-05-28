@@ -26,36 +26,36 @@ const debounceTimers = {};
 function debounceValidate(fieldname, callback, delay = 500) {
     if (debounceTimers[fieldname]) clearTimeout(debounceTimers[fieldname]);
 
-	debounceTimers[fieldname] = setTimeout(() => {
-		callback();
-	}, delay);
+    debounceTimers[fieldname] = setTimeout(() => {
+        callback();
+    }, delay);
 }
 
 
 frappe.ui.form.on('Meeting', {
 
-    onload:function(frm){
-    $(document).on('mousedown', 'div[role="option"]', function (e) {
-                const optionText = $(this).text().trim();
+    onload: function (frm) {
+        $(document).on('mousedown', 'div[role="option"]', function (e) {
+            const optionText = $(this).text().trim();
 
-                if (optionText === "Create a new Address" && frappe.router.current_route[1] === "Meeting") {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
+            if (optionText === "Create a new Address" && frappe.router.current_route[1] === "Meeting") {
+                e.preventDefault();
+                e.stopImmediatePropagation();
 
-                    frappe.ui.form.on('Address', {
-                        refresh: function (address_frm) {
-                            // Only run on new form
-                            if (address_frm.is_new() && !address_frm.doc.links?.length) {
-                                address_frm.set_value("address_type", "Meeting")
-                                address_frm.set_value('links', [{
-                                    link_doctype: frm.doc.party_type,
-                                    link_name: frm.doc.party
-                                }]);
-                            }
+                frappe.ui.form.on('Address', {
+                    refresh: function (address_frm) {
+                        // Only run on new form
+                        if (address_frm.is_new() && !address_frm.doc.links?.length) {
+                            address_frm.set_value("address_type", "Meeting")
+                            address_frm.set_value('links', [{
+                                link_doctype: frm.doc.party_type,
+                                link_name: frm.doc.party
+                            }]);
                         }
-                    });
-                }
-            });
+                    }
+                });
+            }
+        });
     },
 
     // meeting_address: function (frm) {
@@ -79,6 +79,9 @@ frappe.ui.form.on('Meeting', {
     //         frm.set_df_property("meeting_details", "hidden", 1)
     //     }
     // },
+    party_type(frm) {
+        frm.set_value('party', '');
+    },
     send_mail: function (frm) {
 
         if (frm.is_dirty()) {
@@ -86,11 +89,11 @@ frappe.ui.form.on('Meeting', {
         }
         else {
             if (!frm.doc.email_id) {
-				frappe.msgprint("Please update the contact's Email ID and reselect the contact to fetch it.");
-				frm.scroll_to_field("contact_person");
-				return;
-			}
-			
+                frappe.msgprint("Please update the contact's Email ID and reselect the contact to fetch it.");
+                frm.scroll_to_field("contact_person");
+                return;
+            }
+
 
             frappe.call({
                 method: 'frappe.client.get_list',
@@ -175,25 +178,49 @@ frappe.ui.form.on('Meeting', {
     //             }
     //         }
     //     });
-    // },
+    // },]
+    email_template: function (frm) {
+        // Hide the "Preview" button by class
+        if (frm.doc.email_template) {
+            $('.html-toggle.btn-xs').hide();
+            $(".ace-editor-target").hide();
+            $('.html-preview').show();
+        }
+    },
 
     refresh: function (frm) {
+
+       setTimeout(() => {
+            if (frm.doc.email_template) {
+                $('.html-toggle.btn-xs').hide();
+                $('.ace-editor-target').hide();
+                $('.html-preview').show();
+            }
+        }, 300);
+
+
+
+
         if (!frm.is_new()) {
             frappe.contacts.render_address_and_contact(frm);
-		} else {
-			frappe.contacts.clear_address_and_contact(frm);
-		}
-		
-		$('.btn-address').hide(); 
+            if (frm.doc.workflow_state != "Scheduled") {
+                frm.set_df_property('meeting_from', 'read_only', 1);
+                frm.set_df_property('meeting_to', 'read_only', 1);
+            }
+        } else {
+            frappe.contacts.clear_address_and_contact(frm);
+        }
+
+        $('.btn-address').hide();
 
 
         frm.fields_dict.meeting_from.datepicker.update({
             minDate: new Date(frappe.datetime.get_today()),
-          });
-          frm.fields_dict.meeting_to.datepicker.update({
+        });
+        frm.fields_dict.meeting_to.datepicker.update({
             minDate: new Date(frappe.datetime.get_today()),
-          });
-          
+        });
+
         frappe.call({
             method: "meeting_management.meeting_management.doctype.meeting.meeting.user_with_content_writer_role",
             callback: function (r) {
@@ -212,7 +239,7 @@ frappe.ui.form.on('Meeting', {
 
         frm.trigger("meeting_address");
 
-        frm.set_query("contact_person", function() {
+        frm.set_query("contact_person", function () {
             if (!frm.doc.party_type || !frm.doc.party) {
                 return;
             }
@@ -227,7 +254,7 @@ frappe.ui.form.on('Meeting', {
         });
         frm.fields_dict["meeting_company_representative"].grid.get_field("participate").get_query = function (doc, cdt, cdn) {
             let row = locals[cdt][cdn];
-            
+
             if (row.participate_type === "Employee") {
                 return {
                     filters: {
@@ -260,7 +287,7 @@ frappe.ui.form.on('Meeting', {
                 }
             }
         };
-       
+
 
         if (frm.doc.workflow_state === "Approved" || frm.doc.workflow_state === "Meeting Rescheduled") {
             frm.set_df_property("contact_by", 'hidden', 0);
@@ -283,18 +310,18 @@ frappe.ui.form.on('Meeting', {
         if (!frm.doc.next_meeting_to) return;
 
         if (frm.doc.next_meeting_from) {
-            if(frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+            if (frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
                 frm.set_value('next_meeting_to', null);
                 frappe.throw(__('Meeting To Time must be after Meeting From Time'));
             }
-        }else{
+        } else {
             frm.set_value('next_meeting_to', null);
             frappe.throw(__('Please select Meeting From Time first'));
         }
     },
     next_meeting_from: function (frm) {
         if (frm.doc.next_meeting_to) {
-            if(frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+            if (frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
                 frm.set_value('next_meeting_from', null);
                 frappe.throw(__('Meeting From must be before Meeting To Time'));
             }
@@ -309,96 +336,96 @@ frappe.ui.form.on('Meeting', {
         const message = actionMessages[selectedAction] || `Are you sure you want to ${selectedAction}?`;
 
         return new Promise((resolve, reject) => {
-            frappe.dom.unfreeze(); 
+            frappe.dom.unfreeze();
             frappe.confirm(`<b>${message}</b>`,
-                () => resolve(), 
-                () => reject("❌ Action cancelled by user.") 
+                () => resolve(),
+                () => reject("❌ Action cancelled by user.")
             );
         });
     },
-    
+
 
 
     meeting_from(frm) {
-        if(frm.doc.meeting_from){
-        debounceValidate("meeting_from", () => {
-            const now = frappe.datetime.str_to_obj(frappe.datetime.now_datetime());
-            const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
-            
-            // Grace period: 60 seconds
-            const grace_period_ms = 60 * 1000;
-
-            if (from_time && (now - from_time > grace_period_ms)) {
-                frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
-                frm.set_value('meeting_from', null);
-                return;
-            }
-
-            
-
-            if (frm.doc.meeting_from && !frm.doc.meeting_to) {
+        if (frm.doc.meeting_from) {
+            debounceValidate("meeting_from", () => {
+                const now = frappe.datetime.str_to_obj(frappe.datetime.now_datetime());
                 const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
-                const today = frappe.datetime.str_to_obj(frappe.datetime.get_today());
-            
-                const from_date = new Date(from_time).setHours(0, 0, 0, 0);
-                const today_date = new Date(today).setHours(0, 0, 0, 0);
 
-            
-                if (from_date === today_date) {
-                    const new_to = new Date(from_time);
-                    new_to.setHours(new_to.getHours() + 1);
-                    frm.set_value('meeting_to', frappe.datetime.get_datetime_as_string(new_to));
-                }else{
-                    frm.set_value('meeting_from', null);
-                    frappe.msgprint(__('Meeting From DateTime must be today'));
-                }
-            }
-            
+                // Grace period: 60 seconds
+                const grace_period_ms = 60 * 1000;
 
-            if (frm.doc.meeting_from && frm.doc.meeting_to) {
-                const from_date = new Date(frm.doc.meeting_from).toDateString();
-                const to_date = new Date(frm.doc.meeting_to).toDateString();
+                if (from_time && (now - from_time > grace_period_ms)) {
+                    frappe.msgprint(__('Meeting From DateTime cannot be in the past'));
+                    frm.set_value('meeting_from', null);
+                    return;
+                }
 
-                if (from_date !== to_date) {
-                    frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
-                    frm.set_value('meeting_from', null);
+
+
+                if (frm.doc.meeting_from && !frm.doc.meeting_to) {
+                    const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
+                    const today = frappe.datetime.str_to_obj(frappe.datetime.get_today());
+
+                    const from_date = new Date(from_time).setHours(0, 0, 0, 0);
+                    const today_date = new Date(today).setHours(0, 0, 0, 0);
+
+
+                    if (from_date === today_date) {
+                        const new_to = new Date(from_time);
+                        new_to.setHours(new_to.getHours() + 1);
+                        frm.set_value('meeting_to', frappe.datetime.get_datetime_as_string(new_to));
+                    } else {
+                        frm.set_value('meeting_from', null);
+                        frappe.msgprint(__('Meeting From DateTime must be today'));
+                    }
                 }
-                if (frm.doc.meeting_from >= frm.doc.meeting_to) {
-                    frappe.msgprint(__('Meeting From DateTime must be before Meeting To DateTime'));
-                    frm.set_value('meeting_from', null);
+
+
+                if (frm.doc.meeting_from && frm.doc.meeting_to) {
+                    const from_date = new Date(frm.doc.meeting_from).toDateString();
+                    const to_date = new Date(frm.doc.meeting_to).toDateString();
+
+                    if (from_date !== to_date) {
+                        frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
+                        frm.set_value('meeting_from', null);
+                    }
+                    if (frm.doc.meeting_from >= frm.doc.meeting_to) {
+                        frappe.msgprint(__('Meeting From DateTime must be before Meeting To DateTime'));
+                        frm.set_value('meeting_from', null);
+                    }
                 }
-            }
-        });
-    }
+            });
+        }
     },
 
     meeting_to(frm) {
-        if(frm.doc.meeting_to){
+        if (frm.doc.meeting_to) {
 
             debounceValidate("meeting_to", () => {
                 const now = frappe.datetime.str_to_obj(frappe.datetime.now_datetime());
-                const to_time = frappe.datetime.str_to_obj(frm.doc.meeting_to); 
+                const to_time = frappe.datetime.str_to_obj(frm.doc.meeting_to);
                 const from_time = frappe.datetime.str_to_obj(frm.doc.meeting_from);
                 // Grace period: 60 seconds
                 const grace_period_ms = 60 * 1000;
-    
+
                 if (to_time && (now - to_time > grace_period_ms)) {
                     frappe.msgprint(__('Meeting To DateTime cannot be in the past'));
                     frm.set_value('meeting_to', null);
                     return;
                 }
-    
+
                 if (from_time && to_time) {
                     if (to_time <= from_time) {
                         frappe.msgprint(__('Meeting To DateTime must be after Meeting From DateTime'));
                         frm.set_value('meeting_to', null);
                         return;
                     }
-    
+
                     const from_date = new Date(from_time).toDateString();
                     const to_date = new Date(to_time).toDateString();
-    
-                    if (from_date !== to_date  ) {
+
+                    if (from_date !== to_date) {
                         frappe.msgprint(__('Meeting From and Meeting To must be on the same date'));
                         frm.set_value('meeting_to', null);
                     }
@@ -463,7 +490,7 @@ frappe.ui.form.on('Meeting', {
                     },
                     fieldname: "name"
                 },
-                callback: function(r) {
+                callback: function (r) {
                     if (r.message) {
                         frm.set_value('employee', r.message.name);
                     } else {
@@ -637,12 +664,12 @@ frappe.ui.form.on('Meeting Company Representative', {
 
 frappe.ui.form.on('Meeting Actionable', {
     // Triggered when a row is added to the table
-    actionables_add: function(frm, cdt, cdn) {
+    actionables_add: function (frm, cdt, cdn) {
         let row = locals[cdt][cdn];
 
         if (frm.doc.meeting_from) {
             const meetingDate = frappe.datetime.str_to_obj(frm.doc.meeting_from).toISOString().split("T")[0];
-            
+
             // Set only if date is not set already
             if (!row.date) {
                 frappe.model.set_value(cdt, cdn, 'date', meetingDate);

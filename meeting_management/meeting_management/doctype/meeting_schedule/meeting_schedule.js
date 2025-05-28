@@ -15,8 +15,14 @@ function debounceValidate(fieldname, callback, delay = 500) {
 frappe.ui.form.on('Meeting Schedule', {
 	refresh: function (frm) {
 
+
 		if (!frm.is_new()) {
 			frappe.contacts.render_address_and_contact(frm);
+			if (frm.doc.workflow_state != "Scheduled") {
+			frm.set_df_property('scheduled_from', 'read_only', 1);
+			frm.set_df_property('scheduled_to', 'read_only', 1);
+			}
+
 		} else {
 			frappe.contacts.clear_address_and_contact(frm);
 		}
@@ -361,6 +367,9 @@ frappe.ui.form.on('Meeting Schedule', {
 	party: function (frm) {
 		frm.trigger("get_party_details");
 	},
+	after_save: function (frm) {
+		frm.set_df_property('email_tab', 'hidden', 0);
+	},
 	get_party_details: function (frm) {
 		frappe.call({
 			method: "meeting_management.meeting_management.doctype.meeting_schedule.meeting_schedule.get_party_details",
@@ -381,6 +390,10 @@ frappe.ui.form.on('Meeting Schedule', {
 			}
 		})
 	},
+	  party_type(frm) {
+        // Clear the dynamic link field when participant type changes
+        frm.set_value('party', '');
+    },
 	// meeting_address: function (frm) {
 
 	// 	if (frm.doc.meeting_address) {
