@@ -71,8 +71,21 @@ class Meeting(Document):
         self.check_duplicate_representatives()
         self.create_drive_folder()
         self.check_meeting_datetime()
+        # self.remove_contact_by_and_date()
 
-
+    def remove_contact_by_and_date(self):
+        if self.workflow_state == "Start Meeting":
+            if self.contact_by or self.contact_date or self.next_meeting_from or self.next_meeting_to:
+                frappe.db.set_value(
+                    "Meeting",
+                    self.name,
+                    {
+                        "contact_by": None,
+                        "contact_date": None,
+                        "next_meeting_from": None,
+                        "next_meeting_to": None
+                    }
+                )
     def check_meeting_datetime(self):
         if self.flags.get("ignore_reschedule_check"):
             return
@@ -249,6 +262,7 @@ class Meeting(Document):
             schedule.email_id = self.email_id
             schedule.mobile_no = self.mobile_no
             schedule.meeting_type = self.meeting_type
+            schedule.virtual_id = self.virtual_id
             schedule.meeting_source = self.meeting_source
             schedule.company = self.company
             schedule.meeting_location = self.meeting_location
