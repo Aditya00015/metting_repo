@@ -56,7 +56,7 @@ frappe.ui.form.on('Meeting', {
                 });
             }
         });
-    
+
         // setTimeout(() => {
         //     if (frm.doc.email_template) {
         //         $('.html-toggle.btn-xs').hide();
@@ -64,6 +64,14 @@ frappe.ui.form.on('Meeting', {
         //         $('.html-preview').show();
         //     }
         // }, 300);
+    },
+    content_writer: function (frm) {
+        if (frm.doc.content_writer) {
+            frm.call(
+                "share_task_with_user"
+            )
+
+        }
     },
 
     // meeting_address: function (frm) {
@@ -201,17 +209,17 @@ frappe.ui.form.on('Meeting', {
         frm.set_query("email_template", function () {
             return {
                 filters: {
-                    "custom_applicable_doctype":"Meeting",
+                    "custom_applicable_doctype": "Meeting",
                 }
             }
         });
         setTimeout(() => {
-                if (frm.doc.email_template) {
-                    $('.html-toggle.btn-xs').hide();
-                    $('.ace-editor-target').hide();
-                    $('.html-preview').show();
-                }
-            }, 300);
+            if (frm.doc.email_template) {
+                $('.html-toggle.btn-xs').hide();
+                $('.ace-editor-target').hide();
+                $('.html-preview').show();
+            }
+        }, 300);
 
         frm.fields_dict.contact_date.datepicker.update({
             minDate: new Date(frappe.datetime.get_today()),

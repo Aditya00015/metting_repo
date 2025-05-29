@@ -264,19 +264,19 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-12-25 14:51:29.405173",
-  "name": "Approval Pending",
+  "modified": "2024-12-25 14:51:10.267622",
+  "name": "Draft",
   "style": "",
-  "workflow_state_name": "Approval Pending"
+  "workflow_state_name": "Draft"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-12-25 14:51:10.267622",
-  "name": "Draft",
+  "modified": "2024-12-25 14:51:29.405173",
+  "name": "Approval Pending",
   "style": "",
-  "workflow_state_name": "Draft"
+  "workflow_state_name": "Approval Pending"
  },
  {
   "docstatus": 0,
@@ -290,20 +290,20 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-14 12:30:45.106702",
-  "name": "Meeting End",
-  "style": "",
-  "workflow_state_name": "Meeting End"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "ok-sign",
   "modified": "2024-07-31 13:04:17.700646",
   "name": "Approved",
   "style": "Success",
   "workflow_state_name": "Approved"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
+  "style": "",
+  "workflow_state_name": "Meeting End"
  },
  {
   "docstatus": 0,

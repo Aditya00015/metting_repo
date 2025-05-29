@@ -73,6 +73,22 @@ class Meeting(Document):
         self.check_meeting_datetime()
         # self.remove_contact_by_and_date()
 
+    @frappe.whitelist()
+    def share_task_with_user(self):
+        frappe.db.delete("DocShare", {
+            "share_doctype": self.doctype,
+            "share_name": self.name
+        })
+
+        if self.content_writer:
+            frappe.share.add(
+                self.doctype,
+                self.name,
+                self.content_writer,
+                write=1,
+                share=1,
+            )
+
     def remove_contact_by_and_date(self):
         if self.workflow_state == "Start Meeting":
             if self.contact_by or self.contact_date or self.next_meeting_from or self.next_meeting_to:
@@ -1016,3 +1032,5 @@ def format_meeting_fromtotime(meeting_from, meeting_to):
 
 def get_representative_names(table, fieldname):
     return ", ".join([getattr(row, fieldname, "") for row in table]) if table else ""
+
+
