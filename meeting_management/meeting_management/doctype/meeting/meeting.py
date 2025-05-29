@@ -392,9 +392,14 @@ class Meeting(Document):
                 "{{ meeting_to }}": format_datetime_safe(self.meeting_to),
                 "{{ contact_person }}": self.contact_person or "",
                 "{{ address_display }}": (
-                    get_address_message(self.meeting_address)
-                    if self.meeting_address else "No address details available."
-                ),
+                        get_address_message(self.meeting_address)
+                        if self.meeting_type == "Physical"
+                        else self.virtual_id
+                        if self.meeting_type == "Virtual"
+                        else ""
+                        if self.meeting_type == "Telephonic"
+                        else ""
+                    ),
                 "{{ meeting_arranged_by }}": meeting_arranged_by or "",
                 "{{ meeting_type }}": self.meeting_type or "",
                 "{{ discussion }}": self.discussion or "",
@@ -1006,8 +1011,8 @@ def format_meeting_fromtotime(meeting_from, meeting_to):
     except Exception:
         return f"{meeting_from} - {meeting_to}"
 
-def get_address_message(address_name):
-    return frappe.get_value("Address", address_name, "address_line1") or "Address not found"
+# def get_address_message(address_name):
+#     return frappe.get_value("Address", address_name, "address_line1") or "Address not found"
 
 def get_representative_names(table, fieldname):
     return ", ".join([getattr(row, fieldname, "") for row in table]) if table else ""

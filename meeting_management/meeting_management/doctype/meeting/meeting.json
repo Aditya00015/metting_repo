@@ -518,11 +518,13 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.contact_date",
    "fieldname": "next_meeting_from",
    "fieldtype": "Time",
    "label": "Next Meeting From"
   },
   {
+   "depends_on": "eval:doc.contact_date",
    "fieldname": "next_meeting_to",
    "fieldtype": "Time",
    "label": "Next Meeting To"
@@ -545,7 +547,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-28 15:18:03.308000",
+ "modified": "2025-05-29 11:08:55.014651",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",
