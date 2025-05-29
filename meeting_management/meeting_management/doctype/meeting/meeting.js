@@ -56,6 +56,14 @@ frappe.ui.form.on('Meeting', {
                 });
             }
         });
+    
+        // setTimeout(() => {
+        //     if (frm.doc.email_template) {
+        //         $('.html-toggle.btn-xs').hide();
+        //         $('.ace-editor-target').hide();
+        //         $('.html-preview').show();
+        //     }
+        // }, 300);
     },
 
     // meeting_address: function (frm) {
@@ -190,17 +198,24 @@ frappe.ui.form.on('Meeting', {
 
     refresh: function (frm) {
 
-       setTimeout(() => {
-            if (frm.doc.email_template) {
-                $('.html-toggle.btn-xs').hide();
-                $('.ace-editor-target').hide();
-                $('.html-preview').show();
+        frm.set_query("email_template", function () {
+            return {
+                filters: {
+                    "custom_applicable_doctype":"Meeting",
+                }
             }
-        }, 300);
+        });
+        setTimeout(() => {
+                if (frm.doc.email_template) {
+                    $('.html-toggle.btn-xs').hide();
+                    $('.ace-editor-target').hide();
+                    $('.html-preview').show();
+                }
+            }, 300);
 
-
-
-
+        frm.fields_dict.contact_date.datepicker.update({
+            minDate: new Date(frappe.datetime.get_today()),
+        });
         if (!frm.is_new()) {
             frappe.contacts.render_address_and_contact(frm);
             if (frm.doc.workflow_state != "Scheduled") {
@@ -310,21 +325,25 @@ frappe.ui.form.on('Meeting', {
         if (!frm.doc.next_meeting_to) return;
 
         if (frm.doc.next_meeting_from) {
-            if (frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
-                frm.set_value('next_meeting_to', null);
-                frappe.throw(__('Meeting To Time must be after Meeting From Time'));
-            }
+            debounceValidate("next_meeting_from", () => {
+                if (frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+                    frm.set_value('next_meeting_to', null);
+                    frappe.throw(__('Meeting To Time must be after Meeting From Time'));
+                }
+            })
         } else {
             frm.set_value('next_meeting_to', null);
-            frappe.throw(__('Please select Meeting From Time first'));
+            frappe.throw(__('Please select Next Meeting From Time first'));
         }
     },
     next_meeting_from: function (frm) {
         if (frm.doc.next_meeting_to) {
-            if (frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
-                frm.set_value('next_meeting_from', null);
-                frappe.throw(__('Meeting From must be before Meeting To Time'));
-            }
+            debounceValidate("next_meeting_from", () => {
+                if (frm.doc.next_meeting_from >= frm.doc.next_meeting_to) {
+                    frm.set_value('next_meeting_from', null);
+                    frappe.throw(__('Meeting From must be before Meeting To Time'));
+                }
+            });
         }
     },
     before_workflow_action: async function (frm) {

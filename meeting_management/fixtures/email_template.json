@@ -1,11 +1,12 @@
 [
  {
+  "custom_applicable_doctype": "Meeting",
   "docstatus": 0,
   "doctype": "Email Template",
-  "modified": "2025-05-21 17:17:41.523842",
+  "modified": "2025-05-29 11:59:01.934197",
   "name": "MoM of Meeting",
   "response": "<div class=\"ql-editor read-mode\"><p><br></p></div>",
-  "response_html": "<div style=\"text-align: center;\">\n    <img src=\"/files/Picture.png\" style= \"margin-bottom: 10px;\">\n    <h2 style=\"margin-top: 10px;\">MINUTES OF MEETING</h2>\n</div>\n\n<p><strong>Meeting date & time:</strong> {{ meeting_fromtotime }}</p>\n\n<h3>Attendees</h3>\n\n<h4>Company Representatives</h4>\n<p>{{ representative.participate_name }}</p>\n\n<h4>Party Representatives</h4>\n<p>{{ representative.full_name }}</p>\n\n<h4>Meeting Called By:</h4>\n<p>{{ meeting_arranged_by }}</p>\n\n<p><strong>Type of Meeting:</strong> {{ meeting_type }}</p>\n<p><strong>Meeting Agenda:</strong> {{ meeting_agenda }}</p>\n<p><strong>Location:</strong> {{ address_display }}</p>\n<p><strong>Next Meeting:</strong> {{ next_meeting_fromtotime }}</p>\n\n{{ mom_table_html }}\n",
+  "response_html": "<div style=\"text-align: center;\">\n    <img src=\"/files/logo-BhWEm-3o.svg\" style= \"margin-bottom: 10px; width: 50%;\">\n    <h2 style=\"margin-top: 10px;\">MINUTES OF MEETING</h2>\n</div>\n\n<p><strong>Meeting date & time:</strong> {{ meeting_fromtotime }}</p>\n\n<h3>Attendees</h3>\n\n<h4>Company Representatives</h4>\n<p>{{ representative.participate_name }}</p>\n\n<h4>Party Representatives</h4>\n<p>{{ representative.full_name }}</p>\n\n<h4>Meeting Called By:</h4>\n<p>{{ meeting_arranged_by }}</p>\n\n<p><strong>Type of Meeting:</strong> {{ meeting_type }}</p>\n<p><strong>Meeting Agenda:</strong> {{ meeting_agenda }}</p>\n<p><strong>Location:</strong> {{ address_display }}</p>\n<p><strong>Next Meeting:</strong> {{ next_meeting_fromtotime }}</p>\n\n{{ mom_table_html }}\n",
   "subject": "MoM of Meeting",
   "use_html": 1
  }

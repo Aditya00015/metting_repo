@@ -228,19 +228,19 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-12-25 14:51:56.437192",
-  "name": "Cancelled",
+  "modified": "2025-01-24 16:20:07.834020",
+  "name": "Meeting Started",
   "style": "",
-  "workflow_state_name": "Cancelled"
+  "workflow_state_name": "Meeting Started"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-01-24 16:20:07.834020",
-  "name": "Meeting Started",
+  "modified": "2024-12-25 14:51:56.437192",
+  "name": "Cancelled",
   "style": "",
-  "workflow_state_name": "Meeting Started"
+  "workflow_state_name": "Cancelled"
  },
  {
   "docstatus": 0,
@@ -250,15 +250,6 @@
   "name": "Rejected",
   "style": "Danger",
   "workflow_state_name": "Rejected"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-12-25 14:51:10.267622",
-  "name": "Draft",
-  "style": "",
-  "workflow_state_name": "Draft"
  },
  {
   "docstatus": 0,
@@ -282,28 +273,19 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2024-12-25 14:51:10.267622",
+  "name": "Draft",
+  "style": "",
+  "workflow_state_name": "Draft"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2025-02-05 17:13:41.984305",
   "name": "Meeting Rescheduled",
   "style": "",
   "workflow_state_name": "Meeting Rescheduled"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-01-02 15:35:13.188901",
-  "name": "Scheduled",
-  "style": "",
-  "workflow_state_name": "Scheduled"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-05-06 14:48:09.999220",
-  "name": "Start Meeting",
-  "style": "",
-  "workflow_state_name": "Start Meeting"
  },
  {
   "docstatus": 0,
@@ -322,5 +304,23 @@
   "name": "Approved",
   "style": "Success",
   "workflow_state_name": "Approved"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-05-06 14:48:09.999220",
+  "name": "Start Meeting",
+  "style": "",
+  "workflow_state_name": "Start Meeting"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-01-02 15:35:13.188901",
+  "name": "Scheduled",
+  "style": "",
+  "workflow_state_name": "Scheduled"
  }
 ]
