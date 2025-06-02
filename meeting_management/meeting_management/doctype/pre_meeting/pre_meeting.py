@@ -35,6 +35,22 @@ class PreMeeting(Document):
         self.add_date()
         self.remove_spaces_from_Reference()
         self.create_drive_folder()
+        self.set_employee_from_meeting_arranger()
+
+    def on_trash(self):
+        self.remove_link_from_meeting_schedule()
+
+
+    def remove_link_from_meeting_schedule(self):
+        if not self.name:
+            return
+
+        frappe.db.sql("""
+            UPDATE `tabMeeting Schedule`
+            SET pre_meeting = NULL
+            WHERE pre_meeting = %s
+        """, (self.name,))
+        frappe.db.commit()
 
     def on_update(self):
         self.update_meeting_schedule()
@@ -88,7 +104,12 @@ class PreMeeting(Document):
         except Exception:
             frappe.log_error(frappe.get_traceback(), f"Failed to create Drive folder for PreMeeting {meeting_id}")
 
-
+    def set_employee_from_meeting_arranger(self):
+        if self.meeting_arranged_by:
+            meeting_arranged_by = frappe.get_value(
+                "Employee", {"user_id": self.meeting_arranged_by }, ["name"]
+            )
+            self.employee = meeting_arranged_by
 
     def update_meeting_schedule(self):
         

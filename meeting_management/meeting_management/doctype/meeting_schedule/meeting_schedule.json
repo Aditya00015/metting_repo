@@ -6,6 +6,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "section_break_twlb",
   "naming_series",
   "meeting_schedule_agenda",
   "party_type",
@@ -36,7 +37,7 @@
   "meeting_agenda_list_section",
   "meeting_agendas",
   "email_tab",
-  "description",
+  "email_details_section",
   "email_id",
   "email_cc_list",
   "invitation_message",
@@ -145,10 +146,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "description",
-   "fieldtype": "Section Break"
-  },
-  {
    "fieldname": "invitation_message",
    "fieldtype": "Text Editor",
    "label": "Invitation Message"
@@ -252,6 +249,7 @@
    "label": "Meeting Agenda"
   },
   {
+   "depends_on": "eval:doc.__islocal != 1",
    "fieldname": "email_tab",
    "fieldtype": "Tab Break",
    "label": "Email"
@@ -309,12 +307,21 @@
    "fieldtype": "HTML",
    "label": "Address HTML",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_break_twlb",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "email_details_section",
+   "fieldtype": "Section Break",
+   "label": "Email Details"
   }
  ],
  "grid_page_length": 50,
  "is_calendar_and_gantt": 1,
  "links": [],
- "modified": "2025-05-21 18:55:51.657807",
+ "modified": "2025-05-28 16:16:29.347457",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting Schedule",

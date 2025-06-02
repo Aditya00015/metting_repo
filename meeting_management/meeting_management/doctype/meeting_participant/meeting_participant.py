@@ -23,10 +23,11 @@ class MeetingParticipant(Document):
             contact_person_name=self.participate_name,
             mobile_no=self.mobile_no,
             email_id=self.email_id,
+            company_name = self.company_name,
         )
 
 
-def create_new_contact(party_type, party, contact_person_name, mobile_no, email_id):
+def create_new_contact(party_type, party, contact_person_name, mobile_no, email_id, company_name):
     """
     Create a new Contact record if no contact exists.
     """
@@ -55,6 +56,8 @@ def create_new_contact(party_type, party, contact_person_name, mobile_no, email_
         new_contact.append("email_ids", {"email_id": email_id, "is_primary": 1})
     if mobile_no:
         new_contact.append("phone_nos", {"phone": mobile_no, "is_primary_mobile_no": 1})
+    if company_name:
+        new_contact.company_name = company_name
 
     new_contact.append("links", {"link_doctype": party_type, "link_name": party})
 

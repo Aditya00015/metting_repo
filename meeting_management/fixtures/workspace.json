@@ -1,7 +1,7 @@
 [
  {
   "charts": [],
-  "content": "[{\"id\":\"FfJ_uUookw\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting Management</span>\",\"col\":12}},{\"id\":\"ElVefCp1mn\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Meeting\",\"col\":3}},{\"id\":\"1c205uEpen\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Meeting Schedule\",\"col\":3}},{\"id\":\"A0RuMq1HtP\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Pre Meeting\",\"col\":3}},{\"id\":\"OGeyRL8Ja1\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting</span>\",\"col\":12}},{\"id\":\"zmp2MMewmK\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Started Meetings\",\"col\":4}},{\"id\":\"3Ez3BijIlA\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Ended Meetings\",\"col\":4}},{\"id\":\"FOQiOmAAGW\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Opened Meetings\",\"col\":4}},{\"id\":\"YnZbHn5D4w\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Closed Meetings\",\"col\":4}},{\"id\":\"_-v5RZ2pTV\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Rescheduled Meetings\",\"col\":4}},{\"id\":\"NWzfAbLJy-\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting Schedule</span>\",\"col\":12}},{\"id\":\"dBW11VGpyY\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today Schedule Meeting\",\"col\":4}},{\"id\":\"hlSSuTcSvc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week Schedule Meeting\",\"col\":4}},{\"id\":\"eV18sK4s-H\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Month Schedule Meeting \",\"col\":4}},{\"id\":\"DnHnWz1rHs\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Cancelled Meetings\",\"col\":4}},{\"id\":\"tpLn2ishRX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Meeting Approval</b></span>\",\"col\":12}},{\"id\":\"HUOGjGkzuH\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Approval Pending\",\"col\":4}},{\"id\":\"eB7n6gvnJe\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Approved Meetings \",\"col\":4}},{\"id\":\"KvwOPcpjxU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Rejected Meetings \",\"col\":4}}]",
+  "content": "[{\"id\":\"FfJ_uUookw\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting Management</span>\",\"col\":12}},{\"id\":\"ElVefCp1mn\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Meeting\",\"col\":3}},{\"id\":\"1c205uEpen\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Meeting Schedule\",\"col\":3}},{\"id\":\"A0RuMq1HtP\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Pre Meeting\",\"col\":3}},{\"id\":\"OGeyRL8Ja1\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting</span>\",\"col\":12}},{\"id\":\"zmp2MMewmK\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Started Meetings\",\"col\":4}},{\"id\":\"3Ez3BijIlA\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Ended Meetings\",\"col\":4}},{\"id\":\"FOQiOmAAGW\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Opened Meetings\",\"col\":4}},{\"id\":\"YnZbHn5D4w\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Closed Meetings\",\"col\":4}},{\"id\":\"_-v5RZ2pTV\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Rescheduled Meetings\",\"col\":4}},{\"id\":\"NWzfAbLJy-\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Meeting Schedule</span>\",\"col\":12}},{\"id\":\"dBW11VGpyY\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today Schedule Meeting\",\"col\":4}},{\"id\":\"hlSSuTcSvc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week Schedule Meeting\",\"col\":4}},{\"id\":\"eV18sK4s-H\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Month Schedule Meeting \",\"col\":4}},{\"id\":\"DnHnWz1rHs\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Cancelled Meetings\",\"col\":4}},{\"id\":\"tpLn2ishRX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Content Approval</b></span>\",\"col\":12}},{\"id\":\"HUOGjGkzuH\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Approval Pending\",\"col\":4}},{\"id\":\"eB7n6gvnJe\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Approved Content \",\"col\":4}},{\"id\":\"KvwOPcpjxU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Rejected Content \",\"col\":4}}]",
   "custom_blocks": [],
   "docstatus": 0,
   "doctype": "Workspace",
@@ -12,13 +12,27 @@
   "is_hidden": 0,
   "label": "Meeting Management",
   "links": [],
-  "modified": "2025-05-20 11:24:48.394867",
+  "modified": "2025-05-26 14:20:43.798315",
   "module": null,
   "name": "Meeting Management",
   "number_cards": [
    {
+    "label": "Approved Content ",
+    "number_card_name": "Total Meeting Approved",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
     "label": "Started Meetings",
     "number_card_name": "Total Meetings Started",
+    "parent": "Meeting Management",
+    "parentfield": "number_cards",
+    "parenttype": "Workspace"
+   },
+   {
+    "label": "Rejected Content ",
+    "number_card_name": "Total Meeting Rejected",
     "parent": "Meeting Management",
     "parentfield": "number_cards",
     "parenttype": "Workspace"
@@ -33,20 +47,6 @@
    {
     "label": "Approval Pending",
     "number_card_name": "Total Meeting Approval Pending",
-    "parent": "Meeting Management",
-    "parentfield": "number_cards",
-    "parenttype": "Workspace"
-   },
-   {
-    "label": "Approved Meetings ",
-    "number_card_name": "Total Meeting Approved",
-    "parent": "Meeting Management",
-    "parentfield": "number_cards",
-    "parenttype": "Workspace"
-   },
-   {
-    "label": "Rejected Meetings ",
-    "number_card_name": "Total Meeting Rejected",
     "parent": "Meeting Management",
     "parentfield": "number_cards",
     "parenttype": "Workspace"

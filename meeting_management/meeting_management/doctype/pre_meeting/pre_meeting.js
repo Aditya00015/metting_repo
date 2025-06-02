@@ -93,6 +93,30 @@ frappe.ui.form.on("Pre Meeting", {
             }
         })
     },
+    meeting_arranged_by: function (frm) {
+		if (frm.doc.meeting_arranged_by) {
+			frappe.call({
+				method: "frappe.client.get_value",
+				args: {
+					doctype: "Employee",
+					filters: {
+						user_id: frm.doc.meeting_arranged_by
+					},
+					fieldname: "name"
+				},
+				callback: function (r) {
+					if (r.message) {
+						frm.set_value('employee', r.message.name);
+					} else {
+						frappe.msgprint("No Employee found for selected user.");
+						frm.set_value('employee', null);
+					}
+				}
+			});
+		} else {
+			frm.set_value('employee', null);
+		}
+	},
     refresh: function (frm) {
 
         if (!frm.is_new()) {
@@ -188,6 +212,9 @@ frappe.ui.form.on("Pre Meeting", {
                 }
             }
         });
+    },
+    party_type(frm) {
+        frm.set_value('party', '');
     },
 
     meeting_to(frm) {

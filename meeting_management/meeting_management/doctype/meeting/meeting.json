@@ -404,6 +404,7 @@
    "options": "Email Template"
   },
   {
+   "depends_on": "eval:doc.email_template",
    "fieldname": "email_content",
    "fieldtype": "HTML Editor",
    "label": "Email Content"
@@ -517,16 +518,19 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:doc.contact_date",
    "fieldname": "next_meeting_from",
    "fieldtype": "Time",
    "label": "Next Meeting From"
   },
   {
+   "depends_on": "eval:doc.contact_date",
    "fieldname": "next_meeting_to",
    "fieldtype": "Time",
    "label": "Next Meeting To"
   },
   {
+   "depends_on": "eval:doc.meeting_type == \"Virtual\";",
    "fieldname": "virtual_id",
    "fieldtype": "Small Text",
    "label": "Virtual Id",
@@ -543,7 +547,7 @@
  "icon": "fa fa-handshake-o",
  "is_submittable": 1,
  "links": [],
- "modified": "2025-05-21 18:55:20.913570",
+ "modified": "2025-05-29 11:08:55.014651",
  "modified_by": "Administrator",
  "module": "Meeting Management",
  "name": "Meeting",

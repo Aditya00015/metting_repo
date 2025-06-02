@@ -38,7 +38,7 @@ from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.desk.form.load import get_attachments
 from drive.api.files import create_folder
-from frappe.utils import get_time
+from frappe.utils import get_time ,get_url
 from datetime import time
 
 
@@ -71,8 +71,37 @@ class Meeting(Document):
         self.check_duplicate_representatives()
         self.create_drive_folder()
         self.check_meeting_datetime()
+        # self.remove_contact_by_and_date()
 
+    @frappe.whitelist()
+    def share_task_with_user(self):
+        frappe.db.delete("DocShare", {
+            "share_doctype": self.doctype,
+            "share_name": self.name
+        })
 
+        if self.content_writer:
+            frappe.share.add(
+                self.doctype,
+                self.name,
+                self.content_writer,
+                write=1,
+                share=1,
+            )
+
+    def remove_contact_by_and_date(self):
+        if self.workflow_state == "Start Meeting":
+            if self.contact_by or self.contact_date or self.next_meeting_from or self.next_meeting_to:
+                frappe.db.set_value(
+                    "Meeting",
+                    self.name,
+                    {
+                        "contact_by": None,
+                        "contact_date": None,
+                        "next_meeting_from": None,
+                        "next_meeting_to": None
+                    }
+                )
     def check_meeting_datetime(self):
         if self.flags.get("ignore_reschedule_check"):
             return
@@ -249,6 +278,7 @@ class Meeting(Document):
             schedule.email_id = self.email_id
             schedule.mobile_no = self.mobile_no
             schedule.meeting_type = self.meeting_type
+            schedule.virtual_id = self.virtual_id
             schedule.meeting_source = self.meeting_source
             schedule.company = self.company
             schedule.meeting_location = self.meeting_location
@@ -378,9 +408,14 @@ class Meeting(Document):
                 "{{ meeting_to }}": format_datetime_safe(self.meeting_to),
                 "{{ contact_person }}": self.contact_person or "",
                 "{{ address_display }}": (
-                    get_address_message(self.meeting_address)
-                    if self.meeting_address else "No address details available."
-                ),
+                        get_address_message(self.meeting_address)
+                        if self.meeting_type == "Physical"
+                        else self.virtual_id
+                        if self.meeting_type == "Virtual"
+                        else ""
+                        if self.meeting_type == "Telephonic"
+                        else ""
+                    ),
                 "{{ meeting_arranged_by }}": meeting_arranged_by or "",
                 "{{ meeting_type }}": self.meeting_type or "",
                 "{{ discussion }}": self.discussion or "",
@@ -621,8 +656,15 @@ class Meeting(Document):
 
         msg.add_header("Content-class", "urn:content-classes:calendarmessage")
 
-        email_body = MIMEText(self.email_content, "html")
+        base_url = get_url()
 
+        updated_html_content = re.sub(
+            r'src=[\'"](/files/[^\'"]+)',
+            lambda m: f'src="{base_url}{m.group(1)}"',
+            self.email_content
+        )
+
+        email_body = MIMEText(updated_html_content, "HTML")
         msg.attach(email_body)
         msgAlternative = MIMEMultipart("alternative")
 
@@ -992,8 +1034,10 @@ def format_meeting_fromtotime(meeting_from, meeting_to):
     except Exception:
         return f"{meeting_from} - {meeting_to}"
 
-def get_address_message(address_name):
-    return frappe.get_value("Address", address_name, "address_line1") or "Address not found"
+# def get_address_message(address_name):
+#     return frappe.get_value("Address", address_name, "address_line1") or "Address not found"
 
 def get_representative_names(table, fieldname):
     return ", ".join([getattr(row, fieldname, "") for row in table]) if table else ""
+
+
