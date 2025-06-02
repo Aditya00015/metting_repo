@@ -241,7 +241,7 @@ frappe.ui.form.on('Meeting Schedule', {
             frappe.dom.unfreeze(); 
             frappe.confirm(`<b>${message}</b>`,
                 () => resolve(), 
-                () => reject("❌ Action cancelled by user.") 
+                () => reject() 
             );
         });
     },

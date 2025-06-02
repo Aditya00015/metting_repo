@@ -203,6 +203,17 @@ frappe.ui.form.on('Meeting', {
             $('.html-preview').show();
         }
     },
+    validate: async function (frm) {
+
+        if (frm.doc.meeting_status === "Close") {
+            try {
+                await confirmAction("Are you sure you want to close this Meeting?");
+                // User confirmed, continue saving
+            } catch (error) {
+                frm.set_value('meeting_status', 'Open'); // Reset the status
+            }
+        }
+    },
 
     refresh: function (frm) {
 
@@ -704,3 +715,15 @@ frappe.ui.form.on('Meeting Actionable', {
         }
     }
 });
+
+
+function confirmAction(message) {
+    return new Promise((resolve, reject) => {
+        frappe.dom.unfreeze(); // Ensure UI is not frozen (in case a freeze was applied before)
+        frappe.confirm(
+            `<b>${message}</b>`,
+            () => resolve(true), // User clicked "Yes"
+            () => reject() // User clicked "No"
+        );
+    });
+}

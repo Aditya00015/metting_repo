@@ -7,7 +7,7 @@
   "doctype_or_field": "DocField",
   "field_name": "address_type",
   "is_system_generated": 0,
-  "modified": "2025-05-20 18:41:44.255696",
+  "modified": "2025-05-29 18:44:53.763575",
   "module": "Meeting Management",
   "name": "Address-address_type-options",
   "property": "options",
