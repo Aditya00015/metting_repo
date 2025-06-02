@@ -272,29 +272,20 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-12-25 14:51:29.405173",
-  "name": "Approval Pending",
-  "style": "",
-  "workflow_state_name": "Approval Pending"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-05 17:13:41.984305",
-  "name": "Meeting Rescheduled",
-  "style": "",
-  "workflow_state_name": "Meeting Rescheduled"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "ok-sign",
   "modified": "2024-07-31 13:04:17.700646",
   "name": "Approved",
   "style": "Success",
   "workflow_state_name": "Approved"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-12-25 14:51:29.405173",
+  "name": "Approval Pending",
+  "style": "",
+  "workflow_state_name": "Approval Pending"
  },
  {
   "docstatus": 0,
@@ -313,6 +304,15 @@
   "name": "Start Meeting",
   "style": "",
   "workflow_state_name": "Start Meeting"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-05 17:13:41.984305",
+  "name": "Meeting Rescheduled",
+  "style": "",
+  "workflow_state_name": "Meeting Rescheduled"
  },
  {
   "docstatus": 0,
