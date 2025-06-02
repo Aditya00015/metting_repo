@@ -38,7 +38,7 @@ from frappe.utils.password import get_decrypted_password
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.desk.form.load import get_attachments
 from drive.api.files import create_folder
-from frappe.utils import get_time
+from frappe.utils import get_time ,get_url
 from datetime import time
 
 
@@ -656,8 +656,15 @@ class Meeting(Document):
 
         msg.add_header("Content-class", "urn:content-classes:calendarmessage")
 
-        email_body = MIMEText(self.email_content, "html")
+        base_url = get_url()
 
+        updated_html_content = re.sub(
+            r'src=[\'"](/files/[^\'"]+)',
+            lambda m: f'src="{base_url}{m.group(1)}"',
+            self.email_content
+        )
+
+        email_body = MIMEText(updated_html_content, "HTML")
         msg.attach(email_body)
         msgAlternative = MIMEMultipart("alternative")
 
