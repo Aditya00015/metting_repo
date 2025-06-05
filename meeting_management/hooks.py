@@ -77,7 +77,7 @@ doctype_js = {
 # Uninstallation
 # ------------
 
-# before_uninstall = "meeting_management.uninstall.before_uninstall"
+before_uninstall = "meeting_management.uninstall.remove_custom_records"
 # after_uninstall = "meeting_management.uninstall.after_uninstall"
 
 # Desk Notifications
