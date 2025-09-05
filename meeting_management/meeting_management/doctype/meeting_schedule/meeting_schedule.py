@@ -29,7 +29,6 @@ from frappe.utils.user import get_user_fullname
 import re
 
 from frappe.utils.password import get_decrypted_password
-from frappe.email.doctype.email_account.email_account import EmailAccount
 from datetime import datetime
 from frappe.desk.form.load import get_attachments
 from drive.api.files import create_folder

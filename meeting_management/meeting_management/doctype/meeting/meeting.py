@@ -35,7 +35,6 @@ from frappe.email.smtp import SMTPServer
 import smtplib
 from frappe.utils import get_datetime, nowdate , nowtime
 from frappe.utils.password import get_decrypted_password
-from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.desk.form.load import get_attachments
 from drive.api.files import create_folder
 from frappe.utils import get_time ,get_url
